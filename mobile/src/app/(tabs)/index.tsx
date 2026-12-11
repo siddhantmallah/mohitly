@@ -19,7 +19,9 @@ import { computeTargets, fmt, sumMeals, todayKey } from '@/lib/nutrition';
 import { useNavScroll } from '@/lib/navScroll';
 import { bankDay } from '@/lib/bank';
 import { fastDef, fastEnd } from '@/lib/fasting';
+import { future, WEEKS } from '@/lib/future';
 import { findPatterns } from '@/lib/patterns';
+import { sugarColor, sugarDay, SUGAR_IDEAL_G } from '@/lib/sugar';
 import { readiness, VERDICT_COLOR } from '@/lib/readiness';
 import { useStore } from '@/lib/store';
 import { useHealthSync } from '@/lib/useHealthSync';
@@ -228,6 +230,11 @@ export default function Today() {
 
       <PatternsCard />
 
+      <Appear index={3} style={{ flexDirection: 'row', gap: 12 }}>
+        <FutureTile />
+        <SugarTile />
+      </Appear>
+
       <Appear index={4} style={{ flexDirection: 'row', gap: 12 }}>
         <Card tone="sky" style={{ flex: 1, gap: 10 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -403,6 +410,50 @@ function ReadinessCard() {
         <T w="semibold" size={11} color={C.muted} numberOfLines={1}>{r ? top?.detail ?? r.advice : Object.keys(state.sleep).length ? 'Last night has not synced yet: open your band’s app' : 'Wear your band to bed for a daily score'}</T>
       </View>
       <Icon name="chevron" size={16} color={C.navIdle} />
+    </PressScale>
+  );
+}
+
+/** Weight in 12 weeks at the current pace. */
+function FutureTile() {
+  const { state } = useStore();
+  const f = state.profile.isSet ? future(state) : null;
+  const end = f?.current.points[WEEKS];
+  return (
+    <PressScale onPress={() => router.push('/future' as Href)} accessibilityRole="button" accessibilityLabel="Future you"
+      style={{ flex: 1, backgroundColor: C.card, borderRadius: 20, padding: 14, gap: 8 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Label>Future you</Label>
+        <Glyph name="trend" size={18} color="#8FA2FF" />
+      </View>
+      {f && end != null ? (
+        <>
+          <T w="extrabold" size={22}>{end.toFixed(1)}<T w="bold" size={12} color={C.muted}> kg</T></T>
+          <T w="semibold" size={11} color={C.muted}>in {WEEKS} weeks at your pace ({end - f.start > 0 ? '+' : '−'}{Math.abs(end - f.start).toFixed(1)})</T>
+        </>
+      ) : (
+        <T w="semibold" size={12} color={C.muted}>Log 4 full days to see where your weight is heading</T>
+      )}
+    </PressScale>
+  );
+}
+
+/** Added sugar today against the ideal limit. */
+function SugarTile() {
+  const { state } = useStore();
+  const d = sugarDay(state.meals, todayKey(), state.chaiSugarTsp);
+  return (
+    <PressScale onPress={() => router.push('/sugar' as Href)} accessibilityRole="button" accessibilityLabel={`Sugar today ${d.sugar} grams`}
+      style={{ flex: 1, backgroundColor: C.card, borderRadius: 20, padding: 14, gap: 8 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <Label>Sugar</Label>
+        <Glyph name="cup" size={18} color="#C0843A" />
+      </View>
+      <T w="extrabold" size={22}>{d.sugar}<T w="bold" size={12} color={C.muted}> / {SUGAR_IDEAL_G} g</T></T>
+      <View style={{ height: 6, borderRadius: 3, backgroundColor: C.track, overflow: 'hidden' }}>
+        <View style={{ width: `${Math.min(100, (d.sugar / SUGAR_IDEAL_G) * 100)}%`, height: 6, borderRadius: 3, backgroundColor: sugarColor(d.sugar) }} />
+      </View>
+      <T w="semibold" size={11} color={C.muted}>{d.cups ? `${d.cups} cup${d.cups === 1 ? '' : 's'} of chai or coffee` : 'No chai yet'}</T>
     </PressScale>
   );
 }

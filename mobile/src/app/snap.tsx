@@ -15,6 +15,7 @@ import { fmt, fromPer100g, mealTypeForNow, scaleItem, sumItems, todayKey } from 
 import { newId, useStore } from '@/lib/store';
 import type { FoodItem, MealType } from '@/lib/types';
 import { closeModal } from '@/lib/nav';
+import { portionChoices } from '@/lib/portions';
 import { C } from '@/theme/tokens';
 
 type Phase =
@@ -36,6 +37,8 @@ export default function Snap() {
   const [permission, requestPermission] = useCameraPermissions();
   const camera = useRef<CameraView>(null);
   const [phase, setPhase] = useState<Phase>({ kind: 'camera' });
+  const [sizeGuide, setSizeGuide] = useState(false);
+  const { width: screenW } = useWindowDimensions();
   const [mealType, setMealType] = useState<MealType>(params.mealType ?? (mealTypeForNow() as MealType));
 
   const [pictureSize, setPictureSize] = useState<string>();
@@ -101,9 +104,29 @@ export default function Snap() {
         <Image source={{ uri: phase.uri }} style={{ flex: 1 }} contentFit="cover" />
       )}
 
-      {/* framing guide */}
+      {/* framing guide, with optional size rings for a katori and a roti at arm's length */}
       {phase.kind === 'camera' && permission?.granted && (
-        <View pointerEvents="none" style={{ position: 'absolute', left: 32, right: 32, top: '22%', aspectRatio: 1, borderRadius: 28, borderWidth: 2, borderColor: C.lime, opacity: 0.85 }} />
+        <View pointerEvents="none" style={{ position: 'absolute', left: 32, right: 32, top: '22%', aspectRatio: 1, borderRadius: 28, borderWidth: 2, borderColor: C.lime, opacity: 0.85, alignItems: 'center', justifyContent: 'center' }}>
+          {sizeGuide && (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
+              {[['1 katori', 0.26], ['1 roti', 0.43]].map(([l, f]) => (
+                <View key={l as string} style={{ alignItems: 'center', gap: 6 }}>
+                  <View style={{ width: (screenW - 64) * (f as number), aspectRatio: 1, borderRadius: 999, borderWidth: 2, borderStyle: 'dashed', borderColor: '#fff' }} />
+                  <View style={{ backgroundColor: 'rgba(15,16,18,.7)', borderRadius: 8, paddingHorizontal: 7, paddingVertical: 3 }}>
+                    <T w="bold" size={11} color="#fff">{l as string}</T>
+                  </View>
+                </View>
+              ))}
+            </View>
+          )}
+        </View>
+      )}
+      {phase.kind === 'camera' && permission?.granted && sizeGuide && (
+        <View pointerEvents="none" style={{ position: 'absolute', left: 32, right: 32, top: insets.top + 70, alignItems: 'center' }}>
+          <View style={{ backgroundColor: 'rgba(15,16,18,.75)', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8 }}>
+            <T w="semibold" size={12} color="#fff" style={{ textAlign: 'center' }}>Sizes as they look with the phone at arm’s length, about 40 cm above the plate</T>
+          </View>
+        </View>
       )}
 
       <View style={{ position: 'absolute', top: insets.top + 10, left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -111,7 +134,7 @@ export default function Snap() {
         <View style={{ backgroundColor: C.lime, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20 }}>
           <T color={C.onLime} w="extrabold" size={12}>Snap & Count · {mealType}</T>
         </View>
-        <View style={{ width: 44 }} />
+        <IconButton name="info" label="Portion size guide" onPress={() => router.push('/portions')} />
       </View>
 
       {phase.kind === 'camera' && permission && !permission.granted && (
@@ -151,7 +174,7 @@ export default function Snap() {
             style={({ pressed }) => ({ width: 78, height: 78, borderRadius: 39, borderWidth: 4, borderColor: '#fff', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
             <View style={{ width: 62, height: 62, borderRadius: 31, backgroundColor: C.lime }} />
           </Pressable>
-          <View style={{ width: 44 }} />
+          <IconButton name="target" label={sizeGuide ? 'Hide portion size rings' : 'Show portion size rings'} tone={sizeGuide ? 'lime' : undefined} onPress={() => setSizeGuide((v) => !v)} />
         </View>
       )}
     </View>
@@ -185,6 +208,8 @@ function Result({ uri, analysis, mealType, setMealType, onRetake }: { uri: strin
       }
       return { ...x, ...scaleItem(x, Math.max(5, Math.round(x.grams * (dir > 0 ? 1.15 : 0.85)))) };
     }));
+  const setPortion = (idx: number, grams: number, label: string) =>
+    setItems((xs) => xs.map((x, i) => (i !== idx ? x : { ...x, ...scaleItem(x, grams), label })));
   const removeItem = (idx: number) => setItems((xs) => xs.filter((_, i) => i !== idx));
   // Replace a wrong guess with one of the next-closest dishes; the old one becomes a swap option.
   const swap = (idx: number, opt: DishOption) =>
@@ -274,6 +299,20 @@ function Result({ uri, analysis, mealType, setMealType, onRetake }: { uri: strin
                     ))}
                   </View>
                 )}
+                {!x.pieceGrams && portionChoices(x.name).length > 0 && (
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
+                    {portionChoices(x.name).map((pc) => {
+                      const on = Math.abs(pc.grams - x.grams) < 3;
+                      return (
+                        <Pressable key={pc.label} accessibilityRole="button" accessibilityState={{ selected: on }} accessibilityLabel={`${x.name}: ${pc.label}`}
+                          onPress={() => setPortion(i, pc.grams, pc.label)} hitSlop={3}
+                          style={{ borderRadius: 10, paddingHorizontal: 9, paddingVertical: 5, backgroundColor: on ? C.inverse : C.bg }}>
+                          <T w="bold" size={11} color={on ? C.lime : C.ink}>{pc.label}</T>
+                        </Pressable>
+                      );
+                    })}
+                  </View>
+                )}
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 }}>
                   <IconButton name="minus" label={`Less ${x.name}`} size={32} tone="white" onPress={() => adjust(i, -1)} />
                   <IconButton name="plus" label={`More ${x.name}`} size={32} tone="lime" onPress={() => adjust(i, 1)} />
@@ -294,6 +333,10 @@ function Result({ uri, analysis, mealType, setMealType, onRetake }: { uri: strin
         <T size={11} color={C.muted} style={{ textAlign: 'center' }}>
           Calories from the Indian Nutrient Databank. Portions start at a standard serving: adjust with − and +, or swap a dish that’s wrong.
         </T>
+        <Pressable onPress={() => router.push('/portions')} accessibilityRole="link" style={{ alignSelf: 'center', flexDirection: 'row', alignItems: 'center', gap: 6, padding: 6 }}>
+          <Icon name="info" size={14} color={C.muted} />
+          <T w="bold" size={12} color={C.muted} style={{ textDecorationLine: 'underline' }}>How big is a katori?</T>
+        </Pressable>
       </ScrollView>
 
       <View style={{ position: 'absolute', left: 18, right: 18, bottom: insets.bottom + 16, maxWidth: 484, alignSelf: 'center', width: '100%' }}>

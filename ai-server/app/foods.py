@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 DATA = Path(__file__).resolve().parent.parent / "data"
@@ -67,6 +67,8 @@ def _load_dishes() -> tuple[list[Dish], list[str]]:
     dishes = []
     for d in raw["dishes"]:
         food = FOODS[d["code"]]
+        if d.get("per100g"):  # INDB's recipe counts all frying oil as eaten: use typical values instead
+            food = replace(food, per100g={**food.per100g, **d["per100g"]})
         grams, label, note = default_portion(food, d.get("portion"))
         dishes.append(Dish(d["label"], d["prompt"], food, bool(d.get("suspect")), grams, label, note, piece_unit(label)))
     return dishes, raw["nonFood"]

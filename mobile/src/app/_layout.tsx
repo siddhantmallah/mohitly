@@ -48,6 +48,10 @@ function Themed() {
         <Stack.Screen name="readiness" />
         <Stack.Screen name="bank" />
         <Stack.Screen name="fasting" />
+        <Stack.Screen name="future" />
+        <Stack.Screen name="menu" />
+        <Stack.Screen name="sugar" />
+        <Stack.Screen name="portions" />
       </Stack>
     </Fragment>
   );

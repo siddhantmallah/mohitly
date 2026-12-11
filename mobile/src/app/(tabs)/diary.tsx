@@ -13,7 +13,7 @@ import { TAB_BAR_SPACE } from '@/components/TabBar';
 import { Bar, Card, IconButton, PillButton, ScreenTitle, T, screenPad } from '@/components/ui';
 import { searchFoods } from '@/lib/foods';
 import { FoodThumb } from '@/components/FoodThumb';
-import { Glyph, MealIcon } from '@/components/Glyphs';
+import { Glyph, GlyphTile, MealIcon } from '@/components/Glyphs';
 import { bankDay } from '@/lib/bank';
 import { computeTargets, fmt, sumMeals, todayKey } from '@/lib/nutrition';
 import { useNavScroll } from '@/lib/navScroll';
@@ -104,6 +104,20 @@ export default function Diary() {
           <MealCard meal={meal} entries={meals.filter((m) => m.mealType === meal.type)} target={Math.round(t.kcal * meal.share)} canAdd={offset === 0} />
         </Appear>
       ))}
+
+      {offset === 0 && (
+        <Appear index={MEALS.length + 1}>
+          <PressScale onPress={() => router.push('/menu' as Href)} accessibilityRole="button"
+            style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.card, borderRadius: 20, padding: 14 }}>
+            <GlyphTile name="compass" size={42} tint="#E8ECFB" ink="#3E4C8A" />
+            <View style={{ flex: 1 }}>
+              <T w="extrabold" size={14}>Eating out?</T>
+              <T size={12} color={C.muted}>Photograph the menu and see the best picks for what you have left today.</T>
+            </View>
+            <Icon name="chevron" size={16} color={C.navIdle} />
+          </PressScale>
+        </Appear>
+      )}
     </Animated.ScrollView>
     </View>
   );

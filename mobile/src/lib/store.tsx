@@ -28,6 +28,8 @@ type State = {
   bank: { on: boolean; events: BankEvent[] };
   /** The fast the user is keeping, if any. */
   fast: FastState | null;
+  /** Teaspoons of sugar in one cup of chai or coffee, for the sugar meter. */
+  chaiSugarTsp: number;
   /** Whether the nav bar is pinned open instead of tucking away on scroll. */
   navPinned: boolean;
 };
@@ -55,6 +57,7 @@ const initial: State = {
   theme: 'auto',
   bank: { on: false, events: [] },
   fast: null,
+  chaiSugarTsp: 2,
   navPinned: false,
 };
 
@@ -82,6 +85,7 @@ type Action =
   | { type: 'bankEvent'; event: BankEvent }
   | { type: 'bankEventRemove'; id: string }
   | { type: 'fast'; fast: FastState | null }
+  | { type: 'chaiSugar'; tsp: number }
   | { type: 'navPinned'; on: boolean };
 
 function reducer(s: State, a: Action): State {
@@ -111,6 +115,7 @@ function reducer(s: State, a: Action): State {
     case 'bankEvent': return { ...s, bank: { ...s.bank, events: [...s.bank.events.filter((e) => e.id !== a.event.id), a.event].sort((x, y) => x.date.localeCompare(y.date)) } };
     case 'bankEventRemove': return { ...s, bank: { ...s.bank, events: s.bank.events.filter((e) => e.id !== a.id) } };
     case 'fast': return { ...s, fast: a.fast };
+    case 'chaiSugar': return { ...s, chaiSugarTsp: Math.max(0, Math.min(5, a.tsp)) };
     case 'navPinned': return { ...s, navPinned: a.on };
     case 'sleepSync': {
       // Band records replace estimates; nights the user typed or corrected are kept. The rating stays.

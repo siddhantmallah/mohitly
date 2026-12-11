@@ -52,3 +52,9 @@ export function fromPer100g(p: { kcal: number; proteinG: number; carbsG: number;
   const r = (n: number) => Math.round(n * f * 10) / 10;
   return { grams, kcal: Math.round(p.kcal * f), proteinG: r(p.proteinG), carbsG: r(p.carbsG), fatG: r(p.fatG), fiberG: r(p.fiberG) };
 }
+
+/** Calories that keep weight steady: Mifflin-St Jeor BMR x activity factor, no goal adjustment. */
+export function maintenanceKcal(p: Pick<Profile, 'weightKg' | 'heightCm' | 'age' | 'sex' | 'activity'>) {
+  const bmr = 10 * p.weightKg + 6.25 * p.heightCm - 5 * p.age + (p.sex === 'male' ? 5 : -161);
+  return bmr * ACTIVITY_FACTOR[p.activity];
+}

@@ -184,6 +184,10 @@ export default function Profile() {
           <LinkRow icon="calendar" title="Weekly calorie bank" note={state.bank.on ? `On · ${state.bank.events.length} big day${state.bank.events.length === 1 ? '' : 's'} planned` : 'Save up for weddings and festivals'} href="/bank" />
           <LinkRow icon="clock" title="Fasting" note={state.fast ? 'A fast is running' : 'Navratri, Ekadashi, Ramadan or 16:8'} href="/fasting" />
           <LinkRow icon="image" title="Food memories" note="Your week in plate photos" href="/memories" />
+          <LinkRow icon="scale" title="Future you" note="Your weight in 12 weeks, from what you really eat" href="/future" />
+          <LinkRow icon="search" title="Menu helper" note="Photograph a restaurant menu for the best picks" href="/menu" />
+          <LinkRow icon="drop" title="Chai & sugar" note={`Hidden sugar and caffeine · ${state.chaiSugarTsp} tsp a cup`} href="/sugar" />
+          <LinkRow icon="target" title="Portion sizes" note="What a katori, roti and ladle look like" href="/portions" />
         </Appear>
 
         <Appear index={8} style={{ gap: 10, marginTop: 8 }}>
