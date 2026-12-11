@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="72" viewBox="0 0 320 72" role="img" aria-label="Download Mohitly for Android">
+  <rect width="320" height="72" rx="36" fill="#111214"/>
+  <circle cx="38" cy="36" r="22" fill="#D9F35E"/>
+  <path d="M38 24v16m-7-7 7 7 7-7M29 46h18" fill="none" stroke="#111214" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="74" y="32" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="13" fill="#B9BCC2">Free · Android 8 or later</text>
+  <text x="74" y="53" font-family="Segoe UI, Helvetica, Arial, sans-serif" font-size="21" font-weight="700" fill="#D9F35E">Download the app (APK)</text>
+</svg>

@@ -1,13 +1,45 @@
 # Mohitly
 
-Calorie, nutrition, sleep and health-records app with photo-based calorie counting and wearable sync. UI direction: **Bento Lime**.
+A calorie and health app for Indian food. Photograph your plate and get the calories, track sleep and vitals from your band,
+and see where your habits are taking you. Free, no account, and everything stays on your phone.
 
-## Download (Android)
+<p align="center">
+  <a href="https://github.com/siddhantmallah/mohitly/releases/latest/download/Mohitly.apk"><img src="docs/download-button.svg" alt="Download the app (APK)" width="320"></a>
+</p>
 
-**[Download the latest APK](https://github.com/siddhantmallah/mohitly/releases/latest)** from the Releases page, open it on your
-phone and allow installing from your browser or file manager when Android asks. Android 8 or later, 64-bit phones.
+<p align="center">
+  <img src="docs/screenshots/today.webp" width="200" alt="Today">
+  <img src="docs/screenshots/snap-diary.webp" width="200" alt="Food diary">
+  <img src="docs/screenshots/records.webp" width="200" alt="Health records">
+  <img src="docs/screenshots/today-dark.webp" width="200" alt="Today in dark mode">
+</p>
 
-No account, no internet: everything stays on your phone.
+## Download and install (Android)
+
+**On your phone**, tap the **Download the app** button above, or scan this code with the phone's camera:
+
+<img src="docs/download-qr.png" width="150" alt="QR code that downloads Mohitly.apk">
+
+1. The file is called **Mohitly.apk** (about 170 MB). If the browser asks, tap **Download** (Chrome may warn that the file
+   could be harmful, because it is not from the Play Store; tap **Download anyway**).
+2. Open the downloaded file. Android will ask to allow installs from your browser: tap **Settings**, turn on
+   **Allow from this source**, then go back and tap **Install**.
+3. If Google Play Protect says the app is unknown, tap **More details** and then **Install anyway**.
+
+Already have Mohitly? Install the new file over it the same way. Your diary, records and settings are kept.
+
+Needs Android 8 or later on a 64-bit phone (almost every phone from 2018 on). There is no iPhone version yet.
+
+> On the [Releases page](https://github.com/siddhantmallah/mohitly/releases/latest), download only **Mohitly.apk**.
+> The "Source code" files there are for developers and will not install on a phone.
+
+## Screenshots
+
+| | | | |
+|:-:|:-:|:-:|:-:|
+| <img src="docs/screenshots/today.webp" width="190"><br>Today | <img src="docs/screenshots/snap-diary.webp" width="190"><br>Food diary | <img src="docs/screenshots/records.webp" width="190"><br>Health records | <img src="docs/screenshots/sleep.webp" width="190"><br>Sleep |
+| <img src="docs/screenshots/future.webp" width="190"><br>Future you | <img src="docs/screenshots/menu.webp" width="190"><br>Menu helper | <img src="docs/screenshots/sugar.webp" width="190"><br>Chai & sugar | <img src="docs/screenshots/portions.webp" width="190"><br>Portion sizes |
+| <img src="docs/screenshots/readiness.webp" width="190"><br>Morning readiness | <img src="docs/screenshots/fasting.webp" width="190"><br>Fasting | <img src="docs/screenshots/today-dark.webp" width="190"><br>Dark mode | <img src="docs/screenshots/records-dark.webp" width="190"><br>Dark mode |
 
 ## What it does
 
@@ -19,6 +51,15 @@ No account, no internet: everything stays on your phone.
 - **Wearables**: Amazfit (Zepp), Samsung, Fitbit/Pixel, Huawei and others through Health Connect.
 - **Reports**: week, month and year summaries with day-by-day logs.
 - **Achievements**: badges, points, levels and unlockable colours.
+- **Morning readiness**: a score each morning from last night's sleep and resting heart rate, with what to do about it.
+- **Your patterns**: what your own log shows, like the days you overeat and the meals you skip.
+- **Weekly calorie bank**: save calories on weekdays for a wedding, party or weekend.
+- **Fasting**: 16:8, 18:6 and other plans with a live timer and what is happening in your body.
+- **Katori guide**: after a snap, set each dish to ½, 1 or 2 katori; a page shows what a katori, roti and ladle hold.
+- **Menu helper**: photograph a restaurant menu and see which dishes fit the calories and protein you have left today.
+- **Future you**: your weight in 4 and 12 weeks if you keep eating the way you actually do.
+- **Chai & sugar meter**: added sugar against the WHO limit, cups of chai and coffee, and caffeine.
+- **Dark mode**, a food memories page, and photos of each dish.
 - **Backup**: copies your diary and photos to a folder you pick, which survives uninstalling; restore after reinstalling.
 
 ```
