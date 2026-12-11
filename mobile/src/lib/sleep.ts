@@ -73,13 +73,16 @@ export function analyze(n: SleepNight, recent: SleepNight[]) {
   // Score out of 100 from the parts we have, each weighted.
   const parts: [number, number][] = [];
   const hours = asleep / 60;
-  parts.push([hours >= 7 && hours <= 9 ? 1 : hours < 7 ? Math.max(0, (hours - 4) / 3) : Math.max(0, 1 - (hours - 9) / 3), 45]);
+  // Hours matter most: full marks for 7 to 9, falling fast below 7 (5 hours scores nothing).
+  parts.push([hours >= 7 && hours <= 9 ? 1 : hours < 7 ? Math.max(0, (hours - 5) / 2) ** 1.3 : Math.max(0, 1 - (hours - 9) / 3), 50]);
   if (efficiency != null) parts.push([clamp((efficiency - 0.7) / 0.2), 15]);
   if (detailed) parts.push([(clamp(pct(stageMin.deep) / 0.15) + clamp(pct(stageMin.rem) / 0.2)) / 2, 20]);
   if (n.stages?.length) parts.push([clamp(1 - (wakeUps - 1) / 6), 10]);
   if (consistency != null) parts.push([clamp(1 - (consistency - 30) / 60), 10]);
   const total = parts.reduce((a, [, w]) => a + w, 0);
-  const score = Math.round((parts.reduce((a, [v, w]) => a + v * w, 0) / total) * 100);
+  // Good stages can't make up for too little sleep: short nights have a ceiling.
+  const cap = hours < 5 ? 45 : hours < 6 ? 62 : hours < 7 ? 78 : 100;
+  const score = Math.min(cap, Math.round((parts.reduce((a, [v, w]) => a + v * w, 0) / total) * 100));
 
   return {
     inBed, asleep, efficiency, wakeUps, stageMin, detailed, score,

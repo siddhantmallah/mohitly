@@ -2,7 +2,7 @@
 import * as Haptics from 'expo-haptics';
 import { useEffect } from 'react';
 import { Modal, Platform, Pressable, StyleSheet, View } from 'react-native';
-import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { TrashArt } from './Art';
 import { Icon, type IconName } from './Icon';
@@ -24,7 +24,7 @@ export function ConfirmSheet({ visible, title, subtitle, impacts, confirm, cance
     if (!visible) return;
     if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning).catch(() => {});
     fade.set(withTiming(1, { duration: 220 }));
-    y.set(withSpring(0, { damping: 22, stiffness: 220 }));
+    y.set(withTiming(0, { duration: 300, easing: Easing.out(Easing.cubic) }));
   }, [visible, y, fade]);
 
   const close = (then?: () => void) => {

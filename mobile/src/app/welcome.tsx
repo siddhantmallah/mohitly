@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Pressable, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import Animated, {
   Easing, interpolate, interpolateColor, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue,
-  withDelay, withRepeat, withSequence, withSpring, withTiming, type SharedValue,
+  withDelay, withRepeat, withSequence, withTiming, type SharedValue,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BmiGauge } from '@/components/BmiGauge';
@@ -182,7 +182,7 @@ function useFloat(delay: number, range = 8) {
 /** Pops in with a spring the first time it mounts. */
 function usePop(delay: number) {
   const v = useSharedValue(0);
-  useEffect(() => { v.set(withDelay(delay, withSpring(1, { damping: 12, stiffness: 140 }))); }, [v, delay]);
+  useEffect(() => { v.set(withDelay(delay, withTiming(1, { duration: 420, easing: Easing.out(Easing.cubic) }))); }, [v, delay]);
   return useAnimatedStyle(() => ({ opacity: v.value, transform: [{ scale: 0.6 + v.value * 0.4 }] }));
 }
 

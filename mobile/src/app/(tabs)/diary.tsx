@@ -11,7 +11,8 @@ import { Ring } from '@/components/Ring';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
 import { Bar, Card, PillButton, screenPad, ScreenTitle, T } from '@/components/ui';
 import { searchFoods } from '@/lib/foods';
-import { foodEmoji, MEAL_EMOJI } from '@/lib/insights';
+import { foodEmoji } from '@/lib/insights';
+import { Glyph, MealIcon } from '@/components/Glyphs';
 import { computeTargets, fmt, sumMeals, todayKey } from '@/lib/nutrition';
 import { useStore } from '@/lib/store';
 import type { MealEntry, MealType } from '@/lib/types';
@@ -48,7 +49,7 @@ export default function Diary() {
       <Backdrop variant="diary" width={width} />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={[screenPad, { paddingTop: insets.top + 12, paddingBottom: TAB_BAR_SPACE + insets.bottom }]}>
       <ScreenTitle kicker="Food diary" title={offset === 0 ? 'Today' : offset === 1 ? 'Yesterday' : day.toLocaleDateString('en-IN', { weekday: 'long' })}
-        right={<PillButton title="📊  Reports" tone="ink" onPress={() => router.push('/reports' as Href)} />} />
+        right={<PillButton title="Reports" tone="ink" icon={<Glyph name="bars" size={16} color={C.lime} />} onPress={() => router.push('/reports' as Href)} />} />
 
       {/* Week strip: each day shows how full its calorie budget got. */}
       <View style={{ flexDirection: 'row', gap: 6 }}>
@@ -106,9 +107,7 @@ function MealCard({ meal, entries, target, canAdd }: { meal: (typeof MEALS)[numb
   return (
     <Card style={{ padding: 0, overflow: 'hidden' }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, paddingBottom: rows.length ? 8 : 12 }}>
-        <View style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: meal.color, alignItems: 'center', justifyContent: 'center' }}>
-          <T style={{ fontSize: 24, lineHeight: 30 }}>{MEAL_EMOJI[meal.type]}</T>
-        </View>
+        <MealIcon meal={meal.type} size={50} />
         <View style={{ flex: 1, gap: 4 }}>
           <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
             <T w="extrabold" size={17}>{meal.type}</T>

@@ -8,7 +8,8 @@ import { CountUp } from '@/components/CountUp';
 import { Icon } from '@/components/Icon';
 import { Appear, PressScale } from '@/components/Motion';
 import { Bar, Card, IconButton, Label, T } from '@/components/ui';
-import { adviceFor, foodEmoji, frequency, hourLabel, MEAL_EMOJI, mealAdvice, type Advice } from '@/lib/insights';
+import { adviceFor, foodEmoji, frequency, hourLabel, mealAdvice, type Advice } from '@/lib/insights';
+import { MealIcon } from '@/components/Glyphs';
 import { ConfirmSheet, type Impact } from '@/components/ConfirmSheet';
 import { Backdrop } from '@/components/Art';
 import { streak } from '@/lib/achievements';
@@ -111,7 +112,10 @@ export default function MealDetail() {
                 </View>
                 <View style={{ flex: 1 }}>
                   <T w="extrabold" size={20} numberOfLines={2}>{title}</T>
-                  <T w="semibold" size={12} color={C.muted}>{MEAL_EMOJI[entry.mealType]} {entry.mealType} · {day}</T>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
+                    <MealIcon meal={entry.mealType} size={22} />
+                    <T w="semibold" size={12} color={C.muted}>{entry.mealType} · {day}</T>
+                  </View>
                 </View>
               </View>
               <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 6 }}>

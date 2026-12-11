@@ -230,7 +230,7 @@ const Ticks = ({ w }: { w: number }) => (
 export function TrashArt({ size = 120 }: { size?: number }) {
   const t = useSharedValue(0);
   useEffect(() => {
-    t.set(withRepeat(withSequence(withTiming(1, { duration: 420, easing: Easing.out(Easing.back(2)) }), withDelay(900, withTiming(0, { duration: 380 })), withTiming(0, { duration: 700 })), -1, false));
+    t.set(withRepeat(withSequence(withTiming(1, { duration: 420, easing: Easing.out(Easing.cubic) }), withDelay(900, withTiming(0, { duration: 380 })), withTiming(0, { duration: 700 })), -1, false));
   }, [t]);
   const lid = useAnimatedStyle(() => ({ transform: [{ translateY: -10 * t.value }, { rotate: `${-16 * t.value}deg` }] }));
   return (

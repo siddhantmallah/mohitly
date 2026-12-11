@@ -13,6 +13,7 @@ import { badges, level, points, REWARDS, stats, type Badge } from '@/lib/achieve
 import { fmt } from '@/lib/nutrition';
 import { useStore } from '@/lib/store';
 import { C } from '@/theme/tokens';
+import { Glyph } from '@/components/Glyphs';
 
 export default function Achievements() {
   const insets = useSafeAreaInsets();
@@ -63,9 +64,12 @@ export default function Achievements() {
               </T>
             </View>
             <View style={{ flexDirection: 'row' }}>
-              {[['🔥', `${st.streak}`, 'day streak'], ['🏆', `${earned}/${list.length}`, 'badges'], ['📅', `${st.daysLogged}`, 'days logged']].map(([e, v, l]) => (
+              {([['flame', `${st.streak}`, 'day streak'], ['bars', `${earned}/${list.length}`, 'badges'], ['calendar', `${st.daysLogged}`, 'days logged']] as const).map(([g, v, l]) => (
                 <View key={l} style={{ flex: 1, gap: 2 }}>
-                  <T w="extrabold" size={18} color="#fff">{e} {v}</T>
+                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+                    <Glyph name={g} size={18} color={C.lime} />
+                    <T w="extrabold" size={18} color="#fff">{v}</T>
+                  </View>
                   <T w="semibold" size={11} color="#A9AEB6">{l}</T>
                 </View>
               ))}

@@ -1,3 +1,4 @@
+import type React from 'react';
 import { Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, F, R, S } from '@/theme/tokens';
@@ -108,11 +109,14 @@ export function ScreenTitle({ kicker, title, right }: { kicker: string; title: s
 }
 
 /** Small pill button used in screen headers ("+ Add reading"). */
-export function PillButton({ title, onPress, tone = 'white' }: { title: string; onPress: () => void; tone?: 'white' | 'ink' }) {
+export function PillButton({ title, onPress, tone = 'white', icon }: { title: string; onPress: () => void; tone?: 'white' | 'ink'; icon?: React.ReactNode }) {
   return (
     <Pressable accessibilityRole="button" onPress={onPress} hitSlop={6}
       style={({ pressed }) => ({ height: 38, paddingHorizontal: 14, borderRadius: 19, justifyContent: 'center', backgroundColor: tone === 'ink' ? C.ink : C.card, opacity: pressed ? 0.75 : 1, marginBottom: 4 })}>
-      <T w="extrabold" size={12} color={tone === 'ink' ? C.lime : C.ink}>{title}</T>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        {icon}
+        <T w="extrabold" size={12} color={tone === 'ink' ? C.lime : C.ink}>{title}</T>
+      </View>
     </Pressable>
   );
 }

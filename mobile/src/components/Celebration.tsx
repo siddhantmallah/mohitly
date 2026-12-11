@@ -3,7 +3,7 @@ import * as Haptics from 'expo-haptics';
 import { router, type Href } from 'expo-router';
 import { useEffect } from 'react';
 import { Modal, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import { Confetti, Medal } from './Art';
 import { PressScale } from './Motion';
 import { T } from './ui';
@@ -24,8 +24,8 @@ export function Celebration() {
   useEffect(() => {
     if (!show) return;
     if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    pop.set(withSpring(1, { damping: 9, stiffness: 140 }));
-    spin.set(withDelay(200, withSequence(withTiming(-10, { duration: 120 }), withTiming(10, { duration: 160 }), withSpring(0))));
+    pop.set(withTiming(1, { duration: 420, easing: Easing.out(Easing.cubic) }));
+    spin.set(0);
   }, [show, pop, spin]);
   const medal = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }, { rotate: `${spin.value}deg` }] }));
 

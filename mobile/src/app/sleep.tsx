@@ -3,10 +3,11 @@ import { router, type Href } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Line, Rect, Text as SvgText } from 'react-native-svg';
+import Svg, { Defs, G, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
 import { Backdrop } from '@/components/Art';
 import { ConfirmSheet } from '@/components/ConfirmSheet';
 import { CountUp } from '@/components/CountUp';
+import { Glyph, GlyphTile, type GlyphName } from '@/components/Glyphs';
 import { Icon } from '@/components/Icon';
 import { Appear, PressScale, tick } from '@/components/Motion';
 import { Ring } from '@/components/Ring';
@@ -16,7 +17,7 @@ import { analyze, clockOf, hm, lastNights, scoreColor, SLEEP_GOAL_MIN, sleepTips
 import { useStore } from '@/lib/store';
 import type { SleepNight } from '@/lib/types';
 import { useHealthSync } from '@/lib/useHealthSync';
-import { C } from '@/theme/tokens';
+import { C, F } from '@/theme/tokens';
 
 const NIGHT = '#141A33';
 const NIGHT_2 = '#232B4D';
@@ -49,22 +50,8 @@ export default function Sleep() {
         </View>
 
         {/* The last 7 nights: tap one to look at it. */}
-        <View style={{ flexDirection: 'row', gap: 6 }}>
-          {week.map((w) => {
-            const a = w.night ? analyze(w.night, nightsSorted.filter((n) => n.date <= w.key)) : null;
-            const on = sel?.key === w.key;
-            return (
-              <Pressable key={w.key} onPress={() => { tick(); if (w.night) setPicked(w.key); else setEditing(w.key); }} accessibilityRole="button"
-                accessibilityLabel={`${w.date.toLocaleDateString('en-IN', { weekday: 'long' })}: ${a ? `${hm(a.asleep)}, score ${a.score}` : 'no sleep recorded, tap to add'}`}
-                style={{ flex: 1, alignItems: 'center', gap: 6, paddingVertical: 8, borderRadius: 16, backgroundColor: on ? NIGHT : C.card }}>
-                <View style={{ height: 54, width: 14, borderRadius: 7, backgroundColor: on ? NIGHT_2 : C.track, justifyContent: 'flex-end', overflow: 'hidden' }}>
-                  {a ? <View style={{ height: `${Math.min(100, (a.asleep / 600) * 100)}%`, backgroundColor: scoreColor(a.score), borderRadius: 7 }} /> : null}
-                </View>
-                <T w="bold" size={10} color={on ? '#fff' : C.muted}>{w.date.toLocaleDateString('en-IN', { weekday: 'narrow' })}</T>
-              </Pressable>
-            );
-          })}
-        </View>
+        <WeekChart week={week} sel={sel?.key} nightsSorted={nightsSorted} width={inner}
+          onPick={(w) => { tick(); if (w.night) setPicked(w.key); else setEditing(w.key); }} />
 
         {sel?.night ? (
           <NightView key={sel.key} night={sel.night} recent={nightsSorted.filter((n) => n.date <= sel.key)} inner={inner}
@@ -151,13 +138,13 @@ function NightView({ night, recent, inner, onRate, onEdit, onRemove }: { night: 
   const a = analyze(night, recent);
   const tips = sleepTips(night, a, recent, state.meals);
   const src = night.source === 'band' ? `${night.sourcePkg ? appName(night.sourcePkg) : 'Band'}` : night.source === 'phone' ? 'Estimated from phone' : 'Logged by you';
-  const metrics: [string, string, string][] = [
-    ['🛏️', 'Time in bed', hm(a.inBed)],
-    ['✨', 'Efficiency', a.efficiency != null ? `${Math.round(a.efficiency * 100)}%` : '—'],
-    ['⏰', 'Woke up', night.stages ? `${a.wakeUps}×` : '—'],
-    ['💓', 'Lowest HR', night.minHr ? `${night.minHr} bpm` : '—'],
-    ['❤️', 'Average HR', night.avgHr ? `${night.avgHr} bpm` : '—'],
-    ['🫁', 'Blood oxygen', night.spo2 ? `${night.spo2}%` : '—'],
+  const metrics: [GlyphName, string, string, string, string][] = [
+    ['moon', 'Time in bed', hm(a.inBed), '#ECE7FF', '#4B3C99'],
+    ['trend', 'Efficiency', a.efficiency != null ? `${Math.round(a.efficiency * 100)}%` : '—', '#E5F5A6', '#4D5C0E'],
+    ['bars', 'Woke up', night.stages ? `${a.wakeUps}×` : '—', '#FFE7D6', '#A33A12'],
+    ['heart', 'Lowest HR', night.minHr ? `${night.minHr} bpm` : '—', '#FFE0E6', '#C2264B'],
+    ['pulse', 'Average HR', night.avgHr ? `${night.avgHr} bpm` : '—', '#FFE0E6', '#C2264B'],
+    ['lungs', 'Blood oxygen', night.spo2 ? `${night.spo2}%` : '—', '#DFF1FB', '#1F6E9C'],
   ];
 
   return (
@@ -177,7 +164,7 @@ function NightView({ night, recent, inner, onRate, onEdit, onRemove }: { night: 
             </View>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: NIGHT_2, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 5 }}>
-            <T size={12}>{night.source === 'band' ? '⌚' : night.source === 'phone' ? '📱' : '✍️'}</T>
+            <Glyph name={night.source === 'band' ? 'devices' : night.source === 'phone' ? 'steps' : 'calendar'} size={14} color="#AEB6D9" />
             <T w="bold" size={11} color="#AEB6D9">{src}</T>
           </View>
           {night.stages?.length ? <Hypnogram night={night} width={inner - 36} /> : <Timeline night={night} width={inner - 36} />}
@@ -188,31 +175,15 @@ function NightView({ night, recent, inner, onRate, onEdit, onRemove }: { night: 
         <Appear index={1}>
           <Card style={{ gap: 12 }}>
             <Label>Sleep stages</Label>
-            {(['deep', 'rem', 'light', 'awake'] as const).map((k) => {
-              const m = k === 'light' ? a.stageMin.light + a.stageMin.asleep : k === 'awake' ? a.stageMin.awake + a.stageMin.out : a.stageMin[k];
-              const pct = a.inBed ? m / a.inBed : 0;
-              return (
-                <View key={k} style={{ gap: 4 }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                    <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: STAGE_META[k].color }} />
-                    <T w="bold" size={13} style={{ flex: 1 }}>{STAGE_META[k].label}</T>
-                    <T w="extrabold" size={13}>{hm(m)}</T>
-                    <T w="semibold" size={11} color={C.muted} style={{ width: 92, textAlign: 'right' }}>{Math.round(pct * 100)}% · {STAGE_META[k].typical}</T>
-                  </View>
-                  <View style={{ height: 6, borderRadius: 3, backgroundColor: C.track }}>
-                    <View style={{ width: `${Math.min(100, pct * 100)}%`, height: 6, borderRadius: 3, backgroundColor: STAGE_META[k].color }} />
-                  </View>
-                </View>
-              );
-            })}
+            <StageBreakdown a={a} />
           </Card>
         </Appear>
       )}
 
       <Appear index={2} style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-        {metrics.map(([e, k, v]) => (
-          <View key={k} style={{ width: (inner - 20) / 3, backgroundColor: C.card, borderRadius: 18, padding: 12, gap: 4 }}>
-            <T style={{ fontSize: 18, lineHeight: 24 }}>{e}</T>
+        {metrics.map(([g, k, v, tint, ink]) => (
+          <View key={k} style={{ width: (inner - 20) / 3, backgroundColor: C.card, borderRadius: 18, padding: 12, gap: 6 }}>
+            <GlyphTile name={g} size={30} tint={tint} ink={ink} />
             <T w="extrabold" size={15} numberOfLines={1}>{v}</T>
             <T w="semibold" size={10} color={C.muted} numberOfLines={1}>{k}</T>
           </View>
@@ -265,35 +236,148 @@ function NightView({ night, recent, inner, onRate, onEdit, onRemove }: { night: 
 }
 
 /** Stages through the night, one row per stage. */
+const TYPICAL: Record<'deep' | 'rem' | 'light' | 'awake', [number, number]> = { deep: [13, 23], rem: [20, 25], light: [50, 60], awake: [0, 10] };
+
+/** One stacked bar for the whole night, then each stage against its healthy range. */
+function StageBreakdown({ a }: { a: ReturnType<typeof analyze> }) {
+  const keys = ['deep', 'light', 'rem', 'awake'] as const;
+  const mins = (k: (typeof keys)[number]) => (k === 'light' ? a.stageMin.light + a.stageMin.asleep : k === 'awake' ? a.stageMin.awake + a.stageMin.out : a.stageMin[k]);
+  const total = keys.reduce((t, k) => t + mins(k), 0) || 1;
+  const scale = 70; // the range bars run 0 to 70%
+  return (
+    <View style={{ gap: 14 }}>
+      <View style={{ flexDirection: 'row', height: 16, borderRadius: 8, overflow: 'hidden', gap: 2 }}>
+        {keys.map((k) => mins(k) > 0 && <View key={k} style={{ flex: mins(k) / total, backgroundColor: STAGE_META[k].color }} />)}
+      </View>
+      {(['deep', 'rem', 'light', 'awake'] as const).map((k) => {
+        const pct = Math.round((mins(k) / total) * 100);
+        const [lo, hi] = TYPICAL[k];
+        const inRange = pct >= lo && pct <= hi;
+        const word = inRange ? 'In range' : pct < lo ? 'Low' : 'High';
+        const wordColor = inRange ? C.good : k === 'awake' || pct < lo ? C.warn : C.muted;
+        return (
+          <View key={k} style={{ gap: 6 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+              <View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: STAGE_META[k].color }} />
+              <T w="bold" size={13} style={{ flex: 1 }}>{STAGE_META[k].label}</T>
+              <T w="extrabold" size={13}>{hm(mins(k))}</T>
+              <T w="extrabold" size={13} color={C.muted} style={{ width: 40, textAlign: 'right' }}>{pct}%</T>
+            </View>
+            <View style={{ height: 10, borderRadius: 5, backgroundColor: C.bg, justifyContent: 'center' }}>
+              <View style={{ position: 'absolute', left: `${(lo / scale) * 100}%`, width: `${((hi - lo) / scale) * 100}%`, top: 0, bottom: 0, borderRadius: 5, backgroundColor: STAGE_META[k].color, opacity: 0.25 }} />
+              <View style={{ position: 'absolute', left: `${(Math.min(pct, scale) / scale) * 100}%`, marginLeft: -7, width: 14, height: 14, borderRadius: 7, backgroundColor: STAGE_META[k].color, borderWidth: 2.5, borderColor: '#fff',
+                shadowColor: '#000', shadowOpacity: 0.15, shadowRadius: 3, shadowOffset: { width: 0, height: 1 }, elevation: 2 }} />
+            </View>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+              <T w="semibold" size={10} color={C.muted}>Healthy: {STAGE_META[k].typical}</T>
+              <T w="extrabold" size={10} color={wordColor}>{word}</T>
+            </View>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
 function Hypnogram({ night, width }: { night: SleepNight; width: number }) {
   const a = Date.parse(night.start), b = Date.parse(night.end);
   const rows = ['awake', 'rem', 'light', 'deep'] as const;
-  const rowOf = (s: string) => (s === 'out' ? 0 : s === 'asleep' ? 2 : rows.indexOf(s as (typeof rows)[number]));
-  const rh = 22, h = rows.length * rh + 18, x = (t: number) => ((t - a) / (b - a)) * width;
-  const hours: number[] = [];
-  for (let t = Math.ceil(a / 3600000) * 3600000; t < b; t += 3600000) hours.push(t);
+  const rowOf = (st: string) => (st === 'out' ? 0 : st === 'asleep' ? 2 : rows.indexOf(st as (typeof rows)[number]));
+  const gutter = 44, rh = 26, top = 4, plotW = width - gutter, h = top + rows.length * rh + 22;
+  const x = (t: number) => gutter + ((t - a) / (b - a)) * plotW;
+  const cy = (r: number) => top + r * rh + rh / 2;
+  const segs = night.stages!.map((st) => ({ r: rowOf(st.stage), x1: x(Date.parse(st.start)), x2: x(Date.parse(st.end)) })).sort((p, q) => p.x1 - q.x1);
+  // One continuous line through the night: across each stage, then up or down to the next.
+  let d = '';
+  segs.forEach((sg, i) => {
+    d += i === 0 ? `M${sg.x1},${cy(sg.r)}` : `L${sg.x1},${cy(segs[i - 1].r)}L${sg.x1},${cy(sg.r)}`;
+    d += `L${sg.x2},${cy(sg.r)}`;
+  });
+  const ticks: number[] = [];
+  // Whole local hours, every 2 hours, kept clear of the bedtime and wake labels at the ends.
+  const first = new Date(a); first.setMinutes(0, 0, 0); first.setHours(first.getHours() + 1);
+  if (first.getHours() % 2) first.setHours(first.getHours() + 1);
+  const room = ((b - a) / plotW) * 44; // about 44 px either side of the end labels
+  for (let t = first.getTime(); t < b - room; t += 2 * 3600000) if (t - a > room) ticks.push(t);
+  const fmtH = (t: number) => new Date(t).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' }).replace(':00', '').replace(' ', '');
   return (
-    <View>
-      <Svg width={width} height={h}>
-        {rows.map((r, i) => <Line key={r} x1={0} x2={width} y1={i * rh + rh / 2} y2={i * rh + rh / 2} stroke="#2E375F" strokeWidth={1} strokeDasharray={[3, 4]} />)}
-        {night.stages!.map((s, i) => {
-          const r = rowOf(s.stage);
-          const k = rows[r];
-          return <Rect key={i} x={x(Date.parse(s.start))} y={r * rh + 3} width={Math.max(1.5, x(Date.parse(s.end)) - x(Date.parse(s.start)))} height={rh - 6} rx={3} fill={STAGE_META[k].color} />;
-        })}
-        {hours.filter((_, i) => hours.length < 9 || i % 2 === 0).map((t) => (
-          <SvgText key={t} x={x(t)} y={h - 2} fontSize={9} fill="#6E78A8" textAnchor="middle">{new Date(t).toLocaleTimeString('en-IN', { hour: 'numeric' })}</SvgText>
-        ))}
-      </Svg>
-      <View style={{ flexDirection: 'row', gap: 12, marginTop: 6 }}>
+    <Svg width={width} height={h}>
+      <Defs>
         {rows.map((r) => (
-          <View key={r} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: STAGE_META[r].color }} />
-            <T w="semibold" size={10} color="#AEB6D9">{STAGE_META[r].label}</T>
-          </View>
+          <LinearGradient key={r} id={`hg-${r}`} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={STAGE_META[r].color} stopOpacity={1} />
+            <Stop offset="1" stopColor={STAGE_META[r].color} stopOpacity={0.75} />
+          </LinearGradient>
         ))}
+      </Defs>
+      {rows.map((r, i) => (
+        <G key={r}>
+          <Rect x={gutter} y={top + i * rh + 1} width={plotW} height={rh - 2} rx={6} fill="#ffffff" fillOpacity={i % 2 ? 0.025 : 0.05} />
+          <SvgText x={0} y={cy(i) + 3.5} fontSize={10} fontFamily={F.bold} fill={STAGE_META[r].color}>{STAGE_META[r].label}</SvgText>
+        </G>
+      ))}
+      {ticks.map((t) => <Line key={t} x1={x(t)} x2={x(t)} y1={top} y2={top + rows.length * rh} stroke="#ffffff" strokeOpacity={0.08} />)}
+      <Path d={d} stroke="#ffffff" strokeOpacity={0.35} strokeWidth={1.2} fill="none" strokeLinejoin="round" />
+      {segs.map((sg, i) => (
+        <Rect key={i} x={sg.x1} y={cy(sg.r) - 8} width={Math.max(2, sg.x2 - sg.x1)} height={16} rx={Math.min(5, (sg.x2 - sg.x1) / 2)} fill={`url(#hg-${rows[sg.r]})`} />
+      ))}
+      <SvgText x={gutter} y={h - 4} fontSize={10} fontFamily={F.bold} fill="#fff">{fmtH(a)}</SvgText>
+      {ticks.map((t) => <SvgText fontFamily={F.semibold} key={t} x={x(t)} y={h - 4} fontSize={9.5} fill="#7D87B5" textAnchor="middle">{fmtH(t)}</SvgText>)}
+      <SvgText x={width} y={h - 4} fontSize={10} fontFamily={F.bold} fill="#fff" textAnchor="end">{fmtH(b)}</SvgText>
+    </Svg>
+  );
+}
+
+/** Last 7 nights as bars of hours asleep, against a 7-hour line. Bars take the night's score colour. */
+function WeekChart({ week, sel, nightsSorted, width, onPick }: {
+  week: ReturnType<typeof lastNights>; sel?: string; nightsSorted: SleepNight[]; width: number; onPick: (w: ReturnType<typeof lastNights>[number]) => void;
+}) {
+  const plotH = 96, maxH = 10;
+  const y = (hrs: number) => plotH - (Math.min(hrs, maxH) / maxH) * plotH;
+  const goalY = y(7);
+  return (
+    <Card style={{ padding: 14, gap: 8 }}>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <Label>Last 7 nights</Label>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <View style={{ width: 14, borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: C.muted }} />
+          <T w="semibold" size={10} color={C.muted}>7 h</T>
+        </View>
       </View>
-    </View>
+      <View style={{ height: plotH + 34 }}>
+        <View style={{ position: 'absolute', left: 0, right: 0, top: goalY + 16, borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: '#C9CDD3' }} />
+        <View style={{ flexDirection: 'row', flex: 1 }}>
+          {week.map((w) => {
+            const an = w.night ? analyze(w.night, nightsSorted.filter((n) => n.date <= w.key)) : null;
+            const hrs = an ? an.asleep / 60 : 0;
+            const on = sel === w.key;
+            const col = an ? scoreColor(an.score) : C.track;
+            return (
+              <Pressable key={w.key} onPress={() => onPick(w)} accessibilityRole="button"
+                accessibilityLabel={`${w.date.toLocaleDateString('en-IN', { weekday: 'long' })}: ${an ? `${hm(an.asleep)}, score ${an.score}` : 'no sleep recorded, tap to add'}`}
+                style={{ flex: 1, alignItems: 'center' }}>
+                <View style={{ height: plotH + 16, width: '100%', alignItems: 'center', justifyContent: 'flex-end' }}>
+                  {an ? (
+                    <>
+                      <T w="extrabold" size={10} color={on ? C.ink : C.muted} style={{ marginBottom: 3 }}>{hrs.toFixed(1)}</T>
+                      <View style={{ width: Math.min(26, width / 7 - 14), height: plotH - y(hrs), borderRadius: 8, backgroundColor: col, opacity: on || !sel ? 1 : 0.55,
+                        borderWidth: on ? 2 : 0, borderColor: C.ink }} />
+                    </>
+                  ) : (
+                    <View style={{ width: Math.min(26, width / 7 - 14), height: 26, borderRadius: 8, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#C9CDD3', alignItems: 'center', justifyContent: 'center' }}>
+                      <T w="bold" size={12} color="#A9AEB6">+</T>
+                    </View>
+                  )}
+                </View>
+                <View style={{ marginTop: 6, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8, backgroundColor: on ? C.ink : 'transparent' }}>
+                  <T w="bold" size={10} color={on ? '#fff' : C.muted}>{w.date.toLocaleDateString('en-IN', { weekday: 'narrow' })}</T>
+                </View>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+    </Card>
   );
 }
 

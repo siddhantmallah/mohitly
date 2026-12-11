@@ -2,18 +2,18 @@ import { router } from 'expo-router';
 import type { BottomTabBarProps } from 'expo-router/js-tabs';
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C } from '@/theme/tokens';
-import { Icon, type IconName } from './Icon';
+import { Glyph, type GlyphName } from './Glyphs';
 import { PressScale, tick } from './Motion';
 
-const ICONS: Record<string, { icon: IconName; label: string }> = {
-  index: { icon: 'home', label: 'Today' },
-  diary: { icon: 'food', label: 'Food diary' },
-  records: { icon: 'records', label: 'Health records' },
-  devices: { icon: 'watch', label: 'Wearables' },
+const ICONS: Record<string, { icon: GlyphName; label: string }> = {
+  index: { icon: 'today', label: 'Today' },
+  diary: { icon: 'diary', label: 'Food' },
+  records: { icon: 'vitals', label: 'Vitals' },
+  devices: { icon: 'devices', label: 'Devices' },
 };
 
 const SLOTS = 5; // four tabs with the camera in the middle
@@ -28,7 +28,7 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
   const slotW = barW / SLOTS;
   const x = useSharedValue(0);
   useEffect(() => {
-    if (slotW) x.set(withSpring(slotOf(state.index) * slotW + (slotW - DOT) / 2, { damping: 18, stiffness: 220, mass: 0.8 }));
+    if (slotW) x.set(withTiming(slotOf(state.index) * slotW + (slotW - DOT) / 2, { duration: 280, easing: Easing.out(Easing.cubic) }));
   }, [state.index, slotW, x]);
   const highlight = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
 
@@ -40,15 +40,15 @@ export function TabBar({ state, navigateToTab }: BottomTabBarProps) {
       <PressScale key={route.key} haptic={false} scaleTo={0.86} accessibilityRole="tab" accessibilityLabel={meta.label} accessibilityState={{ selected: focused }}
         onPress={() => { if (!focused) { tick(); navigateToTab(route.key); } }}
         style={{ flex: 1, height: 64, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={meta.icon} color={focused ? C.ink : C.navIdle} />
+        <Glyph name={meta.icon} size={23} color={focused ? C.ink : C.navIdle} active={focused} />
       </PressScale>
     );
   });
   const camera = (
     <PressScale key="snap" scaleTo={0.88} accessibilityRole="button" accessibilityLabel="Snap and count a meal" onPress={() => router.push('/snap')}
       style={{ flex: 1, height: 64, alignItems: 'center', justifyContent: 'center' }}>
-      <View style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: '#2A2D33', borderWidth: 1.5, borderColor: '#3A3E46' }}>
-        <Icon name="camera" color="#fff" />
+      <View style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: '#fff' }}>
+        <Glyph name="lens" size={24} color={C.ink} />
       </View>
     </PressScale>
   );

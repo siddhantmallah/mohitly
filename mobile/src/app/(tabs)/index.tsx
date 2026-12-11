@@ -6,6 +6,7 @@ import { Backdrop } from '@/components/Art';
 import { Sparkline, WeekBars } from '@/components/Charts';
 import { CountUp } from '@/components/CountUp';
 import { Icon } from '@/components/Icon';
+import { Glyph } from '@/components/Glyphs';
 import { Appear, PressScale, tap } from '@/components/Motion';
 import { Ring } from '@/components/Ring';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
@@ -147,7 +148,7 @@ export default function Today() {
           style={{ flex: 1, backgroundColor: C.card, borderRadius: 20, padding: 14, gap: 8 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <Label>Reports</Label>
-            <Icon name="chart" size={18} />
+            <Glyph name="bars" size={22} />
           </View>
           <T w="extrabold" size={18}>{list.filter((b) => b.earned).length} badges</T>
           <View style={{ flexDirection: 'row', gap: 4 }}>

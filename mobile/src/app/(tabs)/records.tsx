@@ -2,9 +2,10 @@ import { router, type Href } from 'expo-router';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Backdrop } from '@/components/Art';
-import { Sparkline } from '@/components/Charts';
+import { HeartChart, Sparkline } from '@/components/Charts';
 import { CountUp } from '@/components/CountUp';
 import { Icon } from '@/components/Icon';
+import { GlyphTile, type GlyphName } from '@/components/Glyphs';
 import { Appear, PressScale } from '@/components/Motion';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
 import { Card, Label, PillButton, Row, screenPad, ScreenTitle, SectionHeader, T } from '@/components/ui';
@@ -81,9 +82,7 @@ export default function Records() {
       <Appear index={0}>
         <Card tone="ink" style={{ gap: 12, padding: 18 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#3A1E1E', alignItems: 'center', justifyContent: 'center' }}>
-              <T style={{ fontSize: 20, lineHeight: 26 }}>❤️</T>
-            </View>
+            <GlyphTile name="heart" size={40} tint="#3A1E26" ink="#FF6B81" />
             <View style={{ flex: 1 }}>
               <Label color="#A9AEB6">Heart rate today</Label>
               <T w="semibold" size={11} color="#A9AEB6">{band ? deviceTitle(band) : 'Connect a band to see this'}</T>
@@ -97,11 +96,15 @@ export default function Records() {
                 <View><T w="extrabold" size={34} color={C.lime}>{today?.avgHr ?? '—'}</T><T w="semibold" size={11} color="#A9AEB6">average</T></View>
                 <View><T w="extrabold" size={34} color="#8FC1F0">{today?.restingHr ?? rhr ?? '—'}</T><T w="semibold" size={11} color="#A9AEB6">resting</T></View>
               </View>
-              <Sparkline values={hr.map((p) => p.bpm)} width={width - 18 * 2 - 36} height={80} color={C.lime} />
-              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                <T w="semibold" size={10} color="#6B7079">{clock(hr[0].t)}</T>
-                <T w="semibold" size={10} color="#6B7079">{Math.min(...hr.map((p) => p.bpm))}–{Math.max(...hr.map((p) => p.bpm))} bpm range</T>
-                <T w="semibold" size={10} color="#6B7079">{clock(hr[hr.length - 1].t)}</T>
+              <HeartChart samples={hr} resting={today?.restingHr ?? rhr} width={width - 18 * 2 - 36} height={160} />
+              <View style={{ flexDirection: 'row', gap: 12 }}>
+                {[['#FF6B4A', 'Above 100'], ['#8FC1F0', 'Below 60'], ['#fff', 'Now']].map(([c, l]) => (
+                  <View key={l} style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+                    <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c, opacity: l === 'Now' ? 1 : 0.6 }} />
+                    <T w="semibold" size={10} color="#8A8F98">{l}</T>
+                  </View>
+                ))}
+                <T w="semibold" size={10} color="#8A8F98" style={{ flex: 1, textAlign: 'right' }}>{Math.min(...hr.map((p) => p.bpm))}–{Math.max(...hr.map((p) => p.bpm))} bpm</T>
               </View>
             </>
           ) : (
@@ -115,23 +118,23 @@ export default function Records() {
       </Appear>
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
-        <Tile i={1} w={tileW} emoji="🩸" title="Blood pressure" value={bp ? `${bp.sys}/${bp.dia}` : '—'} unit="mmHg"
+        <Tile i={1} w={tileW} glyph="bp" title="Blood pressure" value={bp ? `${bp.sys}/${bp.dia}` : '—'} unit="mmHg"
           st={bp ? status.bp(bp.sys, bp.dia) : NONE} source={bp ? `${bp.src} · ${timeAgo(bp.at)}` : 'Tap to add'} onPress={() => add('bp')}
           trend={manual('bp').map((v) => v.value)} />
-        <Tile i={2} w={tileW} emoji="💓" title="Resting heart rate" value={rhr != null ? `${rhr}` : '—'} unit="bpm"
+        <Tile i={2} w={tileW} glyph="heart" title="Resting heart rate" value={rhr != null ? `${rhr}` : '—'} unit="bpm"
           st={rhr != null ? status.restingHr(rhr) : NONE} source={lastOf((h) => h.restingHr) != null ? bandSrc : rhr != null ? 'Manual' : 'From your band'}
           onPress={band ? devices : () => add('restingHr')} trend={series((h) => h.restingHr)} />
-        <Tile i={3} w={tileW} emoji="🫁" title="Blood oxygen" value={spo2 != null ? `${spo2}` : '—'} unit="%"
+        <Tile i={3} w={tileW} glyph="lungs" title="Blood oxygen" value={spo2 != null ? `${spo2}` : '—'} unit="%"
           st={spo2 != null ? status.spo2(spo2) : NONE} source={lastOf((h) => h.spo2) != null ? bandSrc : spo2 != null ? 'Manual' : 'From your band'}
           onPress={band ? devices : () => add('spo2')} trend={series((h) => h.spo2)} />
-        <Tile i={4} w={tileW} emoji="😴" title="Sleep" value={sleep ? hm(sleep) : '—'} unit=""
+        <Tile i={4} w={tileW} glyph="moon" title="Sleep" value={sleep ? hm(sleep) : '—'} unit=""
           st={sleepA ? { ...status.sleep(sleepA.asleep), word: `Score ${sleepA.score}` } : NONE}
           source={lastNight ? `${lastNight.source === 'band' ? 'Band' : lastNight.source === 'phone' ? 'Phone estimate' : 'Logged'} · ${new Date(`${lastNight.date}T12:00:00`).toLocaleDateString('en-IN', { weekday: 'short' })}` : 'Tap to see sleep'}
           onPress={() => router.push('/sleep' as Href)} trend={nights.slice(-7).map((n) => analyze(n, nights).asleep)} />
-        <Tile i={5} w={tileW} emoji="🍬" title="Blood sugar" value={glucose ? `${glucose.value}` : '—'} unit="mg/dL"
+        <Tile i={5} w={tileW} glyph="sugar" title="Blood sugar" value={glucose ? `${glucose.value}` : '—'} unit="mg/dL"
           st={glucose ? status.glucose(glucose.value) : NONE} source={glucose ? `${glucose.source} · ${timeAgo(glucose.at)}` : 'Tap to add'} onPress={() => add('glucose')}
           trend={manual('glucose').map((v) => v.value)} />
-        <Tile i={6} w={tileW} emoji="👣" title="Steps" value={today?.steps != null ? fmt(today.steps) : '—'} unit=""
+        <Tile i={6} w={tileW} glyph="steps" title="Steps" value={today?.steps != null ? fmt(today.steps) : '—'} unit=""
           st={today?.steps != null ? status.steps(today.steps) : NONE} source={today?.steps != null ? bandSrc : 'From your band'} onPress={devices}
           trend={series((h) => h.steps)} />
       </View>
@@ -165,7 +168,7 @@ export default function Records() {
         ) : (
           [...state.vitals].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 8).map((v, i, arr) => (
             <Row key={v.id} last={i === arr.length - 1}>
-              <T style={{ fontSize: 18, lineHeight: 24 }}>{EMOJI[v.type]}</T>
+              <GlyphTile name={EMOJI[v.type]} size={34} tint={GLYPH_TINT[EMOJI[v.type]][0]} ink={GLYPH_TINT[EMOJI[v.type]][1]} />
               <View style={{ flex: 1 }}>
                 <T w="bold" size={13}>{LABEL[v.type]}</T>
                 <T size={11} color={C.muted}>{v.source} · {timeAgo(v.at)}</T>
@@ -183,19 +186,18 @@ export default function Records() {
 
 const LABEL: Record<VitalType, string> = { bp: 'Blood pressure', glucose: 'Blood sugar', weight: 'Weight', spo2: 'Blood oxygen', restingHr: 'Resting heart rate' };
 const UNIT: Record<VitalType, string> = { bp: 'mmHg', glucose: 'mg/dL', weight: 'kg', spo2: '%', restingHr: 'bpm' };
-const EMOJI: Record<VitalType, string> = { bp: '🩸', glucose: '🍬', weight: '⚖️', spo2: '🫁', restingHr: '💓' };
+const EMOJI: Record<VitalType, GlyphName> = { bp: 'bp', glucose: 'sugar', weight: 'scale', spo2: 'lungs', restingHr: 'heart' };
+const GLYPH_TINT: Record<string, [string, string]> = { bp: ['#FFE1DC', '#B23A2A'], heart: ['#FFE0E6', '#C2264B'], lungs: ['#DFF1FB', '#1F6E9C'], moon: ['#ECE7FF', '#4B3C99'], sugar: ['#FFF0CC', '#8A5A00'], steps: ['#E5F5A6', '#4D5C0E'], scale: ['#E9EDF2', '#3C4652'] };
 
-function Tile({ i, w, emoji, title, value, unit, st, source, trend, onPress }: {
-  i: number; w: number; emoji: string; title: string; value: string; unit: string; st: Status; source: string; trend: number[]; onPress: () => void;
+function Tile({ i, w, glyph, title, value, unit, st, source, trend, onPress }: {
+  i: number; w: number; glyph: GlyphName; title: string; value: string; unit: string; st: Status; source: string; trend: number[]; onPress: () => void;
 }) {
   return (
     <Appear index={i} style={{ width: w }}>
       <PressScale onPress={onPress} accessibilityRole="button" accessibilityLabel={`${title} ${value} ${unit}, ${st.word}`}
         style={{ backgroundColor: C.card, borderRadius: 20, padding: 14, gap: 6, minHeight: 168 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <View style={{ width: 34, height: 34, borderRadius: 12, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' }}>
-            <T style={{ fontSize: 17, lineHeight: 22 }}>{emoji}</T>
-          </View>
+          <GlyphTile name={glyph} size={36} tint={GLYPH_TINT[glyph][0]} ink={GLYPH_TINT[glyph][1]} />
           <View style={{ backgroundColor: st.bg, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 8 }}>
             <T w="extrabold" size={10} color={st.color}>{st.word}</T>
           </View>
@@ -225,7 +227,7 @@ function WeightTrend() {
     <PressScale onPress={() => router.push({ pathname: '/add-record', params: { kind: 'weight' } })} style={{ backgroundColor: C.card, borderRadius: 20, padding: 16, gap: 10 }}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <T style={{ fontSize: 18, lineHeight: 24 }}>⚖️</T>
+          <GlyphTile name="scale" size={30} tint={GLYPH_TINT.scale[0]} ink={GLYPH_TINT.scale[1]} />
           <Label>Weight</Label>
         </View>
         <View style={{ backgroundColor: band.color, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 }}>

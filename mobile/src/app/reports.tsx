@@ -2,7 +2,7 @@
 import { router, type Href } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withDelay, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, G } from 'react-native-svg';
 import { Backdrop } from '@/components/Art';
@@ -10,7 +10,8 @@ import { CountUp } from '@/components/CountUp';
 import { Icon } from '@/components/Icon';
 import { Appear, tick } from '@/components/Motion';
 import { Card, IconButton, Label, T } from '@/components/ui';
-import { foodEmoji, MEAL_EMOJI } from '@/lib/insights';
+import { foodEmoji } from '@/lib/insights';
+import { Glyph, GlyphTile, MealIcon, type GlyphName } from '@/components/Glyphs';
 import { fmt } from '@/lib/nutrition';
 import { summarize, type Bucket, type Period } from '@/lib/reports';
 import { useStore } from '@/lib/store';
@@ -36,7 +37,7 @@ export default function Reports() {
   // The tab highlight slides between Week, Month and Year.
   const tabW = (Math.min(width, 560) - 36 - 8) / 3;
   const x = useSharedValue(0);
-  useEffect(() => { x.set(withSpring(TABS.findIndex((t) => t.id === period) * tabW, { damping: 18, stiffness: 220 })); }, [period, tabW, x]);
+  useEffect(() => { x.set(withTiming(TABS.findIndex((t) => t.id === period) * tabW, { duration: 260, easing: Easing.out(Easing.cubic) })); }, [period, tabW, x]);
   const pill = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
 
   const splitTotal = Object.values(r.split).reduce((a, b) => a + b, 0);
@@ -119,9 +120,9 @@ export default function Reports() {
             </View>
           </Card>
           <View style={{ flex: 1, gap: 12 }}>
-            <MiniStat emoji="👣" label="Steps a day" value={r.steps.avg ? fmt(r.steps.avg) : '—'} note={r.steps.best ? `best ${fmt(r.steps.best)}` : 'Connect a band'} tone={C.sky} />
-            <MiniStat emoji="😴" label="Sleep a night" value={r.sleepAvg ? hm(r.sleepAvg) : '—'} note={r.sleepAvg ? (r.sleepAvg >= 420 ? 'well rested' : 'aim for 7h+') : 'From your band'} tone="#EDE7FF" />
-            <MiniStat emoji="💧" label="Water a day" value={r.waterAvg ? `${(r.waterAvg / 1000).toFixed(1)} L` : '—'} note={`goal ${(state.profile.waterGoalMl / 1000).toFixed(1)} L`} tone="#E3F2FB" />
+            <MiniStat glyph="steps" ink="#2C5E86" label="Steps a day" value={r.steps.avg ? fmt(r.steps.avg) : '—'} note={r.steps.best ? `best ${fmt(r.steps.best)}` : 'Connect a band'} tone={C.sky} />
+            <MiniStat glyph="moon" ink="#4B3C99" label="Sleep a night" value={r.sleepAvg ? hm(r.sleepAvg) : '—'} note={r.sleepAvg ? (r.sleepAvg >= 420 ? 'well rested' : 'aim for 7h+') : 'From your band'} tone="#EDE7FF" />
+            <MiniStat glyph="drop" ink="#1F6E9C" label="Water a day" value={r.waterAvg ? `${(r.waterAvg / 1000).toFixed(1)} L` : '—'} note={`goal ${(state.profile.waterGoalMl / 1000).toFixed(1)} L`} tone="#E3F2FB" />
           </View>
         </Appear>
 
@@ -136,16 +137,22 @@ export default function Reports() {
                       <GrowSeg key={k} flex={r.split[k] / splitTotal} color={MEAL_COLOR[k]} />
                     ))}
                   </View>
-                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 10 }}>
                     {(Object.keys(r.split) as MealType[]).map((k) => (
-                      <T key={k} w="semibold" size={11} color={C.muted}>{MEAL_EMOJI[k]} {k} {Math.round((r.split[k] / splitTotal) * 100)}%</T>
+                      <View key={k} style={{ width: '50%', flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                        <MealIcon meal={k} size={30} />
+                        <View>
+                          <T w="bold" size={12}>{k}</T>
+                          <T w="semibold" size={11} color={C.muted}>{Math.round((r.split[k] / splitTotal) * 100)}% · {fmt(Math.round(r.split[k]))} kcal</T>
+                        </View>
+                      </View>
                     ))}
                   </View>
                 </>
               )}
               {r.weight && (
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, borderTopWidth: splitTotal > 0 ? 1 : 0, borderTopColor: C.line, paddingTop: splitTotal > 0 ? 12 : 0 }}>
-                  <T style={{ fontSize: 20, lineHeight: 26 }}>⚖️</T>
+                  <GlyphTile name="scale" size={30} tint="#E9EDF2" ink="#3C4652" />
                   <T w="bold" size={13} style={{ flex: 1 }}>Weight {r.weight.first} → {r.weight.last} kg</T>
                   <T w="extrabold" size={13} color={r.weight.change < 0 ? C.good : r.weight.change > 0 ? C.warn : C.muted}>{r.weight.change > 0 ? '+' : ''}{r.weight.change.toFixed(1)} kg</T>
                 </View>
@@ -183,7 +190,7 @@ export default function Reports() {
             <Appear key={`${r.label}${m.key}`} index={i}>
               <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                 <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon name="calendar" size={20} />
+                  <Glyph name="calendar" size={22} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <T w="extrabold" size={14}>{m.label}</T>
@@ -247,17 +254,17 @@ export default function Reports() {
 function Empty({ text }: { text: string }) {
   return (
     <Card style={{ alignItems: 'center', gap: 6, paddingVertical: 24 }}>
-      <T style={{ fontSize: 34, lineHeight: 42 }}>📒</T>
+      <Glyph name="bars" size={40} color={C.muted} />
       <T w="semibold" size={13} color={C.muted}>{text}</T>
     </Card>
   );
 }
 
-function MiniStat({ emoji, label, value, note, tone }: { emoji: string; label: string; value: string; note: string; tone: string }) {
+function MiniStat({ glyph, ink, label, value, note, tone }: { glyph: GlyphName; ink: string; label: string; value: string; note: string; tone: string }) {
   return (
     <View style={{ flex: 1, backgroundColor: C.card, borderRadius: 20, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
       <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: tone, alignItems: 'center', justifyContent: 'center' }}>
-        <T style={{ fontSize: 17, lineHeight: 22 }}>{emoji}</T>
+        <Glyph name={glyph} size={21} color={ink} />
       </View>
       <View style={{ flex: 1 }}>
         <T w="semibold" size={10} color={C.muted} numberOfLines={1}>{label}</T>
@@ -299,7 +306,7 @@ function PeriodBars({ buckets, goal, height }: { buckets: Bucket[]; goal: number
 
 function GrowBar({ pct, color, delay, radius }: { pct: number; color: string; delay: number; radius: number }) {
   const h = useSharedValue(0);
-  useEffect(() => { h.set(withDelay(delay, withSpring(pct, { damping: 16, stiffness: 120 }))); }, [h, pct, delay]);
+  useEffect(() => { h.set(withDelay(delay, withTiming(pct, { duration: 520, easing: Easing.out(Easing.cubic) }))); }, [h, pct, delay]);
   const a = useAnimatedStyle(() => ({ height: `${h.value}%` }));
   return <Animated.View style={[{ borderRadius: radius, backgroundColor: color }, a]} />;
 }
