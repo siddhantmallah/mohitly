@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import { router, type Href } from 'expo-router';
 import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
+import Svg, { Circle, Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Backdrop } from '@/components/Art';
@@ -319,10 +320,14 @@ function TodayHero({ left, budget, eaten, burned, goal, accent, targets: t, chil
   const status = over ? `Over by ${fmt(-left)}` : eaten.kcal === 0 ? 'Fresh start' : pct < 0.8 ? 'On track' : 'Nearly there';
   const tint = over ? '#FF8A5B' : C.lime;
   const dark = isDark();
+  const [box, setBox] = useState({ w: 0, h: 0 });
+  // A sliver of arc under a glow and a knob reads as a switch, so they wait until there is some progress.
+  const shown = over || pct >= 0.06;
   return (
-    <View style={{ borderRadius: 28, overflow: 'hidden', padding: 18, paddingTop: 16, gap: 16, backgroundColor: '#0E0F12', zIndex: 0,
-      borderWidth: 1, borderColor: dark ? 'rgba(214,243,91,0.28)' : 'rgba(15,16,18,1)' }}>
-      <HeroGlow over={over} />
+    <View onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
+      style={{ borderRadius: 28, overflow: 'hidden', padding: 18, paddingTop: 16, gap: 16, backgroundColor: '#0E0F12', zIndex: 0,
+        borderWidth: 1, borderColor: dark ? 'rgba(214,243,91,0.28)' : 'rgba(15,16,18,1)' }}>
+      {box.w > 0 && <HeroGlow over={over} w={box.w} h={box.h} />}
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
           <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: tint }} />
@@ -335,7 +340,7 @@ function TodayHero({ left, budget, eaten, burned, goal, accent, targets: t, chil
       </View>
 
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-        <Ring size={164} stroke={16} progress={pct} color={accent} gradient={over ? ['#FFB36B', '#FF4D4D'] : [accent, '#3FD8A4']} glow knob track="rgba(255,255,255,0.08)">
+        <Ring size={164} stroke={16} progress={pct} color={accent} gradient={over ? ['#FFB36B', '#FF4D4D'] : [accent, '#3FD8A4']} glow={shown} knob={shown} track="rgba(255,255,255,0.08)">
           <CountUp w="extrabold" size={40} color="#fff" value={Math.abs(left)} format={fmt} />
           <T w="bold" size={12} color="#C3C7CE" style={{ marginTop: -2 }}>{over ? 'kcal over' : 'kcal left'}</T>
         </Ring>
@@ -358,34 +363,32 @@ function TodayHero({ left, budget, eaten, burned, goal, accent, targets: t, chil
   );
 }
 
-/** Soft coloured light behind the ring and in the far corner. */
-function HeroGlow({ over }: { over: boolean }) {
+/** Soft coloured light behind the ring and in two corners. Each light is a circle filled with a centred
+ *  radial gradient: Android draws off-centre or elliptical radial gradients with hard edges. */
+function HeroGlow({ over, w, h }: { over: boolean; w: number; h: number }) {
   const glow = over ? '#FF6A3D' : '#D6F35B';
+  const lights = [
+    { id: 'heroG1', x: w * 0.27, y: h * 0.33, r: w * 0.55, c: glow, o: 0.24 },
+    { id: 'heroG2', x: w * 1.0, y: 0, r: w * 0.5, c: '#3FD8A4', o: 0.2 },
+    { id: 'heroG3', x: w * 0.95, y: h, r: w * 0.55, c: '#8FA2FF', o: 0.16 },
+  ];
   return (
-    <Svg pointerEvents="none" style={[StyleSheet.absoluteFill, { zIndex: -1 }]} width="100%" height="100%">
+    <Svg pointerEvents="none" style={[StyleSheet.absoluteFill, { zIndex: -1 }]} width={w} height={h}>
       <Defs>
         <LinearGradient id="heroBg" x1="0" y1="0" x2="1" y2="1">
           <Stop offset="0" stopColor={over ? '#2A1912' : '#1C2113'} />
           <Stop offset="0.55" stopColor="#111316" />
           <Stop offset="1" stopColor="#0B0C0E" />
         </LinearGradient>
-        <RadialGradient id="heroGlow" cx="0.27" cy="0.36" rx="0.55" ry="0.42" fx="0.27" fy="0.36">
-          <Stop offset="0" stopColor={glow} stopOpacity={0.26} />
-          <Stop offset="1" stopColor={glow} stopOpacity={0} />
-        </RadialGradient>
-        <RadialGradient id="heroGlow2" cx="1" cy="0" rx="0.55" ry="0.4" fx="1" fy="0">
-          <Stop offset="0" stopColor="#3FD8A4" stopOpacity={0.2} />
-          <Stop offset="1" stopColor="#3FD8A4" stopOpacity={0} />
-        </RadialGradient>
-        <RadialGradient id="heroGlow3" cx="0.95" cy="1" rx="0.6" ry="0.35" fx="0.95" fy="1">
-          <Stop offset="0" stopColor="#8FA2FF" stopOpacity={0.16} />
-          <Stop offset="1" stopColor="#8FA2FF" stopOpacity={0} />
-        </RadialGradient>
+        {lights.map((l) => (
+          <RadialGradient key={l.id} id={l.id} cx="0.5" cy="0.5" r="0.5">
+            <Stop offset="0" stopColor={l.c} stopOpacity={l.o} />
+            <Stop offset="1" stopColor={l.c} stopOpacity={0} />
+          </RadialGradient>
+        ))}
       </Defs>
-      <Rect width="100%" height="100%" fill="url(#heroBg)" />
-      <Rect width="100%" height="100%" fill="url(#heroGlow)" />
-      <Rect width="100%" height="100%" fill="url(#heroGlow2)" />
-      <Rect width="100%" height="100%" fill="url(#heroGlow3)" />
+      <Rect width={w} height={h} fill="url(#heroBg)" />
+      {lights.map((l) => <Circle key={l.id} cx={l.x} cy={l.y} r={l.r} fill={`url(#${l.id})`} />)}
     </Svg>
   );
 }
