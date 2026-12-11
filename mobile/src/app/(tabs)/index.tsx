@@ -506,6 +506,9 @@ function PatternsCard() {
   );
 }
 
+/** "Mon 7 Dec" for an older night, so it is not mistaken for last night. */
+const nightOf = (key: string) => new Date(`${key}T12:00:00`).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+
 function SleepCard() {
   const { state } = useStore();
   const nights = Object.values(state.sleep).sort((a, b) => a.date.localeCompare(b.date));
@@ -526,7 +529,7 @@ function SleepCard() {
         </View>
       )}
       <View style={{ flex: 1, gap: 2 }}>
-        <Label color={soft}>{n && n.date === todayKey() ? 'Last night' : 'Sleep'}</Label>
+        <Label color={soft}>{!n ? 'Sleep' : n.date === todayKey() ? 'Last night' : `Sleep · ${nightOf(n.date)}`}</Label>
         <T w="extrabold" size={18} color={ink}>{a ? `${sleepHm(a.asleep)} · ${a.label}` : 'Track your sleep'}</T>
         <T w="semibold" size={11} color={soft} numberOfLines={1}>
           {n ? `${clockOf(n.start)} → ${clockOf(n.end)} · ${n.source === 'band' ? 'from your band' : n.source === 'phone' ? 'estimated from phone' : 'logged by you'}` : 'From your band or your phone, with a quality score'}
