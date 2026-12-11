@@ -2,7 +2,7 @@ import { useEffect, useId } from 'react';
 import { View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Defs, G, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
-import { C, F } from '@/theme/tokens';
+import { C, isDark, F } from '@/theme/tokens';
 import { T } from './ui';
 
 /** One bar that grows from the bottom when it first shows. */
@@ -24,7 +24,7 @@ export function WeekBars({ days, goal, height = 110 }: { days: { key: string; la
         {days.map((d, i) => (
           <View key={d.key} style={{ flex: 1, height: '100%', justifyContent: 'flex-end' }}>
             <GrowBar pct={Math.max(4, (d.value / peak) * 100)} delay={i * 50}
-              color={d.today ? C.orange : d.value > goal ? '#FFB899' : d.value > 0 ? C.ink : C.track} />
+              color={isDark() ? (d.today ? C.lime : d.value > goal ? '#8C5A43' : d.value > 0 ? '#5B616C' : C.track) : (d.today ? C.orange : d.value > goal ? '#FFB899' : d.value > 0 ? C.ink : C.track)} />
           </View>
         ))}
       </View>

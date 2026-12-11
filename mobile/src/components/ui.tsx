@@ -1,7 +1,6 @@
-import { useContext, useId, type ReactNode } from 'react';
+import { useContext, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 import { C, F, isDark, R, S } from '@/theme/tokens';
 import { Fg } from './Fg';
 import { Icon, type IconName } from './Icon';
@@ -20,32 +19,8 @@ export function Card({ style, tone = 'white', children }: { style?: StyleProp<Vi
   const bg = { white: C.card, lime: C.lime, ink: C.inverse, sky: C.sky }[tone];
   const fg = tone === 'lime' ? C.onLime : tone === 'ink' ? '#FFFFFF' : null;
   const dark = isDark();
-  const body = tone === 'ink' && dark ? (
-    <View style={[styles.card, { backgroundColor: '#1D2129', borderWidth: 1, borderColor: 'rgba(255,255,255,0.09)', overflow: 'hidden', zIndex: 0 }, style]}>
-      <InkSheen />
-      {children}
-    </View>
-  ) : (
-    <View style={[styles.card, { backgroundColor: bg }, dark && tone === 'white' && styles.darkEdge, style]}>{children}</View>
-  );
+  const body = <View style={[styles.card, { backgroundColor: tone === 'ink' && dark ? '#20242B' : bg }, dark && (tone === 'white' || tone === 'ink') && styles.darkEdge, style]}>{children}</View>;
   return fg ? <Fg.Provider value={fg}>{body}</Fg.Provider> : body;
-}
-
-/** In dark mode a feature card is lit from the top so it lifts off the page instead of sinking into it. */
-function InkSheen() {
-  const id = useId().replace(/:/g, '');
-  return (
-    // zIndex -1 keeps the sheen under the card's content on every platform, charts included.
-    <Svg pointerEvents="none" style={[StyleSheet.absoluteFill, { zIndex: -1 }]} width="100%" height="100%">
-      <Defs>
-        <LinearGradient id={id} x1="0" y1="0" x2="0.35" y2="1">
-          <Stop offset="0" stopColor="#2C323D" />
-          <Stop offset="1" stopColor="#15181E" />
-        </LinearGradient>
-      </Defs>
-      <Rect width="100%" height="100%" fill={`url(#${id})`} />
-    </Svg>
-  );
 }
 
 export function Label({ children, color = C.muted, style }: { children: ReactNode; color?: string; style?: StyleProp<TextStyle> }) {

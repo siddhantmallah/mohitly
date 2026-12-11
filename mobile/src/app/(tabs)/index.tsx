@@ -1,19 +1,17 @@
-import { useState } from 'react';
 import { router, type Href } from 'expo-router';
-import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Svg, { Circle, Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
+import { Pressable, useWindowDimensions, View } from 'react-native';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Backdrop } from '@/components/Art';
 import { Sparkline, WeekBars } from '@/components/Charts';
 import { CountUp } from '@/components/CountUp';
-import { Icon, type IconName } from '@/components/Icon';
+import { Icon } from '@/components/Icon';
 import { Glyph, GlyphTile } from '@/components/Glyphs';
 import { Appear, PressScale, tap } from '@/components/Motion';
 import { Ring } from '@/components/Ring';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
 import { Card, IconButton, Label, screenPad, T } from '@/components/ui';
-import { accentColor, badges, level, points, stats } from '@/lib/achievements';
+import { badges, level, points, stats } from '@/lib/achievements';
 import { bmi, bmiBand } from '@/lib/body';
 import { useNow, useTicker } from '@/lib/healthLabels';
 import { analyze, clockOf, hm as sleepHm, scoreColor } from '@/lib/sleep';
@@ -39,7 +37,6 @@ export default function Today() {
   const { width } = useWindowDimensions();
   const { state, dispatch } = useStore();
   const now = useNow();
-  const accent = accentColor(state.accent);
   const st = stats(state);
   const list = badges(st);
   const pts = points(st, list);
@@ -122,15 +119,15 @@ export default function Today() {
       )}
 
       <Appear index={1}>
-        <TodayHero left={left} budget={budget} eaten={eaten} burned={burned} goal={t.kcal} accent={accent} targets={t}>
+        <TodayHero left={left} budget={budget} eaten={eaten} burned={burned} goal={t.kcal} targets={t}>
           {(bank.cut > 0 || bank.treat > 0) && (
             <PressScale onPress={() => router.push('/bank' as Href)} accessibilityRole="button"
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(255,255,255,0.07)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 9 }}>
-              <Glyph name="piggy" size={18} color={C.lime} />
-              <T w="semibold" size={12} color="#E3E5E8" style={{ flex: 1 }} numberOfLines={1}>
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(15,16,18,0.08)', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 10 }}>
+              <Glyph name="piggy" size={18} color={C.onLime} />
+              <T w="bold" size={12} color={C.onLime} style={{ flex: 1 }} numberOfLines={1}>
                 {bank.today ? `${bank.today.name}: +${fmt(bank.treat)} kcal today` : `Saving ${fmt(bank.cut)} kcal for ${bank.plans[0]?.event.name ?? 'a big day'}`}
               </T>
-              <Icon name="chevron" size={14} color="#A9AEB6" />
+              <Icon name="chevron" size={14} color={C.onLime} />
             </PressScale>
           )}
         </TodayHero>
@@ -144,7 +141,7 @@ export default function Today() {
 
       <Appear index={2} style={{ flexDirection: 'row', gap: 12 }}>
         <PressScale onPress={() => router.push('/achievements' as Href)} accessibilityRole="button" accessibilityLabel={`Achievements. Level ${lv.n}, ${lv.name}, ${pts} points`}
-          style={{ flex: 1, backgroundColor: isDark() ? '#3A2F12' : '#FFE7A8', borderRadius: 20, padding: 14, gap: 8 }}>
+          style={{ flex: 1, backgroundColor: isDark() ? C.card : '#FFE7A8', borderRadius: 20, padding: 14, gap: 8 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <Label color={amber}>Level {lv.n}</Label>
             <Icon name="trophy" size={18} color={amber} />
@@ -221,7 +218,7 @@ export default function Today() {
       </Appear>
 
       <Appear index={4} style={{ flexDirection: 'row', gap: 12 }}>
-        <Card tone="sky" style={{ flex: 1, gap: 10 }}>
+        <Card tone={isDark() ? 'white' : 'sky'} style={{ flex: 1, gap: 10 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <Label color={C.skyInk}>Water</Label>
             <Icon name="drop" size={18} color={C.skyInk} />
@@ -229,7 +226,7 @@ export default function Today() {
           <T w="extrabold" size={22} color={C.skyInk}>{litres(water)}<T w="bold" size={12} color={C.skyInk}> / {(p.waterGoalMl / 1000).toFixed(1)} L</T></T>
           <View style={{ flexDirection: 'row', gap: 3 }} accessible accessibilityLabel={`${Math.floor(water / GLASS_ML)} of ${glasses} glasses`}>
             {Array.from({ length: glasses }, (_, i) => (
-              <View key={i} style={{ flex: 1, maxWidth: 14, height: 20, borderRadius: 4, borderWidth: 1.5, borderColor: C.skyInk, backgroundColor: i < Math.floor(water / GLASS_ML) ? C.skyInk : 'transparent' }} />
+              <View key={i} style={{ flex: 1, maxWidth: 14, height: 18, borderRadius: 4, backgroundColor: C.skyInk, opacity: i < Math.floor(water / GLASS_ML) ? 1 : 0.2 }} />
             ))}
           </View>
           <View style={{ flexDirection: 'row', gap: 8 }}>
@@ -311,111 +308,67 @@ export default function Today() {
 
 type Macros = { kcal: number; proteinG: number; carbsG: number; fatG: number; fiberG: number };
 
-/** The day at a glance: a lit, glowing card that is the first thing you see, in both themes. */
-function TodayHero({ left, budget, eaten, burned, goal, accent, targets: t, children }: {
-  left: number; budget: number; eaten: Macros; burned: number; goal: number; accent: string; targets: Macros; children?: React.ReactNode;
+const INK_SOFT = 'rgba(15,16,18,0.62)';
+const INK_TRACK = 'rgba(15,16,18,0.12)';
+
+/** The day at a glance: one solid lime card, one big number, one bar. Flat on purpose. */
+function TodayHero({ left, budget, eaten, burned, goal, targets: t, children }: {
+  left: number; budget: number; eaten: Macros; burned: number; goal: number; targets: Macros; children?: React.ReactNode;
 }) {
   const over = left < 0;
   const pct = budget ? eaten.kcal / budget : 0;
-  const status = over ? `Over by ${fmt(-left)}` : eaten.kcal === 0 ? 'Fresh start' : pct < 0.8 ? 'On track' : 'Nearly there';
-  const tint = over ? '#FF8A5B' : C.lime;
-  const dark = isDark();
-  const [box, setBox] = useState({ w: 0, h: 0 });
-  // A sliver of arc under a glow and a knob reads as a switch, so they wait until there is some progress.
-  const shown = over || pct >= 0.06;
   return (
-    <View onLayout={(e) => setBox({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
-      style={{ borderRadius: 28, overflow: 'hidden', padding: 18, paddingTop: 16, gap: 16, backgroundColor: '#0E0F12', zIndex: 0,
-        borderWidth: 1, borderColor: dark ? 'rgba(214,243,91,0.28)' : 'rgba(15,16,18,1)' }}>
-      {box.w > 0 && <HeroGlow over={over} w={box.w} h={box.h} />}
+    <View style={{ backgroundColor: C.lime, borderRadius: 28, padding: 20, gap: 18 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
-          <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: tint }} />
-          <T w="extrabold" size={11} color={tint} style={{ letterSpacing: 1.6 }}>TODAY&apos;S BUDGET</T>
+        <T w="extrabold" size={15} color={C.onLime}>Calories today</T>
+        <T w="bold" size={12} color={INK_SOFT}>{Math.round(pct * 100)}% eaten</T>
+      </View>
+
+      <View style={{ gap: 12 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+          <CountUp w="extrabold" size={60} color={C.onLime} value={Math.abs(left)} format={fmt} style={{ letterSpacing: -2.5, lineHeight: 64 }} />
+          <T w="bold" size={16} color={over ? '#B4300A' : C.onLime}>{over ? 'kcal over' : 'kcal left'}</T>
         </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: over ? 'rgba(255,122,69,0.16)' : 'rgba(214,243,91,0.14)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 }}>
-          <Icon name={over ? 'flame' : 'spark'} size={12} color={tint} />
-          <T w="extrabold" size={11} color={tint}>{status} · {Math.round(pct * 100)}%</T>
+        <View style={{ height: 10, borderRadius: 5, backgroundColor: INK_TRACK, overflow: 'hidden' }}>
+          <View style={{ width: `${Math.min(100, pct * 100)}%`, height: 10, borderRadius: 5, backgroundColor: over ? '#B4300A' : C.onLime }} />
         </View>
       </View>
 
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-        <Ring size={164} stroke={16} progress={pct} color={accent} gradient={over ? ['#FFB36B', '#FF4D4D'] : [accent, '#3FD8A4']} glow={shown} knob={shown} track="rgba(255,255,255,0.08)">
-          <CountUp w="extrabold" size={40} color="#fff" value={Math.abs(left)} format={fmt} />
-          <T w="bold" size={12} color="#C3C7CE" style={{ marginTop: -2 }}>{over ? 'kcal over' : 'kcal left'}</T>
-        </Ring>
-        <View style={{ flex: 1, gap: 8 }}>
-          <HeroStat icon="food" color={accent} label="Eaten" value={eaten.kcal} />
-          <HeroStat icon="flame" color="#FF8A5B" label="Burned" value={burned || null} />
-          <HeroStat icon="target" color="#FFFFFF" label="Goal" value={goal} />
-        </View>
+      <View style={{ flexDirection: 'row' }}>
+        <HeroStat label="Eaten" value={eaten.kcal} />
+        <HeroStat label="Burned" value={burned || null} divider />
+        <HeroStat label="Goal" value={goal} divider />
       </View>
 
       {children}
 
-      <View style={{ flexDirection: 'row', gap: 4, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)', borderRadius: 20, paddingVertical: 12, paddingHorizontal: 6 }}>
-        <MacroRing label="Protein" v={eaten.proteinG} max={t.proteinG} color={C.lime} delay={150} />
-        <MacroRing label="Carbs" v={eaten.carbsG} max={t.carbsG} color="#8FC1F0" delay={250} />
-        <MacroRing label="Fat" v={eaten.fatG} max={t.fatG} color="#FF8A5B" delay={350} />
-        <MacroRing label="Fibre" v={eaten.fiberG} max={t.fiberG} color="#B9A5F5" delay={450} />
+      <View style={{ flexDirection: 'row', gap: 14, borderTopWidth: 1, borderTopColor: 'rgba(15,16,18,0.14)', paddingTop: 16 }}>
+        <MacroBar label="Protein" v={eaten.proteinG} max={t.proteinG} />
+        <MacroBar label="Carbs" v={eaten.carbsG} max={t.carbsG} />
+        <MacroBar label="Fat" v={eaten.fatG} max={t.fatG} />
+        <MacroBar label="Fibre" v={eaten.fiberG} max={t.fiberG} />
       </View>
     </View>
   );
 }
 
-/** Soft coloured light behind the ring and in two corners. Each light is a circle filled with a centred
- *  radial gradient: Android draws off-centre or elliptical radial gradients with hard edges. */
-function HeroGlow({ over, w, h }: { over: boolean; w: number; h: number }) {
-  const glow = over ? '#FF6A3D' : '#D6F35B';
-  const lights = [
-    { id: 'heroG1', x: w * 0.27, y: h * 0.33, r: w * 0.55, c: glow, o: 0.24 },
-    { id: 'heroG2', x: w * 1.0, y: 0, r: w * 0.5, c: '#3FD8A4', o: 0.2 },
-    { id: 'heroG3', x: w * 0.95, y: h, r: w * 0.55, c: '#8FA2FF', o: 0.16 },
-  ];
+function HeroStat({ label, value, divider }: { label: string; value: number | null; divider?: boolean }) {
   return (
-    <Svg pointerEvents="none" style={[StyleSheet.absoluteFill, { zIndex: -1 }]} width={w} height={h}>
-      <Defs>
-        <LinearGradient id="heroBg" x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor={over ? '#2A1912' : '#1C2113'} />
-          <Stop offset="0.55" stopColor="#111316" />
-          <Stop offset="1" stopColor="#0B0C0E" />
-        </LinearGradient>
-        {lights.map((l) => (
-          <RadialGradient key={l.id} id={l.id} cx="0.5" cy="0.5" r="0.5">
-            <Stop offset="0" stopColor={l.c} stopOpacity={l.o} />
-            <Stop offset="1" stopColor={l.c} stopOpacity={0} />
-          </RadialGradient>
-        ))}
-      </Defs>
-      <Rect width={w} height={h} fill="url(#heroBg)" />
-      {lights.map((l) => <Circle key={l.id} cx={l.x} cy={l.y} r={l.r} fill={`url(#${l.id})`} />)}
-    </Svg>
-  );
-}
-
-function HeroStat({ icon, color, label, value }: { icon: IconName; color: string; label: string; value: number | null }) {
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 8 }}>
-      <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: `${color}26`, alignItems: 'center', justifyContent: 'center' }}>
-        <Icon name={icon} size={14} color={color} />
-      </View>
-      <View style={{ flex: 1 }}>
-        <T w="semibold" size={10} color="#A9AEB6">{label}</T>
-        {value === null ? <T w="extrabold" size={16} color="#fff">—</T> : <CountUp w="extrabold" size={16} color="#fff" value={value} format={fmt} />}
-      </View>
+    <View style={{ flex: 1, gap: 2, paddingLeft: divider ? 14 : 0, borderLeftWidth: divider ? 1 : 0, borderLeftColor: 'rgba(15,16,18,0.14)' }}>
+      <T w="semibold" size={12} color={INK_SOFT}>{label}</T>
+      {value === null ? <T w="extrabold" size={20} color={C.onLime}>—</T> : <CountUp w="extrabold" size={20} color={C.onLime} value={value} format={fmt} />}
     </View>
   );
 }
 
-function MacroRing({ label, v, max, color, delay }: { label: string; v: number; max: number; color: string; delay: number }) {
+function MacroBar({ label, v, max }: { label: string; v: number; max: number }) {
+  const pct = max ? Math.min(1, v / max) : 0;
   return (
-    <View style={{ flex: 1, alignItems: 'center', gap: 6 }} accessible accessibilityLabel={`${label} ${Math.round(v)} of ${max} grams`}>
-      <Ring size={58} stroke={6} progress={max ? v / max : 0} color={color} track="rgba(255,255,255,0.09)" delay={delay}>
-        <T w="extrabold" size={13} color="#fff">{Math.round(v)}</T>
-      </Ring>
-      <View style={{ alignItems: 'center' }}>
-        <T w="bold" size={11} color="#fff">{label}</T>
-        <T size={10} color="#A9AEB6">of {max} g</T>
+    <View style={{ flex: 1, gap: 6 }} accessible accessibilityLabel={`${label} ${Math.round(v)} of ${max} grams`}>
+      <T w="semibold" size={11} color={INK_SOFT}>{label}</T>
+      <T w="extrabold" size={14} color={C.onLime}>{Math.round(v)}<T w="semibold" size={11} color={INK_SOFT}> / {max} g</T></T>
+      <View style={{ height: 4, borderRadius: 2, backgroundColor: INK_TRACK, overflow: 'hidden' }}>
+        <View style={{ width: `${pct * 100}%`, height: 4, borderRadius: 2, backgroundColor: C.onLime }} />
       </View>
     </View>
   );
@@ -444,17 +397,18 @@ function FastCard() {
   const end = fastEnd(f).getTime();
   const left = Math.max(0, end - now);
   const done = left === 0;
+  const dark = isDark();
   return (
     <Appear index={2}>
       <PressScale onPress={() => router.push('/fasting' as Href)} accessibilityRole="button" accessibilityLabel={`${def.name} fast`}
-        style={{ backgroundColor: C.inverse, borderRadius: 20, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-        <Ring size={58} stroke={6} progress={Math.min(1, (now - since) / (end - since))} color={done ? '#55C98F' : C.lime} track="rgba(255,255,255,0.12)">
-          <Glyph name={def.glyph} size={22} color="#fff" />
+        style={{ backgroundColor: dark ? C.card : C.inverse, borderRadius: 20, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <Ring size={58} stroke={6} progress={Math.min(1, (now - since) / (end - since))} color={done ? '#55C98F' : C.lime} track={dark ? C.track : 'rgba(255,255,255,0.12)'}>
+          <Glyph name={def.glyph} size={22} color={dark ? C.ink : '#fff'} />
         </Ring>
         <View style={{ flex: 1, gap: 2 }}>
-          <Label color="#A9AEB6">{def.name}</Label>
-          <T w="extrabold" size={18} color="#fff">{done ? 'Fast complete' : `${Math.floor(left / 3_600_000)}h ${String(Math.floor((left % 3_600_000) / 60000)).padStart(2, '0')}m left`}</T>
-          <T w="semibold" size={11} color="#A9AEB6">{done ? 'Break it gently: water, then protein' : `Ends ${new Date(end).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}`}</T>
+          <Label color={dark ? C.muted : '#A9AEB6'}>{def.name}</Label>
+          <T w="extrabold" size={18} color={dark ? C.ink : '#fff'}>{done ? 'Fast complete' : `${Math.floor(left / 3_600_000)}h ${String(Math.floor((left % 3_600_000) / 60000)).padStart(2, '0')}m left`}</T>
+          <T w="semibold" size={11} color={dark ? C.muted : '#A9AEB6'}>{done ? 'Break it gently: water, then protein' : `Ends ${new Date(end).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}`}</T>
         </View>
         <Icon name="chevron" size={16} color="#A9AEB6" />
       </PressScale>
@@ -557,26 +511,28 @@ function SleepCard() {
   const nights = Object.values(state.sleep).sort((a, b) => a.date.localeCompare(b.date));
   const n = nights.at(-1);
   const a = n ? analyze(n, nights) : null;
+  const dark = isDark();
+  const ink = dark ? C.ink : '#fff', soft = dark ? C.muted : '#AEB6D9', well = dark ? C.track : '#232B4D';
   return (
     <PressScale onPress={() => router.push('/sleep' as Href)} accessibilityRole="button" accessibilityLabel={a ? `Sleep: ${sleepHm(a.asleep)}, score ${a.score}` : 'Sleep'}
-      style={{ backgroundColor: '#141A33', borderRadius: 20, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+      style={{ backgroundColor: dark ? C.card : '#141A33', borderRadius: 20, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
       {a ? (
-        <Ring size={58} stroke={6} progress={a.score / 100} color={scoreColor(a.score)} track="#232B4D">
-          <T w="extrabold" size={16} color="#fff">{a.score}</T>
+        <Ring size={58} stroke={6} progress={a.score / 100} color={scoreColor(a.score)} track={well}>
+          <T w="extrabold" size={16} color={ink}>{a.score}</T>
         </Ring>
       ) : (
-        <View style={{ width: 58, height: 58, borderRadius: 29, backgroundColor: '#232B4D', alignItems: 'center', justifyContent: 'center' }}>
-          <Glyph name="moon" size={28} color="#C9D2FF" />
+        <View style={{ width: 58, height: 58, borderRadius: 29, backgroundColor: well, alignItems: 'center', justifyContent: 'center' }}>
+          <Glyph name="moon" size={28} color={dark ? "#AFC0FF" : "#C9D2FF"} />
         </View>
       )}
       <View style={{ flex: 1, gap: 2 }}>
-        <Label color="#AEB6D9">{n && n.date === todayKey() ? 'Last night' : 'Sleep'}</Label>
-        <T w="extrabold" size={18} color="#fff">{a ? `${sleepHm(a.asleep)} · ${a.label}` : 'Track your sleep'}</T>
-        <T w="semibold" size={11} color="#AEB6D9" numberOfLines={1}>
+        <Label color={soft}>{n && n.date === todayKey() ? 'Last night' : 'Sleep'}</Label>
+        <T w="extrabold" size={18} color={ink}>{a ? `${sleepHm(a.asleep)} · ${a.label}` : 'Track your sleep'}</T>
+        <T w="semibold" size={11} color={soft} numberOfLines={1}>
           {n ? `${clockOf(n.start)} → ${clockOf(n.end)} · ${n.source === 'band' ? 'from your band' : n.source === 'phone' ? 'estimated from phone' : 'logged by you'}` : 'From your band or your phone, with a quality score'}
         </T>
       </View>
-      <Icon name="chevron" size={16} color="#AEB6D9" />
+      <Icon name="chevron" size={16} color={soft} />
     </PressScale>
   );
 }

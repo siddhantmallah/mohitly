@@ -109,6 +109,8 @@ export type BackdropVariant = 'today' | 'diary' | 'vitals' | 'devices' | 'report
 
 /** Soft, slowly moving shapes behind a page's header. Put it first inside a flex:1 container. */
 export function Backdrop({ variant, width = 400 }: { variant: BackdropVariant; width?: number }) {
+  // Dark mode stays plain: the shapes read as smudges on a dark page.
+  if (isDark()) return null;
   return (
     // In dark mode the same art sits back at low strength, as a soft glow instead of bright shapes.
     <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: 'hidden', opacity: isDark() ? 0.22 : 1 }]}>
