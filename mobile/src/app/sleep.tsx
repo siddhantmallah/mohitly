@@ -3,7 +3,7 @@ import { router, type Href } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Defs, G, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, Defs, G, Line, LinearGradient, Path, Rect, Stop, Text as SvgText } from 'react-native-svg';
 import { Backdrop } from '@/components/Art';
 import { ConfirmSheet } from '@/components/ConfirmSheet';
 import { CountUp } from '@/components/CountUp';
@@ -17,12 +17,27 @@ import { analyze, clockOf, hm, lastNights, scoreColor, SLEEP_GOAL_MIN, sleepTips
 import { useStore } from '@/lib/store';
 import type { SleepNight } from '@/lib/types';
 import { useHealthSync } from '@/lib/useHealthSync';
-import { C, F } from '@/theme/tokens';
+import { C, F, isDark } from '@/theme/tokens';
 
 const NIGHT = '#141A33';
 const NIGHT_2 = '#232B4D';
-const TONE = { good: { bg: '#E3F5EA', fg: C.good, icon: 'check' as const }, tip: { bg: '#E8ECFB', fg: '#3E4C8A', icon: 'spark' as const }, warn: { bg: '#FDE7DC', fg: C.warn, icon: 'flame' as const } };
-const FEEL = ['😫', '😕', '😐', '🙂', '😄'];
+const TONE_ = () => (isDark()
+  ? { good: { bg: `${C.good}22`, fg: C.good, icon: 'check' as const }, tip: { bg: '#8FA2FF1F', fg: '#B9C4FF', icon: 'spark' as const }, warn: { bg: `${C.warn}22`, fg: C.warn, icon: 'flame' as const } }
+  : { good: { bg: '#E3F5EA', fg: C.good, icon: 'check' as const }, tip: { bg: '#E8ECFB', fg: '#3E4C8A', icon: 'spark' as const }, warn: { bg: '#FDE7DC', fg: C.warn, icon: 'flame' as const } });
+const FEEL = ['Exhausted', 'Tired', 'Okay', 'Rested', 'Great'];
+
+/** A simple face whose mouth curves from a frown (1) to a big smile (5). */
+function Face({ level, size = 28, color }: { level: number; size?: number; color: string }) {
+  const curve = (level - 3) * 2.2; // -4.4 … 4.4
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Circle cx="12" cy="12" r="9" stroke={color} strokeWidth={1.8} fill="none" />
+      <Circle cx="9" cy="10" r="1.2" fill={color} />
+      <Circle cx="15" cy="10" r="1.2" fill={color} />
+      <Path d={`M8 ${15.5 - curve / 3} Q12 ${15.5 + curve / 1.4} 16 ${15.5 - curve / 3}`} stroke={color} strokeWidth={1.8} strokeLinecap="round" fill="none" />
+    </Svg>
+  );
+}
 
 export default function Sleep() {
   const insets = useSafeAreaInsets();
@@ -60,7 +75,7 @@ export default function Sleep() {
         ) : (
           <Appear index={0}>
             <Card style={{ backgroundColor: NIGHT, alignItems: 'center', gap: 10, paddingVertical: 26 }}>
-              <T style={{ fontSize: 54, lineHeight: 64 }}>🌙</T>
+              <Glyph name="moon" size={58} color="#C9D2FF" />
               <T w="extrabold" size={20} color="#fff">No sleep recorded yet</T>
               <T size={13} color="#AEB6D9" style={{ textAlign: 'center', lineHeight: 19 }}>
                 {connected ? 'Wear your band to bed and sync in the morning. Without a band, Mohitly estimates your night from when your phone goes still.' : 'Connect your band in Devices to get sleep stages, or log a night yourself.'}
@@ -103,12 +118,12 @@ export default function Sleep() {
           <Card style={{ gap: 10 }}>
             <T w="extrabold" size={15}>Where sleep data comes from</T>
             {[
-              ['⌚', 'Your band', 'Sleep stages, heart rate and oxygen through the night, from the band’s app (Zepp, Samsung Health, Fitbit…) via Health Connect. The most accurate.'],
-              ['📱', 'Your phone', 'On nights without a band, Mohitly estimates sleep from when your phone stopped counting steps and wasn’t used. Times only, no stages.'],
-              ['✍️', 'You', 'Log or correct a night yourself by tapping an empty day above, or Edit times.'],
+              ['devices', 'Your band', 'Sleep stages, heart rate and oxygen through the night, from the band’s app (Zepp, Samsung Health, Fitbit…) via Health Connect. The most accurate.'],
+              ['phone', 'Your phone', 'On nights without a band, Mohitly estimates sleep from when your phone stopped counting steps and wasn’t used. Times only, no stages.'],
+              ['pen', 'You', 'Log or correct a night yourself by tapping an empty day above, or Edit times.'],
             ].map(([e, t, b]) => (
               <View key={t} style={{ flexDirection: 'row', gap: 10 }}>
-                <T style={{ fontSize: 20, lineHeight: 26 }}>{e}</T>
+                <GlyphTile name={e as GlyphName} size={34} tint="#ECE7FF" ink="#4B3C99" />
                 <View style={{ flex: 1 }}><T w="bold" size={13}>{t}</T><T size={12} color={C.muted} style={{ lineHeight: 17 }}>{b}</T></View>
               </View>
             ))}
@@ -160,7 +175,13 @@ function NightView({ night, recent, inner, onRate, onEdit, onRemove }: { night: 
               <T w="semibold" size={12} color="#AEB6D9">{new Date(`${night.date}T12:00:00`).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' })}</T>
               <T w="extrabold" size={28} color="#fff">{hm(a.asleep)}</T>
               <T w="semibold" size={12} color="#AEB6D9">asleep · goal {hm(SLEEP_GOAL_MIN)}</T>
-              <T w="bold" size={12} color="#fff" numberOfLines={1} adjustsFontSizeToFit>🌙 {clockOf(night.start)}  →  ☀️ {clockOf(night.end)}</T>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 5 }}>
+                <Icon name="moon" size={14} color="#C9D2FF" />
+                <T w="bold" size={12} color="#fff">{clockOf(night.start)}</T>
+                <T size={12} color="#6E78A8"> – </T>
+                <Icon name="sun" size={14} color="#FFD866" />
+                <T w="bold" size={12} color="#fff">{clockOf(night.end)}</T>
+              </View>
             </View>
           </View>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', backgroundColor: NIGHT_2, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 5 }}>
@@ -197,9 +218,12 @@ function NightView({ night, recent, inner, onRate, onEdit, onRemove }: { night: 
             {FEEL.map((f, i) => {
               const on = night.rating === i + 1;
               return (
-                <PressScale key={f} onPress={() => onRate(i + 1)} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={`${i + 1} of 5`}
-                  style={{ width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.lime : C.bg, transform: [{ scale: on ? 1.08 : 1 }] }}>
-                  <T style={{ fontSize: 26, lineHeight: 32 }}>{f}</T>
+                <PressScale key={f} onPress={() => onRate(i + 1)} accessibilityRole="radio" accessibilityState={{ checked: on }} accessibilityLabel={f}
+                  style={{ alignItems: 'center', gap: 4 }}>
+                  <View style={{ width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.lime : C.bg }}>
+                    <Face level={i + 1} color={on ? C.onLime : C.muted} />
+                  </View>
+                  <T w={on ? 'extrabold' : 'semibold'} size={9} color={on ? C.ink : C.muted}>{f}</T>
                 </PressScale>
               );
             })}
@@ -211,12 +235,12 @@ function NightView({ night, recent, inner, onRate, onEdit, onRemove }: { night: 
       <Appear index={4}><T w="extrabold" size={18} style={{ marginTop: 4 }}>What we noticed</T></Appear>
       {tips.map((t, i) => (
         <Appear key={t.title} index={5 + i}>
-          <View style={{ backgroundColor: TONE[t.tone].bg, borderRadius: 20, padding: 16, flexDirection: 'row', gap: 12 }}>
-            <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name={TONE[t.tone].icon} size={16} color={TONE[t.tone].fg} stroke={2} />
+          <View style={{ backgroundColor: TONE_()[t.tone].bg, borderRadius: 20, padding: 16, flexDirection: 'row', gap: 12 }}>
+            <View style={{ width: 32, height: 32, borderRadius: 16, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name={TONE_()[t.tone].icon} size={16} color={TONE_()[t.tone].fg} stroke={2} />
             </View>
             <View style={{ flex: 1, gap: 3 }}>
-              <T w="extrabold" size={14} color={TONE[t.tone].fg}>{t.title}</T>
+              <T w="extrabold" size={14} color={TONE_()[t.tone].fg}>{t.title}</T>
               <T size={13} style={{ lineHeight: 19 }}>{t.body}</T>
             </View>
           </View>
@@ -345,7 +369,7 @@ function WeekChart({ week, sel, nightsSorted, width, onPick }: {
         </View>
       </View>
       <View style={{ height: plotH + 34 }}>
-        <View style={{ position: 'absolute', left: 0, right: 0, top: goalY + 16, borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: '#C9CDD3' }} />
+        <View style={{ position: 'absolute', left: 0, right: 0, top: goalY + 16, borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: C.navIdle }} />
         <View style={{ flexDirection: 'row', flex: 1 }}>
           {week.map((w) => {
             const an = w.night ? analyze(w.night, nightsSorted.filter((n) => n.date <= w.key)) : null;
@@ -364,12 +388,12 @@ function WeekChart({ week, sel, nightsSorted, width, onPick }: {
                         borderWidth: on ? 2 : 0, borderColor: C.ink }} />
                     </>
                   ) : (
-                    <View style={{ width: Math.min(26, width / 7 - 14), height: 26, borderRadius: 8, borderWidth: 1.5, borderStyle: 'dashed', borderColor: '#C9CDD3', alignItems: 'center', justifyContent: 'center' }}>
-                      <T w="bold" size={12} color="#A9AEB6">+</T>
+                    <View style={{ width: Math.min(26, width / 7 - 14), height: 26, borderRadius: 8, borderWidth: 1.5, borderStyle: 'dashed', borderColor: C.navIdle, alignItems: 'center', justifyContent: 'center' }}>
+                      <T w="bold" size={12} color={C.navIdle}>+</T>
                     </View>
                   )}
                 </View>
-                <View style={{ marginTop: 6, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8, backgroundColor: on ? C.ink : 'transparent' }}>
+                <View style={{ marginTop: 6, paddingHorizontal: 7, paddingVertical: 2, borderRadius: 8, backgroundColor: on ? C.inverse : 'transparent' }}>
                   <T w="bold" size={10} color={on ? '#fff' : C.muted}>{w.date.toLocaleDateString('en-IN', { weekday: 'narrow' })}</T>
                 </View>
               </Pressable>
@@ -412,9 +436,9 @@ function SleepEditor({ date, existing, onClose, onSave }: { date: string; existi
           <T w="extrabold" size={22}>{existing ? 'Edit sleep' : 'Log sleep'}</T>
           <T size={12} color={C.muted}>Night ending {new Date(`${date}T12:00:00`).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' })}</T>
         </View>
-        {[['🌙', 'Went to bed', start, setStart], ['☀️', 'Woke up', end, setEnd]].map(([e, l, v, set]) => (
+        {[['moon', 'Went to bed', start, setStart], ['sun', 'Woke up', end, setEnd]].map(([e, l, v, set]) => (
           <View key={l as string} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.bg, borderRadius: 18, padding: 12 }}>
-            <T style={{ fontSize: 22, lineHeight: 28 }}>{e as string}</T>
+            <GlyphTile name={e as GlyphName} size={38} tint={e === 'moon' ? '#ECE7FF' : '#FFF1C7'} ink={e === 'moon' ? '#4B3C99' : '#8A6200'} />
             <View style={{ flex: 1 }}>
               <T w="semibold" size={11} color={C.muted}>{l as string}</T>
               <T w="extrabold" size={20}>{new Date(v as number).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}</T>
@@ -426,8 +450,8 @@ function SleepEditor({ date, existing, onClose, onSave }: { date: string; existi
         <T w="bold" size={13} color={ok ? C.ink : C.warn} style={{ textAlign: 'center' }}>{ok ? `${hm(dur)} in bed` : 'Check the times: between 1 and 16 hours.'}</T>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
           {FEEL.map((f, i) => (
-            <PressScale key={f} onPress={() => setRating(i + 1)} style={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: rating === i + 1 ? C.lime : C.bg }}>
-              <T style={{ fontSize: 24, lineHeight: 30 }}>{f}</T>
+            <PressScale key={f} onPress={() => setRating(i + 1)} accessibilityLabel={f} style={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: rating === i + 1 ? C.lime : C.bg }}>
+              <Face level={i + 1} color={rating === i + 1 ? C.onLime : C.muted} />
             </PressScale>
           ))}
         </View>
@@ -436,7 +460,7 @@ function SleepEditor({ date, existing, onClose, onSave }: { date: string; existi
           // Changed times make it your own entry; the band's stages no longer line up with it.
           onSave(same ? { ...existing, rating } : { date, start: new Date(start).toISOString(), end: new Date(end).toISOString(), source: 'manual', rating });
         }}
-          style={{ height: 54, borderRadius: 27, backgroundColor: ok ? C.ink : C.track, alignItems: 'center', justifyContent: 'center' }}>
+          style={{ height: 54, borderRadius: 27, backgroundColor: ok ? C.inverse : C.track, alignItems: 'center', justifyContent: 'center' }}>
           <T w="extrabold" size={15} color={ok ? C.lime : C.muted}>Save</T>
         </PressScale>
       </View>

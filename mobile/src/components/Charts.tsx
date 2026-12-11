@@ -20,7 +20,7 @@ export function WeekBars({ days, goal, height = 110 }: { days: { key: string; la
   return (
     <View>
       <View style={{ height, flexDirection: 'row', alignItems: 'flex-end', gap: 8 }}>
-        <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: `${goalPct}%`, borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: '#C7CBD1' }} />
+        <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: `${goalPct}%`, borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: C.navIdle }} />
         {days.map((d, i) => (
           <View key={d.key} style={{ flex: 1, height: '100%', justifyContent: 'flex-end' }}>
             <GrowBar pct={Math.max(4, (d.value / peak) * 100)} delay={i * 50}

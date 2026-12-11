@@ -73,7 +73,7 @@ export default function AddFood() {
                   const on = c === cat;
                   return (
                     <Pressable key={c} accessibilityRole="tab" accessibilityState={{ selected: on }} onPress={() => { tick(); setCat(c); setLimit(PAGE); }}
-                      style={{ paddingHorizontal: 14, height: 36, borderRadius: 18, justifyContent: 'center', backgroundColor: on ? C.ink : C.card }}>
+                      style={{ paddingHorizontal: 14, height: 36, borderRadius: 18, justifyContent: 'center', backgroundColor: on ? C.inverse : C.card }}>
                       <T w="bold" size={12} color={on ? C.lime : C.ink}>{c}</T>
                     </Pressable>
                   );
@@ -123,7 +123,7 @@ function FoodRow({ food, last, onPress }: { food: Food; last: boolean; onPress: 
         <T w="extrabold" size={14}>{fmt(n.kcal)} <T w="semibold" size={11} color={C.muted}>kcal</T></T>
         {n.proteinG >= 5 && (
           <View style={{ backgroundColor: C.lime, borderRadius: 8, paddingHorizontal: 6, paddingVertical: 2 }}>
-            <T w="extrabold" size={10}>{Math.round(n.proteinG)} g protein</T>
+            <T color={C.onLime} w="extrabold" size={10}>{Math.round(n.proteinG)} g protein</T>
           </View>
         )}
       </View>
@@ -173,8 +173,8 @@ function Portion({ food, servings, setServings, step, onAdd }: { food: Food; ser
             const on = s === servings;
             return (
               <PressScale key={s} haptic={false} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => setServings(s)}
-                style={{ flex: 1, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.lime : '#F2F3F5' }}>
-                <T w="extrabold" size={13}>{per100 ? `${Math.round(s * 100)} g` : `${frac(s)}×`}</T>
+                style={{ flex: 1, height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.lime : C.bg }}>
+                <T color={on ? C.onLime : C.ink} w="extrabold" size={13}>{per100 ? `${Math.round(s * 100)} g` : `${frac(s)}×`}</T>
               </PressScale>
             );
           })}

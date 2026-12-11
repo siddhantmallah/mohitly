@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { HealthSource } from './types';
 
 /** Apps that write to Health Connect / Apple Health, by Android package id. */
@@ -64,5 +64,15 @@ export const clock = (iso: string) => new Date(iso).toLocaleTimeString('en-IN', 
 /** The time the screen first rendered: a stable "now" for render-time comparisons. */
 export function useNow() {
   const [now] = useState(Date.now);
+  return now;
+}
+
+/** "Now" that moves on every `ms`, for live countdowns. */
+export function useTicker(ms = 30_000) {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), ms);
+    return () => clearInterval(id);
+  }, [ms]);
   return now;
 }

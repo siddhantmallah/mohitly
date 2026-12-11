@@ -109,7 +109,7 @@ export default function Snap() {
       <View style={{ position: 'absolute', top: insets.top + 10, left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
         <IconButton name="close" label="Close camera" onPress={() => closeModal()} />
         <View style={{ backgroundColor: C.lime, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20 }}>
-          <T w="extrabold" size={12}>Snap & Count · {mealType}</T>
+          <T color={C.onLime} w="extrabold" size={12}>Snap & Count · {mealType}</T>
         </View>
         <View style={{ width: 44 }} />
       </View>
@@ -216,7 +216,7 @@ function Result({ uri, analysis, mealType, setMealType, onRetake }: { uri: strin
           <IconButton name="back" label="Retake photo" onPress={onRetake} />
           <T w="extrabold" size={16}>Snap & Count</T>
           <View style={{ backgroundColor: C.lime, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 20 }}>
-            <T w="extrabold" size={11}>{items.length} {items.length === 1 ? 'item' : 'items'}</T>
+            <T color={C.onLime} w="extrabold" size={11}>{items.length} {items.length === 1 ? 'item' : 'items'}</T>
           </View>
         </View>
 
@@ -249,7 +249,7 @@ function Result({ uri, analysis, mealType, setMealType, onRetake }: { uri: strin
         <View style={{ flexDirection: 'row', gap: 6 }}>
           {MEAL_TYPES.map((m) => (
             <Pressable key={m} accessibilityRole="button" accessibilityState={{ selected: m === mealType }} onPress={() => setMealType(m)}
-              style={{ flex: 1, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: m === mealType ? C.ink : C.card }}>
+              style={{ flex: 1, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: m === mealType ? C.inverse : C.card }}>
               <T w="bold" size={12} color={m === mealType ? '#fff' : C.ink}>{m}</T>
             </Pressable>
           ))}

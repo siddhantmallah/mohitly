@@ -1,45 +1,25 @@
 // Food icons, "how often" stats and time-of-day advice for logged meals. General guidance for
 // healthy adults, not medical advice.
+import type { GlyphName } from '@/components/Glyphs';
 import type { MealEntry, Profile } from './types';
 
-const ICONS: [RegExp, string][] = [
-  [/\b(chai|tea|kadha)\b/i, '☕'],
-  [/\bcoffee\b/i, '☕'],
-  [/\b(lassi|chaas|buttermilk|milk|shake)\b/i, '🥛'],
-  [/\bjuice\b/i, '🧃'],
-  [/\b(biryani|pulao|fried rice)\b/i, '🍛'],
-  [/\b(khichdi|poha|upma|dalia|porridge)\b/i, '🍲'],
-  [/\brice\b/i, '🍚'],
-  [/\b(roti|chapati|phulka|paratha|naan|kulcha|puri|bhatura|thepla|bhakri)\b/i, '🫓'],
-  [/\b(dosa|uttapam|chilla|cheela|pancake|appam)\b/i, '🥞'],
-  [/\b(idli|dhokla|idiyappam)\b/i, '🍙'],
-  [/\b(samosa|kachori|momo|pakora|pakoda|bhaji|vada|bonda|cutlet)\b/i, '🥟'],
-  [/\b(dal|daal|sambar|rasam|soup|kadhi)\b/i, '🥣'],
-  [/\b(curd|dahi|raita|yogurt|shrikhand)\b/i, '🥣'],
-  [/\b(egg|omelette|anda|bhurji)\b/i, '🥚'],
-  [/\b(chicken|mutton|keema|kebab|kabab|tikka|tandoori|lamb|goat)\b/i, '🍗'],
-  [/\b(fish|prawn|shrimp|crab|machli)\b/i, '🐟'],
-  [/\bpaneer|tofu|cheese\b/i, '🧀'],
-  [/\b(salad|sprouts|kosambari)\b/i, '🥗'],
-  [/\b(gulab|halwa|kheer|ladoo|laddu|barfi|jalebi|rasgulla|payasam|rasmalai|sweet|mithai|peda|modak)\b/i, '🍮'],
-  [/\b(ice cream|kulfi)\b/i, '🍨'],
-  [/\b(cake|pastry|muffin)\b/i, '🍰'],
-  [/\b(biscuit|cookie|rusk)\b/i, '🍪'],
-  [/\bbanana\b/i, '🍌'], [/\bapple\b/i, '🍎'], [/\bmango\b/i, '🥭'], [/\b(orange|mosambi)\b/i, '🍊'], [/\bgrapes?\b/i, '🍇'],
-  [/\b(papaya|guava|watermelon|melon|pineapple|fruit|pomegranate|chikoo)\b/i, '🍉'],
-  [/\b(almond|peanut|cashew|walnut|nuts|makhana|chana|chickpea)\b/i, '🥜'],
-  [/\b(bread|toast|sandwich|pav|bun)\b/i, '🍞'],
-  [/\b(noodles|maggi|chowmein|pasta)\b/i, '🍜'],
-  [/\bpizza\b/i, '🍕'], [/\bburger\b/i, '🍔'],
-  [/\b(chips|namkeen|bhujia|mixture|fries)\b/i, '🍟'],
-  [/\b(curry|masala|korma|sabzi|sabji|bhaji|aloo|gobi|bhindi|palak|matar|rajma|chole|chana)\b/i, '🍛'],
+/** A food's kind, for its fallback icon and tint when there is no photo. */
+const KINDS: [RegExp, GlyphName, string, string][] = [
+  [/\b(chai|tea|kadha|coffee|lassi|chaas|buttermilk|milk|shake|juice|smoothie|sharbat)\b/i, 'cup', '#FFE7CC', '#8A4B12'],
+  [/\b(egg|omelette|anda)\b/i, 'egg', '#FFF1C7', '#8A6200'],
+  [/\b(chicken|mutton|keema|kebab|kabab|tikka|tandoori|lamb|goat)\b/i, 'drumstick', '#FFDCCC', '#A33A12'],
+  [/\b(fish|prawn|shrimp|crab|machli)\b/i, 'fish', '#D9EEF7', '#1F6E9C'],
+  [/\b(roti|chapati|phulka|paratha|naan|kulcha|puri|bhatura|thepla|bhakri|bread|toast|pav|bun|dosa|uttapam|chilla|cheela|appam)\b/i, 'roti', '#F6E7C8', '#7A5420'],
+  [/\b(rice|biryani|pulao|khichdi|poha|upma|dalia|porridge|idli)\b/i, 'rice', '#EEF2D8', '#56631A'],
+  [/\b(samosa|kachori|momo|pakora|pakoda|bhaji|vada|bonda|cutlet|chips|namkeen|bhujia|mixture|fries|biscuit|cookie|rusk)\b/i, 'snack', '#FFE3C4', '#9A5410'],
+  [/\b(gulab|halwa|kheer|ladoo|laddu|barfi|jalebi|rasgulla|payasam|rasmalai|sweet|mithai|peda|modak|cake|pastry|muffin|ice cream|kulfi)\b/i, 'cake', '#FCE0EC', '#A3285F'],
+  [/\b(banana|apple|mango|orange|mosambi|grapes?|papaya|guava|watermelon|melon|pineapple|fruit|pomegranate|chikoo|salad|sprouts)\b/i, 'apple', '#E1F4D6', '#2F6B1E'],
 ];
 
-export function foodEmoji(name: string) {
-  return ICONS.find(([re]) => re.test(name))?.[1] ?? '🍽️';
+export function foodKind(name: string): { glyph: GlyphName; tint: string; ink: string } {
+  const k = KINDS.find(([re]) => re.test(name));
+  return k ? { glyph: k[1], tint: k[2], ink: k[3] } : { glyph: 'diary', tint: '#EEF0F3', ink: '#4A5059' };
 }
-
-export const MEAL_EMOJI = { Breakfast: '🌅', Lunch: '☀️', Snacks: '🍪', Dinner: '🌙' } as const;
 
 const norm = (s: string) => s.toLowerCase().replace(/\s*\(.*?\)\s*/g, ' ').trim();
 

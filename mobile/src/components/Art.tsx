@@ -4,7 +4,8 @@ import { useEffect } from 'react';
 import { StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, { Easing, useAnimatedProps, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming, type SharedValue } from 'react-native-reanimated';
 import Svg, { Circle, Defs, G, LinearGradient, Path, Pattern, Rect, Stop } from 'react-native-svg';
-import { C } from '@/theme/tokens';
+import { C, isDark } from '@/theme/tokens';
+import { Glyph, type GlyphName } from './Glyphs';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 
@@ -109,7 +110,8 @@ export type BackdropVariant = 'today' | 'diary' | 'vitals' | 'devices' | 'report
 /** Soft, slowly moving shapes behind a page's header. Put it first inside a flex:1 container. */
 export function Backdrop({ variant, width = 400 }: { variant: BackdropVariant; width?: number }) {
   return (
-    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: 'hidden' }]}>
+    // In dark mode the same art sits back at low strength, as a soft glow instead of bright shapes.
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { overflow: 'hidden', opacity: isDark() ? 0.22 : 1 }]}>
       {variant === 'today' && (
         <>
           <Drift x={width - 190} y={-70} dx={-10} dy={18} rotate={12}><Blob size={280} color={C.lime} opacity={0.55} /></Drift>
@@ -260,7 +262,7 @@ export function VaultArt({ size = 150 }: { size?: number }) {
         <Path d="M70 92a6 6 0 0 1 6-6h18l6 6h26a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6H76a6 6 0 0 1-6-6z" fill={C.skyInk} />
         <Path d="M70 102h62v24a6 6 0 0 1-6 6H76a6 6 0 0 1-6-6z" fill="#3E6A90" />
         <Path d="M92 116l6 6 12-12" stroke={C.lime} strokeWidth={4} strokeLinecap="round" strokeLinejoin="round" fill="none" />
-        <Path d="M24 26a8 8 0 0 1 8-8h28a8 8 0 0 1 8 8v64a8 8 0 0 1-8 8H32a8 8 0 0 1-8-8z" fill={C.ink} />
+        <Path d="M24 26a8 8 0 0 1 8-8h28a8 8 0 0 1 8 8v64a8 8 0 0 1-8 8H32a8 8 0 0 1-8-8z" fill={C.inverse} />
         <Path d="M30 30h32v54H30z" fill={C.lime} />
         <Path d="M40 92h12" stroke="#fff" strokeWidth={3} strokeLinecap="round" />
       </Svg>
@@ -274,6 +276,9 @@ export function VaultArt({ size = 150 }: { size?: number }) {
   );
 }
 
+/** Icon colour on each medal's white face. */
+const MEDAL_INK = { bronze: '#8A4A1C', silver: '#4F5964', gold: '#8A6200', lime: '#4D5C0E' } as const;
+
 export const MEDAL_COLORS = {
   bronze: ['#F2B88B', '#C9783F'],
   silver: ['#E6EAEE', '#9AA3AD'],
@@ -281,8 +286,8 @@ export const MEDAL_COLORS = {
   lime: ['#E9FB9D', '#9DB52A'],
 } as const;
 
-/** A badge: a scalloped medal with an emoji, greyed out until earned. */
-export function Medal({ emoji, tier = 'gold', size = 72, locked, progress }: { emoji: string; tier?: keyof typeof MEDAL_COLORS; size?: number; locked?: boolean; progress?: number }) {
+/** A badge: a scalloped medal with an icon, greyed out until earned. */
+export function Medal({ glyph, tier = 'gold', size = 72, locked, progress }: { glyph: GlyphName; tier?: keyof typeof MEDAL_COLORS; size?: number; locked?: boolean; progress?: number }) {
   const [a, b] = locked ? ['#EEF0F2', '#C9CDD2'] : MEDAL_COLORS[tier];
   const id = `m${tier}${locked ? 'l' : ''}`;
   const points = Array.from({ length: 24 }, (_, i) => {
@@ -307,7 +312,9 @@ export function Medal({ emoji, tier = 'gold', size = 72, locked, progress }: { e
         )}
         {!locked && <Path d="M28 30a30 30 0 0 1 24-12" stroke="#fff" strokeWidth={4} strokeLinecap="round" opacity={0.8} fill="none" />}
       </Svg>
-      <Animated.Text style={{ fontSize: size * 0.36, lineHeight: size * 0.46, opacity: locked ? 0.35 : 1 }}>{emoji}</Animated.Text>
+      <View style={{ opacity: locked ? 0.4 : 1 }}>
+        <Glyph name={glyph} size={size * 0.38} color={locked ? '#8A9099' : MEDAL_INK[tier]} />
+      </View>
     </View>
   );
 }

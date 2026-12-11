@@ -12,6 +12,7 @@ import { pickFolder, readBackup, writeBackup, type BackupPreview } from '@/lib/b
 import { timeAgo, useNow } from '@/lib/healthLabels';
 import { useStore } from '@/lib/store';
 import { C } from '@/theme/tokens';
+import { Glyph } from '@/components/Glyphs';
 
 const folderName = (uri?: string) => {
   if (!uri) return '';
@@ -77,7 +78,7 @@ export default function Backup() {
               {state.meals.length} meals over {days} days, {state.vitals.length} readings, {state.labs.length} lab reports and {photos} photos are stored only on this phone.
             </T>
             {b.dirUri ? (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: '#fff', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.card, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6 }}>
                 <Icon name="folder" size={14} color={C.skyInk} />
                 <T w="bold" size={11} color={C.skyInk} numberOfLines={1}>{folderName(b.dirUri)}</T>
               </View>
@@ -87,7 +88,7 @@ export default function Backup() {
 
         <Appear index={1} style={{ gap: 10 }}>
           <PressScale onPress={() => save(false)} disabled={!!busy} accessibilityRole="button"
-            style={{ height: 56, borderRadius: 28, backgroundColor: C.ink, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, opacity: busy ? 0.7 : 1 }}>
+            style={{ height: 56, borderRadius: 28, backgroundColor: C.inverse, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, opacity: busy ? 0.7 : 1 }}>
             {busy === 'save' ? <ActivityIndicator color={C.lime} /> : <Icon name="shield" size={20} color={C.lime} />}
             <T w="extrabold" size={15} color="#fff">{b.dirUri ? 'Back up now' : 'Choose a folder and back up'}</T>
           </PressScale>
@@ -127,7 +128,7 @@ export default function Backup() {
         <Appear index={3}>
           <Card tone={stale ? 'lime' : 'white'} style={{ gap: 10 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <T style={{ fontSize: 20, lineHeight: 26 }}>📦</T>
+              <Glyph name="phone" size={22} color={stale ? C.onLime : C.ink} />
               <T w="extrabold" size={15}>Before you uninstall</T>
             </View>
             <T size={12} style={{ lineHeight: 18 }}>
@@ -139,7 +140,7 @@ export default function Backup() {
               'After reinstalling, open Backup & restore, tap Restore and pick the same folder.',
             ].map((s, i) => (
               <View key={i} style={{ flexDirection: 'row', gap: 10 }}>
-                <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' }}>
+                <View style={{ width: 22, height: 22, borderRadius: 11, backgroundColor: C.inverse, alignItems: 'center', justifyContent: 'center' }}>
                   <T w="extrabold" size={11} color={C.lime}>{i + 1}</T>
                 </View>
                 <T size={12} style={{ flex: 1, lineHeight: 18 }}>{s}</T>

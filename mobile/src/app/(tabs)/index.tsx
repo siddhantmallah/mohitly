@@ -1,24 +1,29 @@
 import { router, type Href } from 'expo-router';
 import { Pressable, useWindowDimensions, View } from 'react-native';
-import Animated, { interpolate, useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
+import Animated, { interpolate, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Backdrop } from '@/components/Art';
 import { Sparkline, WeekBars } from '@/components/Charts';
 import { CountUp } from '@/components/CountUp';
 import { Icon } from '@/components/Icon';
-import { Glyph } from '@/components/Glyphs';
+import { Glyph, GlyphTile } from '@/components/Glyphs';
 import { Appear, PressScale, tap } from '@/components/Motion';
 import { Ring } from '@/components/Ring';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
 import { Card, IconButton, Label, screenPad, T } from '@/components/ui';
 import { accentColor, badges, level, points, stats } from '@/lib/achievements';
 import { bmi, bmiBand } from '@/lib/body';
-import { useNow } from '@/lib/healthLabels';
+import { useNow, useTicker } from '@/lib/healthLabels';
 import { analyze, clockOf, hm as sleepHm, scoreColor } from '@/lib/sleep';
 import { computeTargets, fmt, sumMeals, todayKey } from '@/lib/nutrition';
+import { useNavScroll } from '@/lib/navScroll';
+import { bankDay } from '@/lib/bank';
+import { fastDef, fastEnd } from '@/lib/fasting';
+import { findPatterns } from '@/lib/patterns';
+import { readiness, VERDICT_COLOR } from '@/lib/readiness';
 import { useStore } from '@/lib/store';
 import { useHealthSync } from '@/lib/useHealthSync';
-import { C } from '@/theme/tokens';
+import { C, isDark } from '@/theme/tokens';
 
 const litres = (ml: number) => (ml / 1000).toFixed(2).replace(/\.?0+$/, '');
 const DAY = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
@@ -35,10 +40,13 @@ export default function Today() {
   const list = badges(st);
   const pts = points(st, list);
   const lv = level(pts);
+  const amber = isDark() ? '#F2C14E' : '#7A5A00';
+  const amberStrong = isDark() ? '#FFE3A0' : '#3D2D00';
   const backupDue = state.meals.length >= 3 && (!state.backup.lastAt || now - Date.parse(state.backup.lastAt) > 7 * 86400000);
   const { today: health, connected, sync, syncing } = useHealthSync({ auto: true });
   const p = state.profile;
-  const t = computeTargets(p);
+  const bank = bankDay(state);
+  const t = { ...computeTargets(p), kcal: bank.target };
   const key = todayKey();
   const eaten = sumMeals(state.meals.filter((m) => m.date === key));
   const water = state.waterMl[key] ?? 0;
@@ -68,7 +76,7 @@ export default function Today() {
 
   // The greeting drifts up and fades as the page scrolls, so the hero card takes over.
   const y = useSharedValue(0);
-  const onScroll = useAnimatedScrollHandler((e) => { y.set(e.contentOffset.y); });
+  const onScroll = useNavScroll(y);
   const header = useAnimatedStyle(() => ({
     opacity: interpolate(y.value, [0, 90], [1, 0], 'clamp'),
     transform: [{ translateY: interpolate(y.value, [-120, 0, 120], [30, 0, 40], 'clamp') }, { scale: interpolate(y.value, [0, 120], [1, 0.94], 'clamp') }],
@@ -80,7 +88,7 @@ export default function Today() {
     <Animated.ScrollView onScroll={onScroll} scrollEventThrottle={16} style={{ flex: 1 }} contentContainerStyle={[screenPad, { paddingTop: insets.top + 12, paddingBottom: TAB_BAR_SPACE + insets.bottom }]}>
       <Animated.View style={[{ flexDirection: 'row', alignItems: 'center', gap: 12 }, header]}>
         <PressScale accessibilityRole="button" accessibilityLabel="Profile and goals" onPress={() => router.push('/profile')}
-          style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' }}>
+          style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: C.inverse, alignItems: 'center', justifyContent: 'center' }}>
           <T w="extrabold" size={17} color={C.lime}>{initial}</T>
         </PressScale>
         <View style={{ flex: 1 }}>
@@ -97,14 +105,14 @@ export default function Today() {
         <Appear index={0}>
           <PressScale onPress={() => router.push('/profile')} accessibilityRole="button"
             style={{ backgroundColor: C.lime, borderRadius: 20, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: C.inverse, alignItems: 'center', justifyContent: 'center' }}>
               <Icon name="target" size={20} color={C.lime} />
             </View>
             <View style={{ flex: 1 }}>
-              <T w="extrabold" size={14}>Set up your body & goal</T>
-              <T size={12}>Age, height and weight on quick sliders. Get your BMI and a calorie plan.</T>
+              <T color={C.onLime} w="extrabold" size={14}>Set up your body & goal</T>
+              <T color={C.onLime} size={12}>Age, height and weight on quick sliders. Get your BMI and a calorie plan.</T>
             </View>
-            <Icon name="chevron" size={18} />
+            <Icon color={C.onLime} name="chevron" size={18} />
           </PressScale>
         </Appear>
       )}
@@ -112,7 +120,7 @@ export default function Today() {
       <Appear index={1}>
         <Card tone="ink" style={{ padding: 18, gap: 16 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
-            <Ring size={148} stroke={14} progress={budget ? eaten.kcal / budget : 0} color={left >= 0 ? accent : C.orange} track="#2A2D33">
+            <Ring size={148} stroke={14} progress={budget ? eaten.kcal / budget : 0} color={left >= 0 ? accent : C.orange} track="rgba(255,255,255,0.09)">
               <CountUp w="extrabold" size={32} color="#fff" value={Math.abs(left)} format={fmt} />
               <T w="bold" size={11} color="#A9AEB6">{left >= 0 ? 'kcal left' : 'kcal over'}</T>
             </Ring>
@@ -122,6 +130,16 @@ export default function Today() {
               <HeroStat dot="#fff" label="Goal" value={t.kcal} />
             </View>
           </View>
+          {(bank.cut > 0 || bank.treat > 0) && (
+            <PressScale onPress={() => router.push('/bank' as Href)} accessibilityRole="button"
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 9 }}>
+              <Glyph name="piggy" size={18} color={C.lime} />
+              <T w="semibold" size={12} color="#E3E5E8" style={{ flex: 1 }} numberOfLines={1}>
+                {bank.today ? `${bank.today.name}: +${fmt(bank.treat)} kcal today` : `Saving ${fmt(bank.cut)} kcal for ${bank.plans[0]?.event.name ?? 'a big day'}`}
+              </T>
+              <Icon name="chevron" size={14} color="#A9AEB6" />
+            </PressScale>
+          )}
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <MacroRing label="Protein" v={eaten.proteinG} max={t.proteinG} color={C.lime} delay={150} />
             <MacroRing label="Carbs" v={eaten.carbsG} max={t.carbsG} color="#8FC1F0" delay={250} />
@@ -131,18 +149,28 @@ export default function Today() {
         </Card>
       </Appear>
 
+      {state.fast && <FastCard />}
+
+      <Appear index={2}>
+        <ReadinessCard />
+      </Appear>
+
       <Appear index={2} style={{ flexDirection: 'row', gap: 12 }}>
         <PressScale onPress={() => router.push('/achievements' as Href)} accessibilityRole="button" accessibilityLabel={`Achievements. Level ${lv.n}, ${lv.name}, ${pts} points`}
-          style={{ flex: 1, backgroundColor: '#FFE7A8', borderRadius: 20, padding: 14, gap: 8 }}>
+          style={{ flex: 1, backgroundColor: isDark() ? '#3A2F12' : '#FFE7A8', borderRadius: 20, padding: 14, gap: 8 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Label color="#7A5A00">Level {lv.n}</Label>
-            <Icon name="trophy" size={18} color="#7A5A00" />
+            <Label color={amber}>Level {lv.n}</Label>
+            <Icon name="trophy" size={18} color={amber} />
           </View>
-          <T w="extrabold" size={18} color="#3D2D00">{lv.name}</T>
-          <View style={{ height: 6, borderRadius: 3, backgroundColor: 'rgba(122,90,0,0.18)', overflow: 'hidden' }}>
-            <View style={{ width: `${lv.progress * 100}%`, height: 6, backgroundColor: '#7A5A00' }} />
+          <T w="extrabold" size={18} color={amberStrong}>{lv.name}</T>
+          <View style={{ height: 6, borderRadius: 3, backgroundColor: isDark() ? 'rgba(255,214,102,0.18)' : 'rgba(122,90,0,0.18)', overflow: 'hidden' }}>
+            <View style={{ width: `${lv.progress * 100}%`, height: 6, backgroundColor: amber }} />
           </View>
-          <T w="bold" size={11} color="#7A5A00">{fmt(pts)} pts · 🔥 {st.streak} day{st.streak === 1 ? '' : 's'}</T>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+            <T w="bold" size={11} color={amber}>{fmt(pts)} pts ·</T>
+            <Glyph name="flame" size={13} color={amber} />
+            <T w="bold" size={11} color={amber}>{st.streak} day{st.streak === 1 ? '' : 's'}</T>
+          </View>
         </PressScale>
         <PressScale onPress={() => router.push('/reports' as Href)} accessibilityRole="button" accessibilityLabel="Reports: week, month and year"
           style={{ flex: 1, backgroundColor: C.card, borderRadius: 20, padding: 14, gap: 8 }}>
@@ -171,7 +199,7 @@ export default function Today() {
           <PressScale onPress={() => router.push('/backup' as Href)} accessibilityRole="button"
             style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.sky, borderRadius: 20, padding: 14 }}>
             <View style={{ width: 40, height: 40, borderRadius: 14, backgroundColor: C.skyInk, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="shield" size={20} color="#fff" />
+              <Icon name="shield" size={20} color={C.sky} />
             </View>
             <View style={{ flex: 1 }}>
               <T w="extrabold" size={14} color={C.skyInk}>{state.backup.lastAt ? 'Your backup is over a week old' : 'Back up your diary'}</T>
@@ -198,6 +226,8 @@ export default function Today() {
         </PressScale>
       </Appear>
 
+      <PatternsCard />
+
       <Appear index={4} style={{ flexDirection: 'row', gap: 12 }}>
         <Card tone="sky" style={{ flex: 1, gap: 10 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
@@ -214,7 +244,7 @@ export default function Today() {
             <IconButton name="minus" label="Remove a glass of water" size={36} tone="white" onPress={() => addWater(-GLASS_ML)} />
             <PressScale accessibilityRole="button" accessibilityLabel="Add a 250 ml glass of water" onPress={() => addWater(GLASS_ML)}
               style={{ flex: 1, height: 36, borderRadius: 18, backgroundColor: C.skyInk, alignItems: 'center', justifyContent: 'center' }}>
-              <T w="extrabold" size={12} color="#fff">+ Glass</T>
+              <T w="extrabold" size={12} color={C.sky}>+ Glass</T>
             </PressScale>
           </View>
         </Card>
@@ -235,7 +265,7 @@ export default function Today() {
           ) : (
             <Pressable accessibilityRole="button" onPress={() => router.push('/devices')} style={{ flex: 1, justifyContent: 'space-between', gap: 8 }}>
               <T size={12} color={C.muted}>Link Huawei, Amazfit, Fitbit or any band to see steps and calories burned.</T>
-              <View style={{ height: 36, borderRadius: 18, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ height: 36, borderRadius: 18, backgroundColor: C.inverse, alignItems: 'center', justifyContent: 'center' }}>
                 <T w="extrabold" size={12} color={C.lime}>Connect a band</T>
               </View>
             </Pressable>
@@ -274,7 +304,7 @@ export default function Today() {
 
       <Appear index={6}>
         <Card tone="lime" style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-          <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' }}>
+          <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: C.inverse, alignItems: 'center', justifyContent: 'center' }}>
             <Icon name="spark" size={18} color={C.lime} />
           </View>
           <T size={12} style={{ flex: 1, lineHeight: 18 }}>
@@ -300,7 +330,7 @@ function HeroStat({ dot, label, value }: { dot: string; label: string; value: nu
 function MacroRing({ label, v, max, color, delay }: { label: string; v: number; max: number; color: string; delay: number }) {
   return (
     <View style={{ flex: 1, alignItems: 'center', gap: 6 }} accessible accessibilityLabel={`${label} ${Math.round(v)} of ${max} grams`}>
-      <Ring size={62} stroke={7} progress={max ? v / max : 0} color={color} track="#2A2D33" delay={delay}>
+      <Ring size={62} stroke={7} progress={max ? v / max : 0} color={color} track="rgba(255,255,255,0.09)" delay={delay}>
         <T w="extrabold" size={13} color="#fff">{Math.round(v)}</T>
       </Ring>
       <View style={{ alignItems: 'center' }}>
@@ -324,6 +354,80 @@ function coachTip(e: { kcal: number; proteinG: number; fiberG: number }, t: { kc
 }
 
 /** Last night at a glance; opens the Sleep screen. */
+/** The fast in progress, counting down. */
+function FastCard() {
+  const { state } = useStore();
+  const now = useTicker(60_000);
+  const f = state.fast!;
+  const def = fastDef(f.mode);
+  const since = Date.parse(f.since);
+  const end = fastEnd(f).getTime();
+  const left = Math.max(0, end - now);
+  const done = left === 0;
+  return (
+    <Appear index={2}>
+      <PressScale onPress={() => router.push('/fasting' as Href)} accessibilityRole="button" accessibilityLabel={`${def.name} fast`}
+        style={{ backgroundColor: C.inverse, borderRadius: 20, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <Ring size={58} stroke={6} progress={Math.min(1, (now - since) / (end - since))} color={done ? '#55C98F' : C.lime} track="rgba(255,255,255,0.12)">
+          <Glyph name={def.glyph} size={22} color="#fff" />
+        </Ring>
+        <View style={{ flex: 1, gap: 2 }}>
+          <Label color="#A9AEB6">{def.name}</Label>
+          <T w="extrabold" size={18} color="#fff">{done ? 'Fast complete' : `${Math.floor(left / 3_600_000)}h ${String(Math.floor((left % 3_600_000) / 60000)).padStart(2, '0')}m left`}</T>
+          <T w="semibold" size={11} color="#A9AEB6">{done ? 'Break it gently: water, then protein' : `Ends ${new Date(end).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}`}</T>
+        </View>
+        <Icon name="chevron" size={16} color="#A9AEB6" />
+      </PressScale>
+    </Appear>
+  );
+}
+
+/** This morning's readiness in one line, or how to get one. */
+function ReadinessCard() {
+  const { state } = useStore();
+  const r = readiness(state);
+  const top = r?.factors.find((f) => f.tone !== 'good') ?? r?.factors[0];
+  return (
+    <PressScale onPress={() => router.push('/readiness' as Href)} accessibilityRole="button" accessibilityLabel={r ? `Readiness ${r.score}, ${r.title}` : 'Morning readiness'}
+      style={{ backgroundColor: C.card, borderRadius: 20, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+      {r ? (
+        <Ring size={58} stroke={6} progress={r.score / 100} color={VERDICT_COLOR[r.verdict] === '#D6F35B' ? C.limeEdge : VERDICT_COLOR[r.verdict]} track={C.track}>
+          <T w="extrabold" size={16}>{r.score}</T>
+        </Ring>
+      ) : (
+        <GlyphTile name="bolt" size={58} tint="#E5F5A6" ink="#4D5C0E" />
+      )}
+      <View style={{ flex: 1, gap: 2 }}>
+        <Label>Morning readiness</Label>
+        <T w="extrabold" size={18}>{r ? r.title : 'Not enough data yet'}</T>
+        <T w="semibold" size={11} color={C.muted} numberOfLines={1}>{r ? top?.detail ?? r.advice : 'Wear your band to bed for a daily score'}</T>
+      </View>
+      <Icon name="chevron" size={16} color={C.navIdle} />
+    </PressScale>
+  );
+}
+
+/** The strongest pattern found in the user's own data, linking to the rest. */
+function PatternsCard() {
+  const { state } = useStore();
+  const { patterns } = findPatterns(state);
+  if (!patterns.length) return null;
+  const p = patterns[0];
+  return (
+    <Appear index={3}>
+      <PressScale onPress={() => router.push('/insights' as Href)} accessibilityRole="button" accessibilityLabel={`Your patterns: ${p.title}`}
+        style={{ backgroundColor: C.card, borderRadius: 20, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <GlyphTile name="brain" size={44} tint="#ECE7FF" ink="#4B3C99" />
+        <View style={{ flex: 1, gap: 2 }}>
+          <Label>Your patterns{patterns.length > 1 ? ` · ${patterns.length} found` : ''}</Label>
+          <T w="extrabold" size={14} style={{ lineHeight: 19 }}>{p.title}</T>
+        </View>
+        <Icon name="chevron" size={16} color={C.navIdle} />
+      </PressScale>
+    </Appear>
+  );
+}
+
 function SleepCard() {
   const { state } = useStore();
   const nights = Object.values(state.sleep).sort((a, b) => a.date.localeCompare(b.date));
@@ -338,7 +442,7 @@ function SleepCard() {
         </Ring>
       ) : (
         <View style={{ width: 58, height: 58, borderRadius: 29, backgroundColor: '#232B4D', alignItems: 'center', justifyContent: 'center' }}>
-          <T style={{ fontSize: 26, lineHeight: 32 }}>🌙</T>
+          <Glyph name="moon" size={28} color="#C9D2FF" />
         </View>
       )}
       <View style={{ flex: 1, gap: 2 }}>

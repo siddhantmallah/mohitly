@@ -8,21 +8,23 @@ import { CountUp } from '@/components/CountUp';
 import { Icon } from '@/components/Icon';
 import { Appear, PressScale } from '@/components/Motion';
 import { Bar, Card, IconButton, Label, T } from '@/components/ui';
-import { adviceFor, foodEmoji, frequency, hourLabel, mealAdvice, type Advice } from '@/lib/insights';
+import { adviceFor, frequency, hourLabel, mealAdvice, type Advice } from '@/lib/insights';
+import { FoodThumb, photoKey } from '@/components/FoodThumb';
 import { MealIcon } from '@/components/Glyphs';
+import { FOOD_PHOTOS } from '@/data/foodPhotos';
 import { ConfirmSheet, type Impact } from '@/components/ConfirmSheet';
 import { Backdrop } from '@/components/Art';
 import { streak } from '@/lib/achievements';
 import { deletePhoto } from '@/lib/backup';
 import { computeTargets, fmt, sumMeals, todayKey } from '@/lib/nutrition';
 import { useStore } from '@/lib/store';
-import { C } from '@/theme/tokens';
+import { C, isDark } from '@/theme/tokens';
 
-const TONE = {
-  good: { bg: '#E3F5EA', fg: C.good, icon: 'check' as const },
+const TONE_ = () => ({
+  good: { bg: isDark() ? `${C.good}22` : '#E3F5EA', fg: C.good, icon: 'check' as const },
   tip: { bg: C.sky, fg: C.skyInk, icon: 'spark' as const },
-  warn: { bg: '#FDE7DC', fg: C.warn, icon: 'flame' as const },
-};
+  warn: { bg: isDark() ? `${C.warn}22` : '#FDE7DC', fg: C.warn, icon: 'flame' as const },
+});
 
 export default function MealDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -89,14 +91,19 @@ export default function MealDetail() {
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 32, gap: 12 }}>
         {/* Hero: the photo if there is one, else a big food icon on lime. */}
         <View style={{ height: 300, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
-          {entry.photoUri ? (
-            <Image source={{ uri: entry.photoUri }} style={{ position: 'absolute', inset: 0 }} contentFit="cover" transition={250} />
+          {entry.photoUri || photoKey(main.name) ? (
+            <Image source={entry.photoUri ? { uri: entry.photoUri } : FOOD_PHOTOS[photoKey(main.name)!]} style={{ position: 'absolute', inset: 0 }} contentFit="cover" transition={250} />
           ) : (
-            <Appear><T style={{ fontSize: 120, lineHeight: 140 }}>{foodEmoji(main.name)}</T></Appear>
+            <Appear><FoodThumb name={main.name} size={150} radius={44} /></Appear>
+          )}
+          {!entry.photoUri && photoKey(main.name) && (
+            <View style={{ position: 'absolute', right: 12, bottom: 52, backgroundColor: 'rgba(0,0,0,0.45)', borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 }}>
+              <T w="semibold" size={9} color="#fff">Example photo · Wikimedia Commons</T>
+            </View>
           )}
           <View style={{ position: 'absolute', top: insets.top + 8, left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between' }}>
             <IconButton name="close" label="Close" onPress={() => router.back()} />
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.ink, paddingHorizontal: 12, height: 36, borderRadius: 18 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.inverse, paddingHorizontal: 12, height: 36, borderRadius: 18 }}>
               <Icon name={entry.source === 'snap' ? 'camera' : 'search'} size={14} color={C.lime} />
               <T w="bold" size={12} color="#fff">{entry.source === 'snap' ? 'Snapped' : 'Added'} at {when}</T>
             </View>
@@ -107,9 +114,7 @@ export default function MealDetail() {
           <Appear index={0}>
             <Card style={{ gap: 14, padding: 18 }}>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-                <View style={{ width: 56, height: 56, borderRadius: 18, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' }}>
-                  <T style={{ fontSize: 30, lineHeight: 38 }}>{foodEmoji(main.name)}</T>
-                </View>
+                <FoodThumb name={main.name} uri={entry.photoUri} size={56} radius={18} />
                 <View style={{ flex: 1 }}>
                   <T w="extrabold" size={20} numberOfLines={2}>{title}</T>
                   <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
@@ -147,7 +152,7 @@ export default function MealDetail() {
                 <Label>On the plate</Label>
                 {entry.items.map((i, k) => (
                   <View key={k} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 8 }}>
-                    <T style={{ fontSize: 22, lineHeight: 28 }}>{foodEmoji(i.name)}</T>
+                    <FoodThumb name={i.name} size={40} radius={12} />
                     <View style={{ flex: 1 }}>
                       <T w="bold" size={14}>{i.name}</T>
                       <T size={11} color={C.muted}>{Math.round(i.grams)} g · P {Math.round(i.proteinG)} · C {Math.round(i.carbsG)} · F {Math.round(i.fatG)}</T>
@@ -173,7 +178,7 @@ export default function MealDetail() {
               <View style={{ flexDirection: 'row', gap: 6 }}>
                 {freq.days.map((d, i) => (
                   <View key={i} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
-                    <View style={{ width: '100%', height: 28, borderRadius: 8, backgroundColor: d.had ? C.lime : '#2A2D33' }} />
+                    <View style={{ width: '100%', height: 28, borderRadius: 8, backgroundColor: d.had ? C.lime : 'rgba(255,255,255,0.09)' }} />
                     <T w="bold" size={10} color={i === 6 ? '#fff' : '#A9AEB6'}>{d.label}</T>
                   </View>
                 ))}
@@ -189,12 +194,12 @@ export default function MealDetail() {
           </Appear>
           {advice.map((a, i) => (
             <Appear key={a.title} index={4 + i}>
-              <View style={{ backgroundColor: TONE[a.tone].bg, borderRadius: 20, padding: 16, flexDirection: 'row', gap: 12 }}>
-                <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' }}>
-                  <Icon name={TONE[a.tone].icon} size={17} color={TONE[a.tone].fg} stroke={2} />
+              <View style={{ backgroundColor: TONE_()[a.tone].bg, borderRadius: 20, padding: 16, flexDirection: 'row', gap: 12 }}>
+                <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: C.card, alignItems: 'center', justifyContent: 'center' }}>
+                  <Icon name={TONE_()[a.tone].icon} size={17} color={TONE_()[a.tone].fg} stroke={2} />
                 </View>
                 <View style={{ flex: 1, gap: 4 }}>
-                  <T w="extrabold" size={14} color={TONE[a.tone].fg}>{a.title}</T>
+                  <T w="extrabold" size={14} color={TONE_()[a.tone].fg}>{a.title}</T>
                   <T size={13} color={C.ink} style={{ lineHeight: 19 }}>{a.body}</T>
                 </View>
               </View>
@@ -204,7 +209,7 @@ export default function MealDetail() {
 
           <PressScale onPress={() => setConfirming(true)} accessibilityRole="button" accessibilityLabel="Remove this entry"
             style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.card, borderRadius: 20, padding: 14, marginTop: 8 }}>
-            <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: '#FDE7DC', alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 42, height: 42, borderRadius: 14, backgroundColor: isDark() ? `${C.warn}22` : '#FDE7DC', alignItems: 'center', justifyContent: 'center' }}>
               <Icon name="trash" size={20} color={C.warn} />
             </View>
             <View style={{ flex: 1 }}>

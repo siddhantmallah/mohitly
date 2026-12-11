@@ -1,5 +1,6 @@
 import { router, type Href } from 'expo-router';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Backdrop } from '@/components/Art';
 import { HeartChart, Sparkline } from '@/components/Charts';
@@ -13,16 +14,18 @@ import { bmi, bmiBand } from '@/lib/body';
 import { analyze } from '@/lib/sleep';
 import { appName, clock, deviceTitle, timeAgo, wearableSource } from '@/lib/healthLabels';
 import { fmt, todayKey } from '@/lib/nutrition';
+import { useNavScroll } from '@/lib/navScroll';
 import { useStore } from '@/lib/store';
 import type { HealthSnapshot, VitalEntry, VitalType } from '@/lib/types';
-import { C } from '@/theme/tokens';
+import { C, isDark } from '@/theme/tokens';
 
 type Status = { word: string; color: string; bg: string };
-const OK: Status = { word: 'Normal', color: C.good, bg: '#E3F5EA' };
-const MID: Status = { word: '', color: '#9A6B00', bg: '#FFF1C7' };
-const BAD: Status = { word: '', color: C.warn, bg: '#FDE7DC' };
-const NONE: Status = { word: 'No reading', color: C.muted, bg: C.bg };
-const s = (base: Status, word: string): Status => ({ ...base, word });
+// Getters, so the colours follow the theme in use when a status is shown.
+const OK: Status = { word: 'Normal', get color() { return C.good; }, get bg() { return isDark() ? `${C.good}26` : '#E3F5EA'; } };
+const MID: Status = { word: '', get color() { return isDark() ? '#E8B64A' : '#9A6B00'; }, get bg() { return isDark() ? '#E8B64A26' : '#FFF1C7'; } };
+const BAD: Status = { word: '', get color() { return C.warn; }, get bg() { return isDark() ? `${C.warn}26` : '#FDE7DC'; } };
+const NONE: Status = { word: 'No reading', get color() { return C.muted; }, get bg() { return C.bg; } };
+const s = (base: Status, word: string): Status => ({ word, color: base.color, bg: base.bg });
 
 /** Adult reference ranges for a quick status word; not a diagnosis. */
 const status = {
@@ -38,6 +41,7 @@ const hm = (m: number) => `${Math.floor(m / 60)}h ${m % 60}m`;
 
 export default function Records() {
   const insets = useSafeAreaInsets();
+  const navScroll = useNavScroll();
   const { width } = useWindowDimensions();
   const { state } = useStore();
   const tileW = (width - 18 * 2 - 12) / 2;
@@ -75,7 +79,7 @@ export default function Records() {
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <Backdrop variant="vitals" width={width} />
-      <ScrollView style={{ flex: 1 }} contentContainerStyle={[screenPad, { paddingTop: insets.top + 12, paddingBottom: TAB_BAR_SPACE + insets.bottom }]}>
+      <Animated.ScrollView onScroll={navScroll} scrollEventThrottle={16} style={{ flex: 1 }} contentContainerStyle={[screenPad, { paddingTop: insets.top + 12, paddingBottom: TAB_BAR_SPACE + insets.bottom }]}>
       <ScreenTitle kicker="Health records" title="Vitals" right={<PillButton title="+ Add reading" tone="ink" onPress={() => add('bp')} />} />
 
       {/* Heart rate through today, straight from the band. */}
@@ -108,7 +112,7 @@ export default function Records() {
               </View>
             </>
           ) : (
-            <PressScale onPress={devices} style={{ backgroundColor: '#2A2D33', borderRadius: 14, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+            <PressScale onPress={devices} style={{ backgroundColor: 'rgba(255,255,255,0.09)', borderRadius: 14, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 10 }}>
               <Icon name="watch" color={C.lime} />
               <T w="semibold" size={12} color="#fff" style={{ flex: 1 }}>No heart rate yet today. Wear your band and sync it in the Devices tab.</T>
               <Icon name="chevron" size={16} color="#A9AEB6" />
@@ -145,13 +149,13 @@ export default function Records() {
       <Card style={{ paddingVertical: 2 }}>
         {state.labs.length === 0 && (
           <Row last style={{ paddingVertical: 10 }}>
-            <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' }}><T style={{ fontSize: 20, lineHeight: 26 }}>🧪</T></View>
+            <GlyphTile name="flask" size={44} tint="#E7E2FB" ink="#4B3C99" />
             <T size={12} color={C.muted} style={{ flex: 1, lineHeight: 17 }}>Keep blood tests, prescriptions and scans in one place, with the date and lab.</T>
           </Row>
         )}
         {[...state.labs].sort((a, b) => b.date.localeCompare(a.date)).map((l, i, arr) => (
           <Row key={l.id} last={i === arr.length - 1}>
-            <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' }}><T style={{ fontSize: 18, lineHeight: 24 }}>🧪</T></View>
+            <GlyphTile name="flask" size={40} tint="#E7E2FB" ink="#4B3C99" />
             <View style={{ flex: 1 }}>
               <T w="extrabold" size={13}>{l.title}</T>
               <T size={11} color={C.muted}>{[new Date(l.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }), l.lab].filter(Boolean).join(' · ')}</T>
@@ -179,7 +183,7 @@ export default function Records() {
         )}
       </Card>
       <T size={11} color={C.muted} style={{ textAlign: 'center', lineHeight: 16 }}>Status words use common adult reference ranges and are not a diagnosis.</T>
-    </ScrollView>
+    </Animated.ScrollView>
     </View>
   );
 }

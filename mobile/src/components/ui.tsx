@@ -1,31 +1,38 @@
-import type React from 'react';
+import { useContext, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, F, R, S } from '@/theme/tokens';
+import { Fg } from './Fg';
 import { Icon, type IconName } from './Icon';
 
 type Weight = keyof typeof F;
 
-export function T({ w = 'medium', size = 14, color = C.ink, style, ...rest }: TextProps & { w?: Weight; size?: number; color?: string }) {
+export { OnLime, OnSurface, useFg } from './Fg';
+
+export function T({ w = 'medium', size = 14, color, style, ...rest }: TextProps & { w?: Weight; size?: number; color?: string }) {
+  const fg = useContext(Fg);
+  color ??= fg ?? C.ink;
   return <Text {...rest} style={[{ fontFamily: F[w], fontSize: size, color, letterSpacing: size >= 24 ? -0.6 : 0 }, style]} />;
 }
 
-export function Card({ style, tone = 'white', children }: { style?: StyleProp<ViewStyle>; tone?: 'white' | 'lime' | 'ink' | 'sky'; children: React.ReactNode }) {
-  const bg = { white: C.card, lime: C.lime, ink: C.ink, sky: C.sky }[tone];
-  return <View style={[styles.card, { backgroundColor: bg }, style]}>{children}</View>;
+export function Card({ style, tone = 'white', children }: { style?: StyleProp<ViewStyle>; tone?: 'white' | 'lime' | 'ink' | 'sky'; children: ReactNode }) {
+  const bg = { white: C.card, lime: C.lime, ink: C.inverse, sky: C.sky }[tone];
+  const fg = tone === 'lime' ? C.onLime : tone === 'ink' ? '#FFFFFF' : null;
+  const body = <View style={[styles.card, { backgroundColor: bg }, style]}>{children}</View>;
+  return fg ? <Fg.Provider value={fg}>{body}</Fg.Provider> : body;
 }
 
-export function Label({ children, color = C.muted, style }: { children: React.ReactNode; color?: string; style?: StyleProp<TextStyle> }) {
+export function Label({ children, color = C.muted, style }: { children: ReactNode; color?: string; style?: StyleProp<TextStyle> }) {
   return <T w="bold" size={11} color={color} style={style}>{children}</T>;
 }
 
-export function Screen({ children }: { children: React.ReactNode }) {
+export function Screen({ children }: { children: ReactNode }) {
   return <View style={{ flex: 1, backgroundColor: C.bg }}>{children}</View>;
 }
 
 export function IconButton({ name, label, onPress, tone = 'white', size = 44 }: { name: IconName; label: string; onPress?: () => void; tone?: 'white' | 'ink' | 'lime' | 'soft'; size?: number }) {
-  const bg = { white: C.card, ink: C.ink, lime: C.lime, soft: C.bg }[tone];
-  const fg = tone === 'ink' ? C.lime : C.ink;
+  const bg = { white: C.card, ink: C.inverse, lime: C.lime, soft: C.bg }[tone];
+  const fg = tone === 'ink' ? C.lime : tone === 'lime' ? C.onLime : C.ink;
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={6}
       style={({ pressed }) => [{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 }]}>
@@ -35,23 +42,23 @@ export function IconButton({ name, label, onPress, tone = 'white', size = 44 }: 
 }
 
 export function Button({ title, onPress, tone = 'ink', disabled, icon, style }: { title: string; onPress?: PressableProps['onPress']; tone?: 'ink' | 'lime' | 'white'; disabled?: boolean; icon?: IconName; style?: StyleProp<ViewStyle> }) {
-  const bg = { ink: C.ink, lime: C.lime, white: C.card }[tone];
-  const fg = tone === 'ink' ? '#fff' : C.ink;
+  const bg = { ink: C.inverse, lime: C.lime, white: C.card }[tone];
+  const fg = tone === 'ink' ? '#fff' : tone === 'lime' ? C.onLime : C.ink;
   return (
     <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress}
       style={({ pressed }) => [styles.button, { backgroundColor: bg, opacity: disabled ? 0.4 : pressed ? 0.8 : 1 }, style]}>
       <T w="extrabold" size={15} color={fg}>{title}</T>
       {icon && (
-        <View style={styles.buttonIcon}><Icon name={icon} size={16} color={C.ink} /></View>
+        <View style={[styles.buttonIcon, { backgroundColor: C.lime }]}><Icon name={icon} size={16} color={C.onLime} /></View>
       )}
     </Pressable>
   );
 }
 
-export function Chip({ children, tone = 'white' }: { children: React.ReactNode; tone?: 'white' | 'lime' }) {
+export function Chip({ children, tone = 'white' }: { children: ReactNode; tone?: 'white' | 'lime' }) {
   return (
     <View style={{ backgroundColor: tone === 'lime' ? C.lime : C.card, paddingHorizontal: 9, paddingVertical: 6, borderRadius: 10 }}>
-      <T w="extrabold" size={11}>{children}</T>
+      <T w="extrabold" size={11} color={tone === 'lime' ? C.onLime : C.ink}>{children}</T>
     </View>
   );
 }
@@ -68,7 +75,7 @@ export function Bar({ value, max, color = C.ink, track = C.track, height = 8 }: 
 export function Toggle({ on, onPress, label }: { on: boolean; onPress: () => void; label: string }) {
   return (
     <Pressable accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: on }} onPress={onPress} hitSlop={10}
-      style={{ width: 44, height: 26, borderRadius: 13, backgroundColor: on ? C.ink : '#DADDE1', justifyContent: 'center', paddingHorizontal: 3 }}>
+      style={{ width: 44, height: 26, borderRadius: 13, backgroundColor: on ? C.inverse : '#DADDE1', justifyContent: 'center', paddingHorizontal: 3 }}>
       <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: on ? C.lime : '#fff', alignSelf: on ? 'flex-end' : 'flex-start' }} />
     </Pressable>
   );
@@ -83,7 +90,7 @@ export function SectionHeader({ title, action, onAction }: { title: string; acti
   );
 }
 
-export function Row({ children, last, style }: { children: React.ReactNode; last?: boolean; style?: StyleProp<ViewStyle> }) {
+export function Row({ children, last, style }: { children: ReactNode; last?: boolean; style?: StyleProp<ViewStyle> }) {
   return <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 50, borderBottomWidth: last ? 0 : 1, borderBottomColor: C.line }, style]}>{children}</View>;
 }
 
@@ -96,7 +103,7 @@ const styles = StyleSheet.create({
 export const screenPad = { paddingHorizontal: S.screenX, gap: S.gap } as const;
 
 /** Same title block on every tab, so headings line up from screen to screen. */
-export function ScreenTitle({ kicker, title, right }: { kicker: string; title: string; right?: React.ReactNode }) {
+export function ScreenTitle({ kicker, title, right }: { kicker: string; title: string; right?: ReactNode }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 10, minHeight: 56 }}>
       <View style={{ flex: 1 }}>
@@ -109,10 +116,10 @@ export function ScreenTitle({ kicker, title, right }: { kicker: string; title: s
 }
 
 /** Small pill button used in screen headers ("+ Add reading"). */
-export function PillButton({ title, onPress, tone = 'white', icon }: { title: string; onPress: () => void; tone?: 'white' | 'ink'; icon?: React.ReactNode }) {
+export function PillButton({ title, onPress, tone = 'white', icon }: { title: string; onPress: () => void; tone?: 'white' | 'ink'; icon?: ReactNode }) {
   return (
     <Pressable accessibilityRole="button" onPress={onPress} hitSlop={6}
-      style={({ pressed }) => ({ height: 38, paddingHorizontal: 14, borderRadius: 19, justifyContent: 'center', backgroundColor: tone === 'ink' ? C.ink : C.card, opacity: pressed ? 0.75 : 1, marginBottom: 4 })}>
+      style={({ pressed }) => ({ height: 38, paddingHorizontal: 14, borderRadius: 19, justifyContent: 'center', backgroundColor: tone === 'ink' ? C.inverse : C.card, opacity: pressed ? 0.75 : 1, marginBottom: 4 })}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         {icon}
         <T w="extrabold" size={12} color={tone === 'ink' ? C.lime : C.ink}>{title}</T>

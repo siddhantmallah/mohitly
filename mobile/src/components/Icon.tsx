@@ -1,9 +1,11 @@
+import { useFg } from './Fg';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 
 export type IconName =
   | 'home' | 'food' | 'camera' | 'records' | 'watch' | 'bell' | 'back' | 'close'
   | 'arrow' | 'chevron' | 'plus' | 'minus' | 'drop' | 'check' | 'refresh' | 'user' | 'spark' | 'search' | 'scale' | 'flame' | 'target'
-  | 'trophy' | 'chart' | 'trash' | 'shield' | 'folder' | 'star' | 'gift' | 'calendar';
+  | 'trophy' | 'chart' | 'trash' | 'shield' | 'folder' | 'star' | 'gift' | 'calendar'
+  | 'clock' | 'image' | 'heart' | 'github' | 'moon' | 'sun' | 'bolt' | 'link' | 'info' | 'leaf' | 'phone' | 'pen' | 'battery' | 'smile' | 'meh' | 'frown';
 
 const paths: Record<IconName, React.ReactNode> = {
   home: <Path d="M3 11l9-7 9 7v9H15v-6H9v6H3z" />,
@@ -35,9 +37,27 @@ const paths: Record<IconName, React.ReactNode> = {
   star: <Path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z" />,
   gift: <Path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-1-3-5-4-5-1.5S12 7 12 7zM12 7c1-3 5-4 5-1.5S12 7 12 7z" />,
   calendar: (<><Rect x="4" y="5" width="16" height="15" rx="3" /><Path d="M4 10h16M8 3v4M16 3v4" /></>),
+  clock: (<><Circle cx="12" cy="12" r="8.5" /><Path d="M12 7.5V12l3 2" /></>),
+  image: (<><Rect x="3.5" y="4.5" width="17" height="15" rx="3" /><Circle cx="9" cy="10" r="1.8" /><Path d="M4 17l4.5-4.5 3.5 3.5 2.5-2.5L20 18" /></>),
+  heart: <Path d="M12 19.5s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 6.8a4.3 4.3 0 0 1 7.5 2.7c0 5.6-7.5 10-7.5 10z" />,
+  github: <Path d="M9 19c-4 1.3-4-2-5.5-2.5M14.5 21v-3.3c0-1 .1-1.4-.5-2 2.8-.3 5.5-1.3 5.5-6a4.6 4.6 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.2s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.3 3 5.3 3.3 5.3 3.3a4.3 4.3 0 0 0-.1 3.2A4.6 4.6 0 0 0 4 9.7c0 4.6 2.7 5.7 5.5 6-.6.6-.6 1.2-.5 2V21" />,
+  moon: <Path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z" />,
+  sun: (<><Circle cx="12" cy="12" r="4" /><Path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4" /></>),
+  bolt: <Path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12z" />,
+  link: <Path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />,
+  info: (<><Circle cx="12" cy="12" r="8.5" /><Path d="M12 11v5M12 8v.01" /></>),
+  leaf: <Path d="M5 19c0-8 5-14 15-14 0 10-6 15-14 15M5 19l7-7" />,
+  phone: (<><Rect x="7" y="2.5" width="10" height="19" rx="2.5" /><Path d="M11 18.5h2" /></>),
+  pen: <Path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" />,
+  battery: (<><Rect x="3" y="7" width="16" height="10" rx="2.5" /><Path d="M21 10.5v3M6 10v4M9 10v4" /></>),
+  smile: (<><Circle cx="12" cy="12" r="8.5" /><Path d="M8.5 14a4 4 0 0 0 7 0M9 9.5v.5M15 9.5v.5" /></>),
+  meh: (<><Circle cx="12" cy="12" r="8.5" /><Path d="M8.5 15h7M9 9.5v.5M15 9.5v.5" /></>),
+  frown: (<><Circle cx="12" cy="12" r="8.5" /><Path d="M8.5 16a4 4 0 0 1 7 0M9 9.5v.5M15 9.5v.5" /></>),
 };
 
-export function Icon({ name, size = 22, color = '#0F1012', stroke = 1.8 }: { name: IconName; size?: number; color?: string; stroke?: number }) {
+export function Icon({ name, size = 22, color: colorProp, stroke = 1.8 }: { name: IconName; size?: number; color?: string; stroke?: number }) {
+  const fallback = useFg();
+  const color = colorProp ?? fallback;
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={color} strokeWidth={stroke} strokeLinecap="round" strokeLinejoin="round">
       {paths[name]}

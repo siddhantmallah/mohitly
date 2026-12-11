@@ -41,20 +41,20 @@ export function Celebration() {
       <View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(15,16,18,0.7)', alignItems: 'center', justifyContent: 'center', padding: 24 }]}>
         <Confetti width={width} height={height} />
         <View style={{ width: '100%', maxWidth: 360, backgroundColor: C.card, borderRadius: 32, padding: 24, alignItems: 'center', gap: 10 }}>
-          <Animated.View style={medal}><Medal emoji={top.emoji} tier={top.tier} size={130} /></Animated.View>
+          <Animated.View style={medal}><Medal glyph={top.glyph} tier={top.tier} size={130} /></Animated.View>
           <T w="bold" size={12} color={C.muted}>{fresh.length > 1 ? `${fresh.length} NEW BADGES` : 'NEW BADGE'}</T>
           <T w="extrabold" size={26} style={{ textAlign: 'center' }}>{top.title}</T>
           <T size={13} color={C.muted} style={{ textAlign: 'center' }}>
             {fresh.length > 1 ? `${top.how}, plus ${fresh.slice(0, -1).map((b) => b.title).join(', ')}.` : `${top.how}.`}
           </T>
           <View style={{ backgroundColor: C.lime, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 6 }}>
-            <T w="extrabold" size={15}>+{pts} points</T>
+            <T color={C.onLime} w="extrabold" size={15}>+{pts} points</T>
           </View>
           <View style={{ flexDirection: 'row', gap: 10, alignSelf: 'stretch', marginTop: 6 }}>
             <PressScale onPress={() => done(true)} style={{ flex: 1, height: 50, borderRadius: 25, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' }}>
               <T w="extrabold" size={14}>See all</T>
             </PressScale>
-            <PressScale onPress={() => done()} style={{ flex: 1, height: 50, borderRadius: 25, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' }}>
+            <PressScale onPress={() => done()} style={{ flex: 1, height: 50, borderRadius: 25, backgroundColor: C.inverse, alignItems: 'center', justifyContent: 'center' }}>
               <T w="extrabold" size={14} color={C.lime}>Nice!</T>
             </PressScale>
           </View>

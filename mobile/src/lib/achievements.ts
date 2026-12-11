@@ -1,3 +1,4 @@
+import type { GlyphName } from '@/components/Glyphs';
 // Badges, points, levels and the rewards they unlock, all worked out from the saved diary.
 import type { AppState } from './store';
 import { computeTargets, sumMeals, todayKey } from './nutrition';
@@ -58,32 +59,32 @@ export function stats(s: AppState) {
 export type Stats = ReturnType<typeof stats>;
 
 export type Tier = 'bronze' | 'silver' | 'gold' | 'lime';
-type Def = { id: string; title: string; how: string; emoji: string; tier: Tier; points: number; goal: number; stat: keyof Stats; group: string };
+type Def = { id: string; title: string; how: string; glyph: GlyphName; tier: Tier; points: number; goal: number; stat: keyof Stats; group: string };
 
 const DEFS: Def[] = [
-  { id: 'first_bite', title: 'First bite', how: 'Log your first meal', emoji: '🍽️', tier: 'bronze', points: 20, goal: 1, stat: 'meals', group: 'Getting started' },
-  { id: 'band_linked', title: 'Plugged in', how: 'Connect your band', emoji: '⌚', tier: 'bronze', points: 40, goal: 1, stat: 'band', group: 'Getting started' },
-  { id: 'safe_keeper', title: 'Safe keeper', how: 'Make your first backup', emoji: '🛡️', tier: 'bronze', points: 40, goal: 1, stat: 'backups', group: 'Getting started' },
-  { id: 'health_file', title: 'Health file', how: 'Add a lab report', emoji: '🧪', tier: 'bronze', points: 30, goal: 1, stat: 'labs', group: 'Getting started' },
+  { id: 'first_bite', title: 'First bite', how: 'Log your first meal', glyph: 'diary', tier: 'bronze', points: 20, goal: 1, stat: 'meals', group: 'Getting started' },
+  { id: 'band_linked', title: 'Plugged in', how: 'Connect your band', glyph: 'devices', tier: 'bronze', points: 40, goal: 1, stat: 'band', group: 'Getting started' },
+  { id: 'safe_keeper', title: 'Safe keeper', how: 'Make your first backup', glyph: 'shield', tier: 'bronze', points: 40, goal: 1, stat: 'backups', group: 'Getting started' },
+  { id: 'health_file', title: 'Health file', how: 'Add a lab report', glyph: 'flask', tier: 'bronze', points: 30, goal: 1, stat: 'labs', group: 'Getting started' },
 
-  { id: 'streak_3', title: 'On a roll', how: 'Log meals 3 days in a row', emoji: '🔥', tier: 'bronze', points: 30, goal: 3, stat: 'bestStreak', group: 'Streaks' },
-  { id: 'streak_7', title: 'Week warrior', how: 'Log meals 7 days in a row', emoji: '🔥', tier: 'silver', points: 70, goal: 7, stat: 'bestStreak', group: 'Streaks' },
-  { id: 'streak_30', title: 'Habit formed', how: 'Log meals 30 days in a row', emoji: '🔥', tier: 'gold', points: 250, goal: 30, stat: 'bestStreak', group: 'Streaks' },
+  { id: 'streak_3', title: 'On a roll', how: 'Log meals 3 days in a row', glyph: 'flame', tier: 'bronze', points: 30, goal: 3, stat: 'bestStreak', group: 'Streaks' },
+  { id: 'streak_7', title: 'Week warrior', how: 'Log meals 7 days in a row', glyph: 'flame', tier: 'silver', points: 70, goal: 7, stat: 'bestStreak', group: 'Streaks' },
+  { id: 'streak_30', title: 'Habit formed', how: 'Log meals 30 days in a row', glyph: 'flame', tier: 'gold', points: 250, goal: 30, stat: 'bestStreak', group: 'Streaks' },
 
-  { id: 'snapper', title: 'Snapper', how: 'Snap 10 meals', emoji: '📸', tier: 'silver', points: 50, goal: 10, stat: 'snaps', group: 'Food' },
-  { id: 'snap_pro', title: 'Food photographer', how: 'Snap 50 meals', emoji: '📸', tier: 'gold', points: 120, goal: 50, stat: 'snaps', group: 'Food' },
-  { id: 'early_bird', title: 'Early bird', how: 'Log breakfast on 7 days', emoji: '🌅', tier: 'silver', points: 60, goal: 7, stat: 'breakfasts', group: 'Food' },
-  { id: 'explorer', title: 'Explorer', how: 'Log 20 different foods', emoji: '🧭', tier: 'silver', points: 70, goal: 20, stat: 'foods', group: 'Food' },
-  { id: 'on_target_5', title: 'Bullseye', how: 'Stay on your calorie target 5 days', emoji: '🎯', tier: 'silver', points: 80, goal: 5, stat: 'onTarget', group: 'Food' },
-  { id: 'on_target_20', title: 'Sharpshooter', how: 'Stay on your calorie target 20 days', emoji: '🎯', tier: 'gold', points: 200, goal: 20, stat: 'onTarget', group: 'Food' },
-  { id: 'protein_7', title: 'Protein power', how: 'Reach your protein goal on 7 days', emoji: '💪', tier: 'silver', points: 80, goal: 7, stat: 'proteinDays', group: 'Food' },
-  { id: 'hydrated_5', title: 'Hydrated', how: 'Reach your water goal on 5 days', emoji: '💧', tier: 'bronze', points: 50, goal: 5, stat: 'waterDays', group: 'Food' },
+  { id: 'snapper', title: 'Snapper', how: 'Snap 10 meals', glyph: 'lens', tier: 'silver', points: 50, goal: 10, stat: 'snaps', group: 'Food' },
+  { id: 'snap_pro', title: 'Food photographer', how: 'Snap 50 meals', glyph: 'lens', tier: 'gold', points: 120, goal: 50, stat: 'snaps', group: 'Food' },
+  { id: 'early_bird', title: 'Early bird', how: 'Log breakfast on 7 days', glyph: 'sunrise', tier: 'silver', points: 60, goal: 7, stat: 'breakfasts', group: 'Food' },
+  { id: 'explorer', title: 'Explorer', how: 'Log 20 different foods', glyph: 'compass', tier: 'silver', points: 70, goal: 20, stat: 'foods', group: 'Food' },
+  { id: 'on_target_5', title: 'Bullseye', how: 'Stay on your calorie target 5 days', glyph: 'target', tier: 'silver', points: 80, goal: 5, stat: 'onTarget', group: 'Food' },
+  { id: 'on_target_20', title: 'Sharpshooter', how: 'Stay on your calorie target 20 days', glyph: 'target', tier: 'gold', points: 200, goal: 20, stat: 'onTarget', group: 'Food' },
+  { id: 'protein_7', title: 'Protein power', how: 'Reach your protein goal on 7 days', glyph: 'dumbbell', tier: 'silver', points: 80, goal: 7, stat: 'proteinDays', group: 'Food' },
+  { id: 'hydrated_5', title: 'Hydrated', how: 'Reach your water goal on 5 days', glyph: 'drop', tier: 'bronze', points: 50, goal: 5, stat: 'waterDays', group: 'Food' },
 
-  { id: 'steps_8k', title: 'Stepping up', how: 'Walk 8,000 steps in a day', emoji: '👟', tier: 'bronze', points: 30, goal: 1, stat: 'stepDays8k', group: 'Body' },
-  { id: 'steps_10k_7', title: 'Ten-thousander', how: 'Walk 10,000 steps on 7 days', emoji: '🏃', tier: 'gold', points: 150, goal: 7, stat: 'stepDays10k', group: 'Body' },
-  { id: 'sleep_5', title: 'Well rested', how: 'Sleep 7+ hours on 5 nights', emoji: '😴', tier: 'silver', points: 60, goal: 5, stat: 'sleepNights', group: 'Body' },
-  { id: 'weigh_in', title: 'Check-in', how: 'Log your weight 4 times', emoji: '⚖️', tier: 'bronze', points: 40, goal: 4, stat: 'weighIns', group: 'Body' },
-  { id: 'goal_2kg', title: 'Moving the needle', how: 'Move 2 kg towards your target weight', emoji: '🏆', tier: 'gold', points: 200, goal: 2, stat: 'towardGoal', group: 'Body' },
+  { id: 'steps_8k', title: 'Stepping up', how: 'Walk 8,000 steps in a day', glyph: 'steps', tier: 'bronze', points: 30, goal: 1, stat: 'stepDays8k', group: 'Body' },
+  { id: 'steps_10k_7', title: 'Ten-thousander', how: 'Walk 10,000 steps on 7 days', glyph: 'run', tier: 'gold', points: 150, goal: 7, stat: 'stepDays10k', group: 'Body' },
+  { id: 'sleep_5', title: 'Well rested', how: 'Sleep 7+ hours on 5 nights', glyph: 'moon', tier: 'silver', points: 60, goal: 5, stat: 'sleepNights', group: 'Body' },
+  { id: 'weigh_in', title: 'Check-in', how: 'Log your weight 4 times', glyph: 'scale', tier: 'bronze', points: 40, goal: 4, stat: 'weighIns', group: 'Body' },
+  { id: 'goal_2kg', title: 'Moving the needle', how: 'Move 2 kg towards your target weight', glyph: 'trophy', tier: 'gold', points: 200, goal: 2, stat: 'towardGoal', group: 'Body' },
 ];
 
 export type Badge = Def & { value: number; earned: boolean; progress: number };

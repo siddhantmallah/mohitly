@@ -2,9 +2,10 @@ import { Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect } from 'react';
-import { StoreProvider } from '@/lib/store';
-import { C } from '@/theme/tokens';
+import { Fragment, useEffect } from 'react';
+import { useColorScheme } from 'react-native';
+import { StoreProvider, useStore } from '@/lib/store';
+import { applyTheme, C } from '@/theme/tokens';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -15,7 +16,20 @@ export default function RootLayout() {
 
   return (
     <StoreProvider>
-      <StatusBar style="dark" />
+      <Themed />
+    </StoreProvider>
+  );
+}
+
+/** Applies the chosen theme, then remounts every screen when it changes so all colours update. */
+function Themed() {
+  const { state } = useStore();
+  const system = useColorScheme();
+  const theme = state.theme === 'auto' ? (system === 'dark' ? 'dark' : 'light') : state.theme;
+  applyTheme(theme);
+  return (
+    <Fragment key={theme}>
+      <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg }, animation: 'slide_from_right' }}>
         <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
         <Stack.Screen name="welcome" options={{ animation: 'fade', gestureEnabled: false }} />
@@ -28,7 +42,13 @@ export default function RootLayout() {
         <Stack.Screen name="achievements" />
         <Stack.Screen name="backup" />
         <Stack.Screen name="sleep" />
+        <Stack.Screen name="about" />
+        <Stack.Screen name="memories" />
+        <Stack.Screen name="insights" />
+        <Stack.Screen name="readiness" />
+        <Stack.Screen name="bank" />
+        <Stack.Screen name="fasting" />
       </Stack>
-    </StoreProvider>
+    </Fragment>
   );
 }

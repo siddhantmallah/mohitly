@@ -22,7 +22,19 @@ type State = {
   sleep: Record<string, SleepNight>;
   /** When Mohitly was opened or left (last 2 weeks): helps estimate sleep from phone use. */
   appUse: string[];
+  /** Light, dark, or follow the phone. */
+  theme: 'auto' | 'light' | 'dark';
+  /** Weekly calorie bank: one budget for the week, with big days planned ahead. */
+  bank: { on: boolean; events: BankEvent[] };
+  /** The fast the user is keeping, if any. */
+  fast: FastState | null;
+  /** Whether the nav bar is pinned open instead of tucking away on scroll. */
+  navPinned: boolean;
 };
+
+export type BankEvent = { id: string; date: string; name: string; kind: 'wedding' | 'festival' | 'party' | 'trip' | 'other'; extraKcal: number };
+export type FastMode = 'if16' | 'if14' | 'if18' | 'navratri' | 'ekadashi' | 'ramadan';
+export type FastState = { mode: FastMode; since: string; until?: string };
 
 export type AppState = State;
 
@@ -40,6 +52,10 @@ const initial: State = {
   accent: 'lime',
   sleep: {},
   appUse: [],
+  theme: 'auto',
+  bank: { on: false, events: [] },
+  fast: null,
+  navPinned: false,
 };
 
 type Action =
@@ -60,11 +76,17 @@ type Action =
   | { type: 'sleepSync'; nights: SleepNight[] }
   | { type: 'sleepSet'; night: SleepNight }
   | { type: 'sleepRemove'; date: string }
-  | { type: 'appUse'; at: string };
+  | { type: 'appUse'; at: string }
+  | { type: 'theme'; theme: State['theme'] }
+  | { type: 'bank'; on: boolean }
+  | { type: 'bankEvent'; event: BankEvent }
+  | { type: 'bankEventRemove'; id: string }
+  | { type: 'fast'; fast: FastState | null }
+  | { type: 'navPinned'; on: boolean };
 
 function reducer(s: State, a: Action): State {
   switch (a.type) {
-    case 'hydrate': return { ...initial, ...a.state, profile: { ...initial.profile, ...a.state.profile } };
+    case 'hydrate': return { ...initial, ...a.state, profile: { ...initial.profile, ...a.state.profile }, bank: { ...initial.bank, ...a.state.bank } };
     case 'profile': {
       // A changed weight also goes into the weight history, so the trend chart has data.
       const changed = a.profile.isSet && a.profile.weightKg !== s.profile.weightKg;
@@ -84,6 +106,12 @@ function reducer(s: State, a: Action): State {
     case 'backup': return { ...s, backup: { ...s.backup, ...a.patch } };
     case 'badgesSeen': return { ...s, badgesSeen: [...new Set([...s.badgesSeen, ...a.ids])] };
     case 'accent': return { ...s, accent: a.id };
+    case 'theme': return { ...s, theme: a.theme };
+    case 'bank': return { ...s, bank: { ...s.bank, on: a.on } };
+    case 'bankEvent': return { ...s, bank: { ...s.bank, events: [...s.bank.events.filter((e) => e.id !== a.event.id), a.event].sort((x, y) => x.date.localeCompare(y.date)) } };
+    case 'bankEventRemove': return { ...s, bank: { ...s.bank, events: s.bank.events.filter((e) => e.id !== a.id) } };
+    case 'fast': return { ...s, fast: a.fast };
+    case 'navPinned': return { ...s, navPinned: a.on };
     case 'sleepSync': {
       // Band records replace estimates; nights the user typed or corrected are kept. The rating stays.
       const sleep = { ...s.sleep };

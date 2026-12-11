@@ -92,7 +92,7 @@ export function RulerPicker({ label, value, min, max, step = 1, unit, onChange, 
 const Tick = memo(function Tick({ major, mid, label }: { major: boolean; mid: boolean; label?: string }) {
   return (
     <View style={{ width: GAP, alignItems: 'center', overflow: 'visible' }}>
-      <View style={{ width: major ? 2 : 1.5, height: major ? 30 : mid ? 22 : 13, borderRadius: 1, backgroundColor: major ? C.ink : '#B8BDC4', marginTop: 6 }} />
+      <View style={{ width: major ? 2 : 1.5, height: major ? 30 : mid ? 22 : 13, borderRadius: 1, backgroundColor: major ? C.ink : C.navIdle, marginTop: 6 }} />
       {label != null && (
         <T w="bold" size={11} color={C.muted} numberOfLines={1} style={{ position: 'absolute', top: 42, width: 44, left: GAP / 2 - 22, textAlign: 'center' }}>{label}</T>
       )}

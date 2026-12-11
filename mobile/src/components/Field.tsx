@@ -36,7 +36,7 @@ export function Segmented<V extends string>({ label, options, value, onChange }:
           const on = o.value === value;
           return (
             <Pressable key={o.value} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => onChange(o.value)}
-              style={{ paddingHorizontal: 14, height: 40, borderRadius: 20, justifyContent: 'center', backgroundColor: on ? C.ink : C.card }}>
+              style={{ paddingHorizontal: 14, height: 40, borderRadius: 20, justifyContent: 'center', backgroundColor: on ? C.inverse : C.card }}>
               <T w="bold" size={13} color={on ? '#fff' : C.ink}>{o.label}</T>
             </Pressable>
           );

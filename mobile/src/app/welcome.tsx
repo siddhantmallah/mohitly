@@ -13,7 +13,7 @@ import { PressScale, tap, tick } from '@/components/Motion';
 import { Ring } from '@/components/Ring';
 import { T } from '@/components/ui';
 import { useStore } from '@/lib/store';
-import { C } from '@/theme/tokens';
+import { LIGHT_C as C } from '@/theme/tokens';
 
 type Page = { kicker: string; title: string; body: string; bg: string; fg: string; sub: string; art: () => React.ReactNode };
 

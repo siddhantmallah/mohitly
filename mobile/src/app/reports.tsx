@@ -10,7 +10,7 @@ import { CountUp } from '@/components/CountUp';
 import { Icon } from '@/components/Icon';
 import { Appear, tick } from '@/components/Motion';
 import { Card, IconButton, Label, T } from '@/components/ui';
-import { foodEmoji } from '@/lib/insights';
+import { FoodThumb } from '@/components/FoodThumb';
 import { Glyph, GlyphTile, MealIcon, type GlyphName } from '@/components/Glyphs';
 import { fmt } from '@/lib/nutrition';
 import { summarize, type Bucket, type Period } from '@/lib/reports';
@@ -53,7 +53,7 @@ export default function Reports() {
         </View>
 
         <View style={{ flexDirection: 'row', backgroundColor: C.card, borderRadius: 22, padding: 4 }}>
-          <Animated.View style={[{ position: 'absolute', top: 4, left: 4, width: tabW, height: 40, borderRadius: 18, backgroundColor: C.ink }, pill]} />
+          <Animated.View style={[{ position: 'absolute', top: 4, left: 4, width: tabW, height: 40, borderRadius: 18, backgroundColor: C.inverse }, pill]} />
           {TABS.map((t) => (
             <Pressable key={t.id} onPress={() => pick(t.id)} accessibilityRole="tab" accessibilityState={{ selected: t.id === period }}
               style={{ width: tabW, height: 40, alignItems: 'center', justifyContent: 'center' }}>
@@ -84,7 +84,7 @@ export default function Reports() {
                 </View>
               </View>
               {diff != null && (
-                <View style={{ backgroundColor: '#2A2D33', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6 }}>
+                <View style={{ backgroundColor: 'rgba(255,255,255,0.09)', borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6 }}>
                   <T w="extrabold" size={12} color={diff <= 0 ? '#5BE39A' : '#FFB067'}>{diff > 0 ? '▲' : '▼'} {fmt(Math.abs(diff))} vs last {period}</T>
                 </View>
               )}
@@ -168,9 +168,7 @@ export default function Reports() {
               {r.topFoods.map((f, i) => (
                 <View key={f.name} style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
                   <T w="extrabold" size={12} color={C.muted} style={{ width: 14 }}>{i + 1}</T>
-                  <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' }}>
-                    <T style={{ fontSize: 18, lineHeight: 24 }}>{foodEmoji(f.name)}</T>
-                  </View>
+                  <FoodThumb name={f.name} size={38} radius={12} />
                   <View style={{ flex: 1, gap: 4 }}>
                     <T w="bold" size={13} numberOfLines={1}>{f.name}</T>
                     <View style={{ height: 5, borderRadius: 3, backgroundColor: C.track }}>
@@ -190,7 +188,7 @@ export default function Reports() {
             <Appear key={`${r.label}${m.key}`} index={i}>
               <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
                 <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' }}>
-                  <Glyph name="calendar" size={22} />
+                  <Glyph color={C.onLime} name="calendar" size={22} />
                 </View>
                 <View style={{ flex: 1 }}>
                   <T w="extrabold" size={14}>{m.label}</T>
@@ -219,13 +217,18 @@ export default function Reports() {
                     <View style={{ flex: 1, gap: 5 }}>
                       <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                         <T w="bold" size={13}>{l.meals.length ? `${fmt(l.kcal)} kcal` : 'Nothing logged'}</T>
-                        <T size={11} color={C.muted}>{[l.steps != null ? `👣 ${fmt(l.steps)}` : '', l.waterMl ? `💧 ${(l.waterMl / 1000).toFixed(1)}L` : ''].filter(Boolean).join('  ')}</T>
+                        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
+                          {l.steps != null && <><Glyph name="steps" size={12} color={C.muted} /><T size={11} color={C.muted}>{fmt(l.steps)}</T></>}
+                          {l.waterMl > 0 && <><Glyph name="drop" size={12} color={C.muted} /><T size={11} color={C.muted}>{(l.waterMl / 1000).toFixed(1)} L</T></>}
+                        </View>
                       </View>
                       <View style={{ height: 5, borderRadius: 3, backgroundColor: C.track, overflow: 'hidden' }}>
                         <View style={{ width: `${pct * 100}%`, height: 5, backgroundColor: l.kcal > r.target.kcal * 1.1 ? C.orange : l.kcal >= r.target.kcal * 0.85 ? C.good : C.ink }} />
                       </View>
                       {l.meals.length > 0 && !expanded && (
-                        <T size={14} numberOfLines={1}>{l.meals.flatMap((m) => m.items).slice(0, 8).map((it) => foodEmoji(it.name)).join(' ')}</T>
+                        <View style={{ flexDirection: 'row', gap: 4 }}>
+                          {l.meals.flatMap((m) => m.items).slice(0, 7).map((it, k) => <FoodThumb key={k} name={it.name} size={22} radius={6} />)}
+                        </View>
                       )}
                     </View>
                     {l.meals.length > 0 && <Icon name={expanded ? 'minus' : 'plus'} size={16} color={C.muted} />}
@@ -233,7 +236,7 @@ export default function Reports() {
                   {expanded && l.meals.map((m) => m.items.map((it, k) => (
                     <Pressable key={`${m.id}${k}`} onPress={() => router.push(`/meal/${m.id}` as Href)}
                       style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 10, paddingLeft: 72, paddingRight: 16, paddingVertical: 8, backgroundColor: pressed ? C.bg : 'transparent' })}>
-                      <T style={{ fontSize: 18, lineHeight: 24 }}>{foodEmoji(it.name)}</T>
+                      <FoodThumb name={it.name} size={30} radius={9} />
                       <View style={{ flex: 1 }}>
                         <T w="bold" size={12} numberOfLines={1}>{it.name}</T>
                         <T size={10} color={C.muted}>{m.mealType} · {new Date(m.at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}</T>
@@ -286,7 +289,7 @@ function PeriodBars({ buckets, goal, height }: { buckets: Bucket[]; goal: number
         {buckets.map((b, i) => (
           <View key={b.key} style={{ flex: 1, height: '100%', justifyContent: 'flex-end' }}>
             <GrowBar pct={b.value ? Math.max(3, (b.value / peak) * 100) : 2} delay={i * (buckets.length > 12 ? 15 : 45)}
-              color={b.future ? '#22252A' : b.highlight ? C.lime : b.value > goal * 1.1 ? C.orange : b.value ? '#E9ECEF' : '#2A2D33'} radius={buckets.length > 12 ? 3 : 7} />
+              color={b.future ? '#22252A' : b.highlight ? C.lime : b.value > goal * 1.1 ? C.orange : b.value ? '#E9ECEF' : 'rgba(255,255,255,0.09)'} radius={buckets.length > 12 ? 3 : 7} />
           </View>
         ))}
       </View>

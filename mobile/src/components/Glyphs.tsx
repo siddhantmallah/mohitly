@@ -2,20 +2,25 @@
 // reports and vitals so the app has one consistent look instead of emoji.
 import { View } from 'react-native';
 import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
-import { C } from '@/theme/tokens';
+import { C, pair } from '@/theme/tokens';
+import { useFg } from './Fg';
 
 export type GlyphName =
   | 'today' | 'diary' | 'vitals' | 'devices' | 'lens'
-  | 'steps' | 'moon' | 'drop' | 'heart' | 'pulse' | 'lungs' | 'sugar' | 'scale' | 'flame' | 'bp' | 'bars' | 'calendar' | 'trend';
+  | 'steps' | 'moon' | 'drop' | 'heart' | 'pulse' | 'lungs' | 'sugar' | 'scale' | 'flame' | 'bp' | 'bars' | 'calendar' | 'trend'
+  | 'shield' | 'flask' | 'sunrise' | 'compass' | 'target' | 'dumbbell' | 'trophy' | 'run' | 'cup' | 'apple' | 'cake' | 'drumstick'
+  | 'roti' | 'egg' | 'fish' | 'rice' | 'snack' | 'sun' | 'medal' | 'bolt' | 'brain' | 'hourglass' | 'piggy' | 'sparkle' | 'phone' | 'pen' | 'battery';
 
 /** One icon. `fill` tints the inner areas; `active` fills them solid (for the selected tab). */
-export function Glyph({ name, size = 24, color = C.ink, fill, active }: { name: GlyphName; size?: number; color?: string; fill?: string; active?: boolean }) {
+export function Glyph({ name, size = 24, color: colorProp, fill, active }: { name: GlyphName; size?: number; color?: string; fill?: string; active?: boolean }) {
+  const fallback = useFg();
+  const color = colorProp ?? fallback;
   const f = active ? color : fill ?? color;
   const fo = active ? 1 : fill ? 1 : 0.16;
   const sw = 1.9;
   const p = { stroke: color, strokeWidth: sw, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
   const soft = { fill: f, fillOpacity: fo, stroke: 'none' };
-  const cut = active ? '#D6F35B' : color; // details drawn over a solid fill
+  const cut = active ? C.lime : color; // details drawn over a solid fill
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
       {name === 'today' && (
@@ -148,15 +153,43 @@ export function Glyph({ name, size = 24, color = C.ink, fill, active }: { name: 
           <Path d="M3.5 17.5 9 12l3.5 3.5 8-8M15 7.5h5.5V13" {...p} />
         </G>
       )}
+      {name === 'shield' && (<G><Path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6z" {...soft} /><Path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6z" {...p} /><Path d="m8.8 12 2.2 2.2 4.3-4.4" {...p} stroke={cut} /></G>)}
+      {name === 'flask' && (<G><Path d="M6 19.5 10 12V4h4v8l4 7.5a1 1 0 0 1-.9 1.5H6.9a1 1 0 0 1-.9-1.5z" {...soft} /><Path d="M9 4h6M10 4v8l-4 7.5a1 1 0 0 0 .9 1.5h10.2a1 1 0 0 0 .9-1.5L14 12V4M7.8 16h8.4" {...p} /></G>)}
+      {name === 'sunrise' && (<G><Path d="M5 17a7 7 0 0 1 14 0z" {...soft} /><Path d="M5 17a7 7 0 0 1 14 0M2.5 17h19M12 3.5v3M5.3 8.3l1.8 1.8M18.7 8.3l-1.8 1.8M7 20.5h10" {...p} /></G>)}
+      {name === 'compass' && (<G><Circle cx="12" cy="12" r="8.5" {...soft} /><Circle cx="12" cy="12" r="8.5" {...p} /><Path d="m15.5 8.5-2 5-5 2 2-5z" {...p} stroke={cut} /></G>)}
+      {name === 'target' && (<G><Circle cx="12" cy="12" r="8.5" {...soft} /><Circle cx="12" cy="12" r="8.5" {...p} /><Circle cx="12" cy="12" r="4.8" {...p} /><Circle cx="12" cy="12" r="1.4" fill={color} /></G>)}
+      {name === 'dumbbell' && (<G><Rect x="2.5" y="8.5" width="4" height="7" rx="1.5" {...soft} /><Rect x="17.5" y="8.5" width="4" height="7" rx="1.5" {...soft} /><Path d="M4.5 8.5h1a1.5 1.5 0 0 1 1.5 1.5v4A1.5 1.5 0 0 1 5.5 15.5h-1A1.5 1.5 0 0 1 3 14v-4a1.5 1.5 0 0 1 1.5-1.5zM18.5 8.5h1A1.5 1.5 0 0 1 21 10v4a1.5 1.5 0 0 1-1.5 1.5h-1A1.5 1.5 0 0 1 17 14v-4a1.5 1.5 0 0 1 1.5-1.5zM7 12h10M8.5 6.5v11M15.5 6.5v11" {...p} /></G>)}
+      {name === 'trophy' && (<G><Path d="M7 4h10v5a5 5 0 0 1-10 0z" {...soft} /><Path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4.5v1.5A3 3 0 0 0 7.5 10.5M17 6h2.5v1.5a3 3 0 0 1-3 3M12 14v3.5M8.5 20.5h7M9.5 17.5h5v3h-5z" {...p} /></G>)}
+      {name === 'run' && (<G><Circle cx="15" cy="4.8" r="2" fill={color} /><Path d="m7.5 21 2.6-5.2 3.4 2.2V22M10.1 15.8l1.6-6.3 3.3 2.5 3.5.5M11.7 9.5 8.5 9.8l-2 3" {...p} /></G>)}
+      {name === 'cup' && (<G><Path d="M4.5 9h12v6.5a4.5 4.5 0 0 1-4.5 4.5H9a4.5 4.5 0 0 1-4.5-4.5z" {...soft} /><Path d="M4.5 9h12v6.5a4.5 4.5 0 0 1-4.5 4.5H9a4.5 4.5 0 0 1-4.5-4.5zM16.5 11h1.5a2.5 2.5 0 0 1 0 5h-1.6M8 3.5c0 1.5 1.5 1.5 1.5 3M12 3.5c0 1.5 1.5 1.5 1.5 3" {...p} /></G>)}
+      {name === 'apple' && (<G><Path d="M12 7.5c-2-1.6-7-1.4-7 4.5 0 4 2.8 8.5 5 8.5 1 0 1.3-.5 2-.5s1 .5 2 .5c2.2 0 5-4.5 5-8.5 0-5.9-5-6.1-7-4.5z" {...soft} /><Path d="M12 7.5c-2-1.6-7-1.4-7 4.5 0 4 2.8 8.5 5 8.5 1 0 1.3-.5 2-.5s1 .5 2 .5c2.2 0 5-4.5 5-8.5 0-5.9-5-6.1-7-4.5zM12 7.5c0-2 .8-3.5 2.5-4" {...p} /></G>)}
+      {name === 'cake' && (<G><Rect x="4" y="11" width="16" height="9" rx="2" {...soft} /><Path d="M4 13a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v7H4zM4 15c1.3 1 2.7 1 4 0s2.7-1 4 0 2.7 1 4 0 2.7-1 4 0M12 11V7.5M12 3.5c.8 1 .8 2 0 2.5-.8-.5-.8-1.5 0-2.5z" {...p} /></G>)}
+      {name === 'drumstick' && (<G><Path d="M14.5 3.5a6 6 0 0 1 0 12c-1.5 0-2.5-.5-3.5 0l-2 2" {...soft} /><Path d="M15 15.4A6 6 0 1 0 9.5 9.5c0 1.5.5 2.5 0 3.5l-3 3M6.5 16a1.8 1.8 0 1 0-2.4 2.6 1.8 1.8 0 1 0 2.6-2.4" {...p} /></G>)}
+      {name === 'roti' && (<G><Circle cx="12" cy="12" r="8.5" {...soft} /><Circle cx="12" cy="12" r="8.5" {...p} /><Circle cx="9" cy="9.5" r="1" fill={color} /><Circle cx="14.5" cy="8.5" r=".8" fill={color} /><Circle cx="15" cy="14" r="1.1" fill={color} /><Circle cx="9.5" cy="15" r=".8" fill={color} /></G>)}
+      {name === 'egg' && (<G><Path d="M12 3c3.5 0 6.5 6 6.5 10.5a6.5 6.5 0 0 1-13 0C5.5 9 8.5 3 12 3z" {...soft} /><Path d="M12 3c3.5 0 6.5 6 6.5 10.5a6.5 6.5 0 0 1-13 0C5.5 9 8.5 3 12 3z" {...p} /><Circle cx="12" cy="14" r="2.6" fill={color} fillOpacity={0.5} /></G>)}
+      {name === 'fish' && (<G><Path d="M3 12c3-5 10-6 14 0-4 6-11 5-14 0z" {...soft} /><Path d="M3 12c3-5 10-6 14 0-4 6-11 5-14 0zM17 12l4-3.5v7z" {...p} /><Circle cx="7.5" cy="11.2" r="1" fill={color} /></G>)}
+      {name === 'rice' && (<G><Path d="M3.5 12h17a8.5 8.5 0 0 1-17 0z" {...soft} /><Path d="M3.5 12h17a8.5 8.5 0 0 1-17 0zM6 12a6 4 0 0 1 12 0M8.5 20.5h7" {...p} /></G>)}
+      {name === 'snack' && (<G><Path d="M12 4 21 19H3z" {...soft} /><Path d="M12 4 21 19H3zM12 4v15M12 11l-4 8M12 11l4 8" {...p} /></G>)}
+      {name === 'sun' && (<G><Circle cx="12" cy="12" r="4.5" {...soft} /><Circle cx="12" cy="12" r="4.5" {...p} /><Path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4" {...p} /></G>)}
+      {name === 'medal' && (<G><Circle cx="12" cy="15" r="6" {...soft} /><Path d="M8 3h3l2 5M16 3h-3M14.5 3 12.5 8" {...p} /><Circle cx="12" cy="15" r="6" {...p} /><Path d="m12 12.3.9 1.8 2 .3-1.5 1.4.4 2-1.8-1-1.8 1 .4-2-1.5-1.4 2-.3z" fill={color} /></G>)}
+      {name === 'bolt' && (<G><Path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12z" {...soft} /><Path d="M13 2.5 4.5 13.5H11l-1 8 8.5-11H12z" {...p} /></G>)}
+      {name === 'brain' && (<G><Path d="M12 5a3 3 0 0 0-5.5-.5A3 3 0 0 0 4 9a3 3 0 0 0 0 5 3 3 0 0 0 3 4.5 3 3 0 0 0 5 1.5 3 3 0 0 0 5-1.5A3 3 0 0 0 20 14a3 3 0 0 0 0-5 3 3 0 0 0-2.5-4.5A3 3 0 0 0 12 5z" {...soft} /><Path d="M12 5a3 3 0 0 0-5.5-.5A3 3 0 0 0 4 9a3 3 0 0 0 0 5 3 3 0 0 0 3 4.5 3 3 0 0 0 5 1.5 3 3 0 0 0 5-1.5A3 3 0 0 0 20 14a3 3 0 0 0 0-5 3 3 0 0 0-2.5-4.5A3 3 0 0 0 12 5zM12 5v15M8 10a2 2 0 0 1 2 2M16 14a2 2 0 0 1-2-2" {...p} /></G>)}
+      {name === 'hourglass' && (<G><Path d="M7 20.5h10v-2a5 5 0 0 0-5-5 5 5 0 0 0-5 5z" {...soft} /><Path d="M5.5 3.5h13M5.5 20.5h13M7 3.5v2a5 5 0 0 0 5 5 5 5 0 0 0 5-5v-2M7 20.5v-2a5 5 0 0 1 5-5 5 5 0 0 1 5 5v2" {...p} /></G>)}
+      {name === 'piggy' && (<G><Path d="M5 11a6.5 5.5 0 0 1 12.5-1.8H20v4.6l-2 1V18h-2.5v-1.6a8 8 0 0 1-5 0V18H8v-2.3A5.3 5.3 0 0 1 5 11z" {...soft} /><Path d="M5 11a6.5 5.5 0 0 1 12.5-1.8H20v4.6l-2 1V18h-2.5v-1.6a8 8 0 0 1-5 0V18H8v-2.3A5.3 5.3 0 0 1 5 11zM5 11c-1.5 0-2.5-1-2.5-2.5M10 6.6h3.5" {...p} /><Circle cx="16" cy="11" r=".9" fill={color} /></G>)}
+      {name === 'sparkle' && (<G><Path d="M12 3c.8 4.5 2.5 6.2 7 7-4.5.8-6.2 2.5-7 7-.8-4.5-2.5-6.2-7-7 4.5-.8 6.2-2.5 7-7z" {...soft} /><Path d="M12 3c.8 4.5 2.5 6.2 7 7-4.5.8-6.2 2.5-7 7-.8-4.5-2.5-6.2-7-7 4.5-.8 6.2-2.5 7-7zM19 16.5c.3 1.6.9 2.2 2.5 2.5-1.6.3-2.2.9-2.5 2.5-.3-1.6-.9-2.2-2.5-2.5 1.6-.3 2.2-.9 2.5-2.5z" {...p} /></G>)}
+      {name === 'phone' && (<G><Rect x="6.5" y="2.5" width="11" height="19" rx="3" {...soft} /><Rect x="6.5" y="2.5" width="11" height="19" rx="3" {...p} /><Path d="M10.5 18.5h3" {...p} /></G>)}
+      {name === 'pen' && (<G><Path d="M4 20h4L19 9l-4-4L4 16z" {...soft} /><Path d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4" {...p} /></G>)}
+      {name === 'battery' && (<G><Rect x="3" y="7" width="16" height="10" rx="2.5" {...soft} /><Rect x="3" y="7" width="16" height="10" rx="2.5" {...p} /><Path d="M21 10.5v3M6.5 10v4M9.5 10v4M12.5 10v4" {...p} /></G>)}
     </Svg>
   );
 }
 
 /** A glyph on a tinted rounded square. */
 export function GlyphTile({ name, size = 40, tint, ink }: { name: GlyphName; size?: number; tint: string; ink: string }) {
+  const c = pair(tint, ink);
   return (
-    <View style={{ width: size, height: size, borderRadius: size * 0.32, backgroundColor: tint, alignItems: 'center', justifyContent: 'center' }}>
-      <Glyph name={name} size={size * 0.58} color={ink} />
+    <View style={{ width: size, height: size, borderRadius: size * 0.32, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
+      <Glyph name={name} size={size * 0.58} color={c.fg} />
     </View>
   );
 }
@@ -173,7 +206,7 @@ export type MealKind = keyof typeof MEAL_STYLE;
 
 /** A small illustration for each meal: chai at sunrise, a thali, a samosa with chutney, a bowl under the moon. */
 export function MealIcon({ meal, size = 48 }: { meal: MealKind; size?: number }) {
-  const { tint, ink } = MEAL_STYLE[meal];
+  const { bg: tint, fg: ink } = pair(MEAL_STYLE[meal].tint, MEAL_STYLE[meal].ink);
   const p = { stroke: ink, strokeWidth: 2.2, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
   return (
     <View style={{ width: size, height: size, borderRadius: size * 0.32, backgroundColor: tint, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>

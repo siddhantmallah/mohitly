@@ -45,7 +45,7 @@ export default function Achievements() {
         <Appear index={0}>
           <Card tone="ink" style={{ padding: 18, gap: 14 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-              <Medal emoji="🏅" tier="lime" size={84} />
+              <Medal glyph="medal" tier="lime" size={84} />
               <View style={{ flex: 1, gap: 2 }}>
                 <T w="bold" size={12} color="#A9AEB6">Level {lv.n}</T>
                 <T w="extrabold" size={26} color="#fff">{lv.name}</T>
@@ -56,7 +56,7 @@ export default function Achievements() {
               </View>
             </View>
             <View style={{ gap: 6 }}>
-              <View style={{ height: 10, borderRadius: 5, backgroundColor: '#2A2D33', overflow: 'hidden' }}>
+              <View style={{ height: 10, borderRadius: 5, backgroundColor: 'rgba(255,255,255,0.09)', overflow: 'hidden' }}>
                 <Animated.View style={[{ height: 10, borderRadius: 5, backgroundColor: C.lime }, barStyle]} />
               </View>
               <T w="semibold" size={11} color="#A9AEB6">
@@ -114,7 +114,7 @@ export default function Achievements() {
                   <PressScale key={b.id} onPress={() => setPicked(picked?.id === b.id ? null : b)} accessibilityRole="button"
                     accessibilityLabel={`${b.title}. ${b.how}. ${b.earned ? 'Earned' : `${Math.round(b.progress * 100)} percent`}`}
                     style={{ width: cell, alignItems: 'center', gap: 4, paddingVertical: 6, borderRadius: 16, backgroundColor: picked?.id === b.id ? C.bg : 'transparent' }}>
-                    <Medal emoji={b.emoji} tier={b.tier} size={64} locked={!b.earned} progress={b.progress} />
+                    <Medal glyph={b.glyph} tier={b.tier} size={64} locked={!b.earned} progress={b.progress} />
                     <T w="extrabold" size={11} style={{ textAlign: 'center' }} numberOfLines={2}>{b.title}</T>
                     <T w="semibold" size={10} color={b.earned ? C.good : C.muted}>{b.earned ? `+${b.points} pts` : `${fmtv(b.value)}/${b.goal}`}</T>
                   </PressScale>
@@ -122,7 +122,7 @@ export default function Achievements() {
               </View>
               {picked && picked.group === g && (
                 <View style={{ backgroundColor: picked.earned ? '#E3F5EA' : C.bg, borderRadius: 14, padding: 12, gap: 2 }}>
-                  <T w="extrabold" size={13}>{picked.emoji} {picked.title}</T>
+                  <T w="extrabold" size={13}>{picked.title}</T>
                   <T size={12} color={C.muted}>{picked.how}. {picked.earned ? `Earned, worth ${picked.points} points.` : `${fmtv(picked.value)} of ${picked.goal} so far. Worth ${picked.points} points.`}</T>
                 </View>
               )}

@@ -3,12 +3,13 @@ import { router, type Href } from 'expo-router';
 import { KeyboardAvoidingView, Platform, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Backdrop } from '@/components/Art';
+import { MadeBy } from '@/components/MadeBy';
 import { BmiGauge } from '@/components/BmiGauge';
 import { Icon, type IconName } from '@/components/Icon';
 import { Field, Segmented } from '@/components/Field';
 import { Appear, PressScale, tick } from '@/components/Motion';
 import { RulerPicker } from '@/components/RulerPicker';
-import { Button, Card, IconButton, Label, T, StatusShield } from '@/components/ui';
+import { Button, Card, IconButton, Label, T, StatusShield, Toggle } from '@/components/ui';
 import { bmi, BMI_BANDS, bmiBand, goalFor, healthyRange, PACE_KG_PER_WEEK, suggestedTarget, targetDate, weeksToTarget } from '@/lib/body';
 import { closeModal } from '@/lib/nav';
 import { computeTargets, fmt } from '@/lib/nutrition';
@@ -62,7 +63,7 @@ export default function Profile() {
               const on = s === sex;
               return (
                 <PressScale key={s} accessibilityRole="radio" accessibilityState={{ checked: on }} onPress={() => setSex(s)}
-                  style={{ flex: 1, height: 52, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.ink : C.card }}>
+                  style={{ flex: 1, height: 52, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? C.inverse : C.card }}>
                   <T w="extrabold" size={15} color={on ? C.lime : C.ink}>{s === 'female' ? 'Female' : 'Male'}</T>
                 </PressScale>
               );
@@ -112,7 +113,7 @@ export default function Profile() {
                 <T w="extrabold" size={13} color={C.skyInk}>Suggested first goal: {kg(suggestion)}</T>
                 <T size={11} color={C.skyInk}>{weight > range.max ? 'At most 10% of your weight, towards the healthy range.' : 'A step up into the healthy range.'}</T>
               </View>
-              <View style={{ backgroundColor: C.skyInk, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 6 }}><T w="extrabold" size={12} color="#fff">Use</T></View>
+              <View style={{ backgroundColor: C.skyInk, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 6 }}><T w="extrabold" size={12} color={C.sky}>Use</T></View>
             </PressScale>
           )}
           <Card tone={goal === 'maintain' ? 'white' : 'lime'} style={{ gap: 4 }}>
@@ -162,11 +163,38 @@ export default function Profile() {
         <Button title="Save" icon="check" onPress={save} />
 
         <Appear index={6} style={{ gap: 10, marginTop: 8 }}>
+          <T w="extrabold" size={15}>Appearance</T>
+          <Card style={{ gap: 14 }}>
+            <Segmented label="Theme" value={state.theme} onChange={(v) => { tick(); dispatch({ type: 'theme', theme: v }); }} options={[
+              { value: 'auto', label: 'Match phone' }, { value: 'light', label: 'Light' }, { value: 'dark', label: 'Dark' },
+            ]} />
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+              <View style={{ flex: 1 }}>
+                <T w="bold" size={13}>Keep the tab bar open</T>
+                <T size={11} color={C.muted}>Off: it tucks into a small pill while you scroll down.</T>
+              </View>
+              <Toggle on={state.navPinned} label="Keep the tab bar open" onPress={() => { tick(); dispatch({ type: 'navPinned', on: !state.navPinned }); }} />
+            </View>
+          </Card>
+        </Appear>
+
+        <Appear index={7} style={{ gap: 10, marginTop: 8 }}>
+          <T w="extrabold" size={15}>Plan & insights</T>
+          <LinkRow icon="spark" title="Your patterns" note="What your own data says about your sleep, food and energy" href="/insights" />
+          <LinkRow icon="calendar" title="Weekly calorie bank" note={state.bank.on ? `On · ${state.bank.events.length} big day${state.bank.events.length === 1 ? '' : 's'} planned` : 'Save up for weddings and festivals'} href="/bank" />
+          <LinkRow icon="clock" title="Fasting" note={state.fast ? 'A fast is running' : 'Navratri, Ekadashi, Ramadan or 16:8'} href="/fasting" />
+          <LinkRow icon="image" title="Food memories" note="Your week in plate photos" href="/memories" />
+        </Appear>
+
+        <Appear index={8} style={{ gap: 10, marginTop: 8 }}>
           <T w="extrabold" size={15}>More</T>
           <LinkRow icon="shield" title="Backup & restore" note={state.backup.lastAt ? `Last backup ${new Date(state.backup.lastAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : 'Keep a copy before you uninstall or change phones'} href="/backup" />
           <LinkRow icon="trophy" title="Achievements" note="Badges, points and rewards" href="/achievements" />
           <LinkRow icon="chart" title="Reports" note="Weekly, monthly and yearly summaries" href="/reports" />
+          <LinkRow icon="heart" title="About Mohitly" note="Version, photo credits and the maker" href="/about" />
         </Appear>
+
+        <MadeBy />
       </ScrollView>
       <StatusShield />
     </KeyboardAvoidingView>
@@ -177,7 +205,7 @@ function LinkRow({ icon, title, note, href }: { icon: IconName; title: string; n
   return (
     <PressScale onPress={() => router.push(href as Href)} accessibilityRole="button"
       style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.card, borderRadius: 18, padding: 14 }}>
-      <View style={{ width: 40, height: 40, borderRadius: 14, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: 40, height: 40, borderRadius: 14, backgroundColor: C.inverse, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name={icon} size={19} color={C.lime} />
       </View>
       <View style={{ flex: 1 }}>

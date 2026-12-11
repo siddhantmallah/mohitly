@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { Linking, Platform, Pressable, RefreshControl, ScrollView, useWindowDimensions, View } from 'react-native';
+import { Linking, Platform, Pressable, RefreshControl, useWindowDimensions, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Backdrop } from '@/components/Art';
 import { WeekBars } from '@/components/Charts';
@@ -10,6 +11,7 @@ import { TAB_BAR_SPACE } from '@/components/TabBar';
 import { Button, Card, Label, Row, screenPad, ScreenTitle, SectionHeader, T } from '@/components/ui';
 import { APPS, appName, clock, DEVICE_TYPE, deviceTitle, timeAgo, TYPE_LABEL, wearableSource } from '@/lib/healthLabels';
 import { fmt, todayKey } from '@/lib/nutrition';
+import { useNavScroll } from '@/lib/navScroll';
 import { useStore } from '@/lib/store';
 import type { HealthSource } from '@/lib/types';
 import { useHealthSync } from '@/lib/useHealthSync';
@@ -45,6 +47,7 @@ const BRANDS = [
 
 export default function Devices() {
   const insets = useSafeAreaInsets();
+  const navScroll = useNavScroll();
   const { width } = useWindowDimensions();
   const { state } = useStore();
   const { platform, connected, device, syncing, error, sync, connect } = useHealthSync({ auto: true });
@@ -62,7 +65,7 @@ export default function Devices() {
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       <Backdrop variant="devices" width={width} />
-      <ScrollView style={{ flex: 1 }}
+      <Animated.ScrollView onScroll={navScroll} scrollEventThrottle={16} style={{ flex: 1 }}
       contentContainerStyle={[screenPad, { paddingTop: insets.top + 12, paddingBottom: TAB_BAR_SPACE + insets.bottom }]}
       refreshControl={connected ? <RefreshControl refreshing={syncing} onRefresh={sync} colors={[C.ink]} progressBackgroundColor={C.lime} /> : undefined}>
       <ScreenTitle kicker="Wearables" title="Devices" />
@@ -74,7 +77,7 @@ export default function Devices() {
           <Card tone="ink" style={{ gap: 14 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
               <View style={{ width: 52, height: 52, borderRadius: 18, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' }}>
-                <Icon name="watch" color={C.ink} size={26} />
+                <Icon name="watch" color={C.onLime} size={26} />
               </View>
               <View style={{ flex: 1 }}>
                 <T w="extrabold" size={18} color="#fff">{connected ? 'No watch data yet' : 'Connect your band'}</T>
@@ -176,7 +179,7 @@ export default function Devices() {
                 <View style={{ paddingBottom: 14, gap: 8 }}>
                   {steps.map((st, k) => (
                     <View key={st} style={{ flexDirection: 'row', gap: 10 }}>
-                      <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: C.ink, alignItems: 'center', justifyContent: 'center' }}>
+                      <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: C.inverse, alignItems: 'center', justifyContent: 'center' }}>
                         <T w="extrabold" size={10} color={C.lime}>{k + 1}</T>
                       </View>
                       <T size={12} style={{ flex: 1, lineHeight: 18 }}>{st}</T>
@@ -194,7 +197,7 @@ export default function Devices() {
       <T size={11} color={C.muted} style={{ lineHeight: 16, textAlign: 'center' }}>
         Your watch app writes to {Platform.OS === 'ios' ? 'Apple Health' : 'Health Connect'} after it syncs with the watch; Mohitly reads it from there. Pull down to sync.
       </T>
-    </ScrollView>
+    </Animated.ScrollView>
     </View>
   );
 }
@@ -235,7 +238,7 @@ function DeviceCard({ source, lastSync, syncing, onSync }: { source: HealthSourc
 
       <View style={{ backgroundColor: '#1B1D21', borderRadius: 16, paddingHorizontal: 14, paddingVertical: 4 }}>
         {details.map(([k, v], i) => (
-          <View key={k} style={{ flexDirection: 'row', paddingVertical: 9, borderBottomWidth: i === details.length - 1 ? 0 : 1, borderBottomColor: '#2A2D33', gap: 12 }}>
+          <View key={k} style={{ flexDirection: 'row', paddingVertical: 9, borderBottomWidth: i === details.length - 1 ? 0 : 1, borderBottomColor: 'rgba(255,255,255,0.09)', gap: 12 }}>
             <T w="semibold" size={12} color="#A9AEB6" style={{ width: 128 }}>{k}</T>
             <T w="bold" size={12} color="#fff" style={{ flex: 1, textAlign: 'right' }}>{v}</T>
           </View>
@@ -244,7 +247,7 @@ function DeviceCard({ source, lastSync, syncing, onSync }: { source: HealthSourc
 
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6 }}>
         {source.types.map((t) => (
-          <View key={t} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#2A2D33', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14 }}>
+          <View key={t} style={{ flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: 'rgba(255,255,255,0.09)', paddingHorizontal: 10, paddingVertical: 6, borderRadius: 14 }}>
             <Icon name="check" size={12} color={C.lime} stroke={2.4} />
             <T w="bold" size={11} color="#fff">{TYPE_LABEL[t] ?? t}</T>
           </View>
@@ -260,12 +263,12 @@ function DeviceCard({ source, lastSync, syncing, onSync }: { source: HealthSourc
       <View style={{ flexDirection: 'row', gap: 8 }}>
         <PressScale onPress={onSync} disabled={syncing} accessibilityRole="button"
           style={{ flex: 1, height: 48, borderRadius: 24, backgroundColor: C.lime, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-          <Icon name="refresh" size={18} color={C.ink} />
-          <T w="extrabold" size={14}>{syncing ? 'Syncing…' : 'Sync now'}</T>
+          <Icon name="refresh" size={18} color={C.onLime} />
+          <T color={C.onLime} w="extrabold" size={14}>{syncing ? 'Syncing…' : 'Sync now'}</T>
         </PressScale>
         {platform.openSettings && (
           <PressScale onPress={platform.openSettings} accessibilityRole="button"
-            style={{ height: 48, paddingHorizontal: 18, borderRadius: 24, backgroundColor: '#2A2D33', alignItems: 'center', justifyContent: 'center' }}>
+            style={{ height: 48, paddingHorizontal: 18, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.09)', alignItems: 'center', justifyContent: 'center' }}>
             <T w="extrabold" size={14} color="#fff">Permissions</T>
           </PressScale>
         )}

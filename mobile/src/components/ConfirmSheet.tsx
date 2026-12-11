@@ -69,7 +69,7 @@ export function ConfirmSheet({ visible, title, subtitle, impacts, confirm, cance
             <T w="extrabold" size={15}>{cancel}</T>
           </PressScale>
           <PressScale onPress={() => close(onConfirm)} accessibilityRole="button"
-            style={{ flex: 1.3, height: 54, borderRadius: 27, backgroundColor: danger ? '#D9480F' : C.ink, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+            style={{ flex: 1.3, height: 54, borderRadius: 27, backgroundColor: danger ? '#D9480F' : C.inverse, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
             <Icon name={confirmIcon} size={18} color={danger ? '#fff' : C.lime} />
             <T w="extrabold" size={15} color="#fff">{confirm}</T>
           </PressScale>
