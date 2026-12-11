@@ -95,10 +95,16 @@ export default function Records() {
           </View>
           {hr.length > 1 ? (
             <>
-              <View style={{ flexDirection: 'row', gap: 18 }}>
-                <View><CountUp w="extrabold" size={34} color="#fff" value={hr[hr.length - 1].bpm} /><T w="semibold" size={11} color="#A9AEB6">bpm now</T></View>
-                <View><T w="extrabold" size={34} color={C.lime}>{today?.avgHr ?? '—'}</T><T w="semibold" size={11} color="#A9AEB6">average</T></View>
-                <View><T w="extrabold" size={34} color="#8FC1F0">{today?.restingHr ?? rhr ?? '—'}</T><T w="semibold" size={11} color="#A9AEB6">resting</T></View>
+              {/* Three equal columns with hairline dividers, so the numbers line up across the card. */}
+              <View style={{ flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 16, paddingVertical: 10 }}>
+                {([['now', hr[hr.length - 1].bpm, '#fff'], ['average', today?.avgHr, C.lime], ['resting', today?.restingHr ?? rhr, '#8FC1F0']] as const).map(([l, v, c], i) => (
+                  <View key={l} style={{ flex: 1, alignItems: 'center', borderLeftWidth: i ? 1 : 0, borderLeftColor: 'rgba(255,255,255,0.08)' }}>
+                    {i === 0 && typeof v === 'number'
+                      ? <CountUp w="extrabold" size={30} color={c} value={v} />
+                      : <T w="extrabold" size={30} color={c}>{v ?? '—'}</T>}
+                    <T w="semibold" size={11} color="#A9AEB6">{l === 'now' ? 'bpm now' : l}</T>
+                  </View>
+                ))}
               </View>
               <HeartChart samples={hr} resting={today?.restingHr ?? rhr} width={width - 18 * 2 - 36} height={160} />
               <View style={{ flexDirection: 'row', gap: 12 }}>

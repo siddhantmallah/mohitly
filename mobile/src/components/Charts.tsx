@@ -112,14 +112,15 @@ export function HeartChart({ samples, resting, width, height = 150, dark = true 
   const t0 = pts0[0].t, t1 = pts0[pts0.length - 1].t;
   const vals = pts0.map((p) => p.v);
   const lo = Math.floor((Math.min(...vals, resting ?? 999) - 6) / 10) * 10;
-  const hi = Math.ceil((Math.max(...vals) + 6) / 10) * 10;
+  // An even span keeps the middle grid line on a round number, halfway up.
+  const hi = lo + Math.ceil((Math.max(...vals) + 6 - lo) / 20) * 20;
   const X = (t: number) => left + ((t - t0) / (t1 - t0 || 1)) * pw;
   const Y = (v: number) => top + (1 - (v - lo) / (hi - lo || 1)) * ph;
   const pts = pts0.map((p) => ({ x: X(p.t), y: Y(p.v) }));
   const line = smoothPath(pts);
   const area = `${line} L ${pts[pts.length - 1].x} ${top + ph} L ${pts[0].x} ${top + ph} Z`;
   const peakI = vals.indexOf(Math.max(...vals));
-  const grid = [lo, Math.round((lo + hi) / 20) * 10, hi];
+  const grid = [lo, (lo + hi) / 2, hi];
   const ink = dark ? '#6B7079' : C.muted;
   const gridC = dark ? '#ffffff' : '#000000';
   const zones = [
@@ -154,15 +155,16 @@ export function HeartChart({ samples, resting, width, height = 150, dark = true 
           <SvgText fontFamily={F.semibold} x={left - 6} y={Y(g) + 3.5} fontSize={9.5} fill={ink} textAnchor="end">{g}</SvgText>
         </G>
       ))}
-      {resting ? (
-        <G>
-          <Line x1={left} x2={left + pw} y1={Y(resting)} y2={Y(resting)} stroke="#8FC1F0" strokeWidth={1.2} strokeDasharray={[4, 4]} />
-          <Rect x={left + pw - 66} y={Y(resting) - 8} width={64} height={16} rx={8} fill="#8FC1F0" fillOpacity={0.18} />
-          <SvgText x={left + pw - 34} y={Y(resting) + 3.5} fontSize={9.5} fontFamily={F.bold} fill="#8FC1F0" textAnchor="middle">{`resting ${resting}`}</SvgText>
-        </G>
-      ) : null}
       <Path d={area} fill={`url(#${id})`} />
       <Path d={line} stroke={`url(#${id}l)`} strokeWidth={2.4} fill="none" strokeLinecap="round" strokeLinejoin="round" />
+      {resting ? (
+        <G>
+          {/* The dashed line stops short of its label, so nothing runs through the text. */}
+          <Line x1={left + 74} x2={left + pw} y1={Y(resting)} y2={Y(resting)} stroke="#8FC1F0" strokeWidth={1.2} strokeDasharray={[4, 4]} />
+          <Rect x={left + 2} y={Y(resting) - 9} width={68} height={18} rx={9} fill={dark ? '#1C2733' : '#E6F0FA'} stroke="#8FC1F0" strokeOpacity={0.5} strokeWidth={1} />
+          <SvgText x={left + 36} y={Y(resting) + 3.5} fontSize={9.5} fontFamily={F.bold} fill="#8FC1F0" textAnchor="middle">{`resting ${resting}`}</SvgText>
+        </G>
+      ) : null}
       <Circle cx={pts[peakI].x} cy={pts[peakI].y} r={3.5} fill="#FF6B4A" stroke={dark ? C.ink : '#fff'} strokeWidth={2} />
       <SvgText x={Math.min(Math.max(pts[peakI].x, left + 16), left + pw - 16)} y={pts[peakI].y - 8} fontSize={9.5} fontFamily={F.bold} fill="#FF8A65" textAnchor="middle">{`${Math.round(vals[peakI])}`}</SvgText>
       <Circle cx={pts[pts.length - 1].x} cy={pts[pts.length - 1].y} r={7} fill="#fff" fillOpacity={0.18} />
