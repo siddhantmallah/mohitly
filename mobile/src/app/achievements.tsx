@@ -1,0 +1,140 @@
+// Level, points, badges and the colour rewards they unlock.
+import { router } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { ScrollView, useWindowDimensions, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Backdrop, Medal } from '@/components/Art';
+import { CountUp } from '@/components/CountUp';
+import { Icon } from '@/components/Icon';
+import { Appear, PressScale, tick } from '@/components/Motion';
+import { Card, IconButton, Label, T } from '@/components/ui';
+import { badges, level, points, REWARDS, stats, type Badge } from '@/lib/achievements';
+import { fmt } from '@/lib/nutrition';
+import { useStore } from '@/lib/store';
+import { C } from '@/theme/tokens';
+
+export default function Achievements() {
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const { state, dispatch } = useStore();
+  const st = stats(state);
+  const list = badges(st);
+  const pts = points(st, list);
+  const lv = level(pts);
+  const earned = list.filter((b) => b.earned).length;
+  const [picked, setPicked] = useState<Badge | null>(null);
+  const groups = [...new Set(list.map((b) => b.group))];
+  const cols = 3;
+  const cell = (Math.min(width, 560) - 36 - 32 - (cols - 1) * 10) / cols;
+
+  const bar = useSharedValue(0);
+  useEffect(() => { bar.set(withDelay(300, withTiming(lv.progress * 100, { duration: 900 }))); }, [bar, lv.progress]);
+  const barStyle = useAnimatedStyle(() => ({ width: `${bar.value}%` }));
+
+  return (
+    <View style={{ flex: 1, backgroundColor: C.bg }}>
+      <Backdrop variant="awards" width={width} />
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingTop: insets.top + 10, paddingBottom: insets.bottom + 32, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+          <IconButton name="back" label="Back" onPress={() => router.back()} />
+          <View style={{ flex: 1 }}><Label>Rewards</Label><T w="extrabold" size={26}>Achievements</T></View>
+        </View>
+
+        <Appear index={0}>
+          <Card tone="ink" style={{ padding: 18, gap: 14 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+              <Medal emoji="🏅" tier="lime" size={84} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <T w="bold" size={12} color="#A9AEB6">Level {lv.n}</T>
+                <T w="extrabold" size={26} color="#fff">{lv.name}</T>
+                <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
+                  <CountUp w="extrabold" size={18} color={C.lime} value={pts} format={fmt} />
+                  <T w="bold" size={12} color="#A9AEB6">points</T>
+                </View>
+              </View>
+            </View>
+            <View style={{ gap: 6 }}>
+              <View style={{ height: 10, borderRadius: 5, backgroundColor: '#2A2D33', overflow: 'hidden' }}>
+                <Animated.View style={[{ height: 10, borderRadius: 5, backgroundColor: C.lime }, barStyle]} />
+              </View>
+              <T w="semibold" size={11} color="#A9AEB6">
+                {lv.next ? `${fmt(lv.next - pts)} points to ${lv.nextName}` : 'Top level reached. Legend!'}
+              </T>
+            </View>
+            <View style={{ flexDirection: 'row' }}>
+              {[['🔥', `${st.streak}`, 'day streak'], ['🏆', `${earned}/${list.length}`, 'badges'], ['📅', `${st.daysLogged}`, 'days logged']].map(([e, v, l]) => (
+                <View key={l} style={{ flex: 1, gap: 2 }}>
+                  <T w="extrabold" size={18} color="#fff">{e} {v}</T>
+                  <T w="semibold" size={11} color="#A9AEB6">{l}</T>
+                </View>
+              ))}
+            </View>
+          </Card>
+        </Appear>
+
+        <Appear index={1}>
+          <Card style={{ gap: 12 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <Icon name="gift" size={18} />
+              <T w="extrabold" size={15} style={{ flex: 1 }}>Rewards: ring colours</T>
+            </View>
+            <T size={12} color={C.muted}>Each level unlocks a new colour for the calorie ring on Today.</T>
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+              {REWARDS.map((r) => {
+                const unlocked = lv.n >= r.level;
+                const on = state.accent === r.id;
+                return (
+                  <PressScale key={r.id} disabled={!unlocked} onPress={() => { tick(); dispatch({ type: 'accent', id: r.id }); }}
+                    accessibilityRole="radio" accessibilityState={{ checked: on, disabled: !unlocked }} accessibilityLabel={`${r.name}${unlocked ? '' : `, unlocks at level ${r.level}`}`}
+                    style={{ alignItems: 'center', gap: 4, width: 64 }}>
+                    <View style={{ width: 52, height: 52, borderRadius: 26, borderWidth: on ? 3 : 0, borderColor: C.ink, padding: 3 }}>
+                      <View style={{ flex: 1, borderRadius: 24, backgroundColor: unlocked ? r.color : C.track, alignItems: 'center', justifyContent: 'center' }}>
+                        {!unlocked ? <T w="extrabold" size={11} color={C.muted}>L{r.level}</T> : on ? <Icon name="check" size={18} stroke={2.6} /> : null}
+                      </View>
+                    </View>
+                    <T w="bold" size={10} color={unlocked ? C.ink : C.muted}>{r.name}</T>
+                  </PressScale>
+                );
+              })}
+            </View>
+          </Card>
+        </Appear>
+
+        {groups.map((g, gi) => (
+          <Appear key={g} index={2 + gi}>
+            <Card style={{ gap: 12 }}>
+              <T w="extrabold" size={15}>{g}</T>
+              <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+                {list.filter((b) => b.group === g).map((b) => (
+                  <PressScale key={b.id} onPress={() => setPicked(picked?.id === b.id ? null : b)} accessibilityRole="button"
+                    accessibilityLabel={`${b.title}. ${b.how}. ${b.earned ? 'Earned' : `${Math.round(b.progress * 100)} percent`}`}
+                    style={{ width: cell, alignItems: 'center', gap: 4, paddingVertical: 6, borderRadius: 16, backgroundColor: picked?.id === b.id ? C.bg : 'transparent' }}>
+                    <Medal emoji={b.emoji} tier={b.tier} size={64} locked={!b.earned} progress={b.progress} />
+                    <T w="extrabold" size={11} style={{ textAlign: 'center' }} numberOfLines={2}>{b.title}</T>
+                    <T w="semibold" size={10} color={b.earned ? C.good : C.muted}>{b.earned ? `+${b.points} pts` : `${fmtv(b.value)}/${b.goal}`}</T>
+                  </PressScale>
+                ))}
+              </View>
+              {picked && picked.group === g && (
+                <View style={{ backgroundColor: picked.earned ? '#E3F5EA' : C.bg, borderRadius: 14, padding: 12, gap: 2 }}>
+                  <T w="extrabold" size={13}>{picked.emoji} {picked.title}</T>
+                  <T size={12} color={C.muted}>{picked.how}. {picked.earned ? `Earned, worth ${picked.points} points.` : `${fmtv(picked.value)} of ${picked.goal} so far. Worth ${picked.points} points.`}</T>
+                </View>
+              )}
+            </Card>
+          </Appear>
+        ))}
+
+        <Card tone="lime" style={{ gap: 6 }}>
+          <T w="extrabold" size={14}>How points work</T>
+          <T size={12} style={{ lineHeight: 18 }}>
+            Badges give their points once. You also earn 2 for every meal logged, 10 for each day on your calorie target, and 5 for each day you reach your water goal, 8,000 steps or 7 hours of sleep.
+          </T>
+        </Card>
+      </ScrollView>
+    </View>
+  );
+}
+
+const fmtv = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));

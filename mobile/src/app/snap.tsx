@@ -1,0 +1,338 @@
+import { CameraView, useCameraPermissions } from 'expo-camera';
+import * as Haptics from 'expo-haptics';
+import { Image } from 'expo-image';
+import * as ImagePicker from 'expo-image-picker';
+import { router, useLocalSearchParams } from 'expo-router';
+import { Directory, File, Paths } from 'expo-file-system';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
+import { ActivityIndicator, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Icon } from '@/components/Icon';
+import { Button, Card, Chip, IconButton, Label, Row, T } from '@/components/ui';
+import { analyzeMeal, prepareImage, warmUp, type DishOption, type MealAnalysis, type Per100g } from '@/lib/mealVision';
+import { fmt, fromPer100g, mealTypeForNow, scaleItem, sumItems, todayKey } from '@/lib/nutrition';
+import { newId, useStore } from '@/lib/store';
+import type { FoodItem, MealType } from '@/lib/types';
+import { closeModal } from '@/lib/nav';
+import { C } from '@/theme/tokens';
+
+type Phase =
+  | { kind: 'camera' }
+  | { kind: 'analyzing'; uri: string; stage: string }
+  | { kind: 'result'; uri: string; analysis: MealAnalysis }
+  | { kind: 'error'; uri?: string; message: string };
+
+const MEAL_TYPES: MealType[] = ['Breakfast', 'Lunch', 'Snacks', 'Dinner'];
+
+type ResultItem = FoodItem & {
+  confidence: number; label: string; alternatives: string[]; options: DishOption[]; per100g: Per100g; boxIdx: number;
+  pieceGrams: number | null; unit: string | null;
+};
+
+export default function Snap() {
+  const params = useLocalSearchParams<{ mealType?: MealType }>();
+  const insets = useSafeAreaInsets();
+  const [permission, requestPermission] = useCameraPermissions();
+  const camera = useRef<CameraView>(null);
+  const [phase, setPhase] = useState<Phase>({ kind: 'camera' });
+  const [mealType, setMealType] = useState<MealType>(params.mealType ?? (mealTypeForNow() as MealType));
+
+  const [pictureSize, setPictureSize] = useState<string>();
+  useEffect(() => { warmUp().catch(() => {}); }, []); // errors show when a photo is taken
+
+  /** Full-resolution photos (12-50 MP) are slow to save, decode and shrink. The models only use
+   *  about 1280 px, so ask the camera for the smallest size at least that big. */
+  async function chooseSize() {
+    try {
+      const sizes = (await camera.current?.getAvailablePictureSizesAsync()) ?? [];
+      const parsed = sizes
+        .map((s) => { const m = /^(\d+)x(\d+)$/.exec(s); return m ? { s, long: Math.max(+m[1], +m[2]), short: Math.min(+m[1], +m[2]) } : null; })
+        .filter((x): x is { s: string; long: number; short: number } => !!x && x.long >= 1280);
+      // Prefer 4:3 (the full sensor) over cropped 16:9.
+      parsed.sort((a, b) => Number(Math.abs(b.long / b.short - 4 / 3) < 0.05) - Number(Math.abs(a.long / a.short - 4 / 3) < 0.05) || a.long - b.long);
+      if (parsed[0]) setPictureSize(parsed[0].s);
+    } catch {
+      // keep the camera default
+    }
+  }
+
+  async function run(uri: string, width: number, height: number) {
+    const t0 = Date.now();
+    setPhase({ kind: 'analyzing', uri, stage: 'Preparing the photo' });
+    try {
+      const img = await prepareImage(uri, width, height);
+      const t1 = Date.now();
+      setPhase({ kind: 'analyzing', uri, stage: 'Finding each dish and its portion' });
+      const analysis = await analyzeMeal(img);
+      if (__DEV__) console.log(`[snap] prepare ${t1 - t0} ms, model ${analysis.ms} ms (total ${Date.now() - t1} ms), photo ${img.width}x${img.height}`);
+      if (!analysis.isFood || analysis.items.length === 0) {
+        setPhase({ kind: 'error', uri: img.uri, message: 'No food found in this photo. Try again with the whole plate in view.' });
+        return;
+      }
+      if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+      setPhase({ kind: 'result', uri: img.uri, analysis });
+    } catch (e) {
+      setPhase({ kind: 'error', uri, message: e instanceof Error ? e.message : 'Something went wrong' });
+    }
+  }
+
+  async function capture() {
+    const photo = await camera.current?.takePictureAsync({ quality: 0.8 });
+    if (photo) run(photo.uri, photo.width, photo.height);
+  }
+
+  async function pick() {
+    const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 1 });
+    const a = res.assets?.[0];
+    if (!res.canceled && a) run(a.uri, a.width, a.height);
+  }
+
+  if (phase.kind === 'result') {
+    return <Result uri={phase.uri} analysis={phase.analysis} mealType={mealType} setMealType={setMealType} onRetake={() => setPhase({ kind: 'camera' })} />;
+  }
+
+  return (
+    <View style={{ flex: 1, backgroundColor: '#000' }}>
+      {phase.kind === 'camera' && permission?.granted && (
+        <CameraView ref={camera} style={{ flex: 1 }} facing="back" pictureSize={pictureSize} onCameraReady={chooseSize} />
+      )}
+      {phase.kind !== 'camera' && phase.uri && (
+        <Image source={{ uri: phase.uri }} style={{ flex: 1 }} contentFit="cover" />
+      )}
+
+      {/* framing guide */}
+      {phase.kind === 'camera' && permission?.granted && (
+        <View pointerEvents="none" style={{ position: 'absolute', left: 32, right: 32, top: '22%', aspectRatio: 1, borderRadius: 28, borderWidth: 2, borderColor: C.lime, opacity: 0.85 }} />
+      )}
+
+      <View style={{ position: 'absolute', top: insets.top + 10, left: 16, right: 16, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <IconButton name="close" label="Close camera" onPress={() => closeModal()} />
+        <View style={{ backgroundColor: C.lime, paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20 }}>
+          <T w="extrabold" size={12}>Snap & Count · {mealType}</T>
+        </View>
+        <View style={{ width: 44 }} />
+      </View>
+
+      {phase.kind === 'camera' && permission && !permission.granted && (
+        <View style={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center', padding: 32, gap: 16 }}>
+          <T w="extrabold" size={20} color="#fff" style={{ textAlign: 'center' }}>Allow the camera to snap your meals</T>
+          <Button tone="lime" title="Allow camera" onPress={requestPermission} />
+          <Button tone="white" title="Choose a photo instead" onPress={pick} />
+        </View>
+      )}
+
+      {phase.kind === 'analyzing' && <ScanLine />}
+      {phase.kind === 'analyzing' && (
+        <View style={{ position: 'absolute', left: 16, right: 16, bottom: insets.bottom + 24, backgroundColor: 'rgba(15,16,18,.85)', borderRadius: 20, padding: 18, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+          <ActivityIndicator color={C.lime} />
+          <View style={{ flex: 1 }}>
+            <T w="extrabold" size={15} color="#fff">Reading your plate…</T>
+            <SlowHint stage={phase.stage} />
+          </View>
+        </View>
+      )}
+
+      {phase.kind === 'error' && (
+        <View style={{ position: 'absolute', left: 16, right: 16, bottom: insets.bottom + 24, backgroundColor: C.card, borderRadius: 24, padding: 18, gap: 12 }}>
+          <T w="extrabold" size={16}>Couldn’t count this one</T>
+          <T size={13} color={C.muted}>{phase.message}</T>
+          <View style={{ flexDirection: 'row', gap: 8 }}>
+            <Button title="Try again" onPress={() => setPhase({ kind: 'camera' })} style={{ flex: 1 }} />
+            <Button tone="lime" title="Add manually" onPress={() => router.replace({ pathname: '/add-food', params: { mealType } })} />
+          </View>
+        </View>
+      )}
+
+      {phase.kind === 'camera' && permission?.granted && (
+        <View style={{ position: 'absolute', left: 0, right: 0, bottom: insets.bottom + 28, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-evenly' }}>
+          <IconButton name="records" label="Choose a photo from the gallery" onPress={pick} />
+          <Pressable accessibilityRole="button" accessibilityLabel="Take photo" onPress={capture}
+            style={({ pressed }) => ({ width: 78, height: 78, borderRadius: 39, borderWidth: 4, borderColor: '#fff', alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 })}>
+            <View style={{ width: 62, height: 62, borderRadius: 31, backgroundColor: C.lime }} />
+          </Pressable>
+          <View style={{ width: 44 }} />
+        </View>
+      )}
+    </View>
+  );
+}
+
+function Result({ uri, analysis, mealType, setMealType, onRetake }: { uri: string; analysis: MealAnalysis; mealType: MealType; setMealType: (m: MealType) => void; onRetake: () => void }) {
+  const insets = useSafeAreaInsets();
+  const { width: screenW } = useWindowDimensions();
+  const { dispatch } = useStore();
+  const [items, setItems] = useState<ResultItem[]>(() =>
+    analysis.items.map((i, boxIdx) => ({
+      name: i.name, grams: i.portionGrams, kcal: i.kcal, proteinG: i.proteinG, carbsG: i.carbsG, fatG: i.fatG, fiberG: i.fiberG,
+      confidence: i.confidence, label: i.portionLabel, alternatives: i.alternatives, options: i.options, per100g: i.per100g, boxIdx,
+      pieceGrams: i.pieceGrams, unit: i.unit,
+    })),
+  );
+  const totals = useMemo(() => sumItems(items), [items]);
+
+  const imgW = Math.min(screenW, 520) - 36;
+  const scale = imgW / analysis.image.width;
+  const imgH = analysis.image.height * scale;
+
+  // Countable dishes (roti, idli...) step one piece at a time; the rest by 15 %.
+  const adjust = (idx: number, dir: 1 | -1) =>
+    setItems((xs) => xs.map((x, i) => {
+      if (i !== idx) return x;
+      if (x.pieceGrams && x.unit) {
+        const n = Math.max(1, Math.round(x.grams / x.pieceGrams) + dir);
+        return { ...x, ...scaleItem(x, n * x.pieceGrams), label: `${n} ${x.unit}` };
+      }
+      return { ...x, ...scaleItem(x, Math.max(5, Math.round(x.grams * (dir > 0 ? 1.15 : 0.85)))) };
+    }));
+  const removeItem = (idx: number) => setItems((xs) => xs.filter((_, i) => i !== idx));
+  // Replace a wrong guess with one of the next-closest dishes; the old one becomes a swap option.
+  const swap = (idx: number, opt: DishOption) =>
+    setItems((xs) => xs.map((x, i) => i !== idx ? x : {
+      ...x, ...fromPer100g(opt.per100g, opt.portionGrams), name: opt.name, label: opt.portionLabel, per100g: opt.per100g,
+      pieceGrams: opt.pieceGrams, unit: opt.unit, confidence: 1, alternatives: [],
+      options: [
+        { name: x.name, code: '', per100g: x.per100g, portionGrams: x.grams, portionLabel: x.label, pieceGrams: x.pieceGrams, unit: x.unit },
+        ...x.options.filter((o) => o.name !== opt.name),
+      ],
+    }));
+
+  const log = () => {
+    const id = newId();
+    dispatch({
+      type: 'addMeal',
+      meal: {
+        id, date: todayKey(), at: new Date().toISOString(), mealType, source: 'snap', photoUri: keepPhoto(uri, id),
+        items: items.map(({ name, grams, kcal, proteinG, carbsG, fatG, fiberG }) => ({ name, grams, kcal, proteinG, carbsG, fatG, fiberG })),
+      },
+    });
+    closeModal();
+  };
+
+  return (
+    <View style={{ flex: 1, backgroundColor: C.bg }}>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingTop: insets.top + 10, paddingBottom: 120, gap: 12, alignSelf: 'center', width: '100%', maxWidth: 520 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <IconButton name="back" label="Retake photo" onPress={onRetake} />
+          <T w="extrabold" size={16}>Snap & Count</T>
+          <View style={{ backgroundColor: C.lime, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 20 }}>
+            <T w="extrabold" size={11}>{items.length} {items.length === 1 ? 'item' : 'items'}</T>
+          </View>
+        </View>
+
+        <View style={{ width: imgW, height: imgH, borderRadius: 24, overflow: 'hidden', backgroundColor: '#2B2E33' }}>
+          <Image source={{ uri }} style={{ width: imgW, height: imgH }} contentFit="fill" accessibilityLabel="Your meal photo" />
+          {items.map((x, i) => {
+            const box = analysis.items[x.boxIdx].box;
+            return (
+              <View key={x.boxIdx} pointerEvents="none" style={{ position: 'absolute', left: box.x * scale, top: box.y * scale, width: box.width * scale, height: box.height * scale, borderWidth: 2, borderColor: i === 0 ? C.orange : C.lime, borderRadius: 12 }}>
+                <View style={{ position: 'absolute', top: 4, left: 4, backgroundColor: 'rgba(15,16,18,.8)', borderRadius: 8, paddingHorizontal: 6, paddingVertical: 3 }}>
+                  <T w="bold" size={10} color="#fff" numberOfLines={1}>{x.name}{x.confidence < 1 ? ` · ${Math.round(x.confidence * 100)}%` : ''}</T>
+                </View>
+              </View>
+            );
+          })}
+        </View>
+
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <View>
+            <Label>{mealType} total</Label>
+            <T w="extrabold" size={34}>{fmt(totals.kcal)} <T w="extrabold" size={14}>kcal</T></T>
+          </View>
+          <View style={{ flexDirection: 'row', gap: 4 }}>
+            <Chip tone="lime">P {Math.round(totals.proteinG)}</Chip>
+            <Chip>C {Math.round(totals.carbsG)}</Chip>
+            <Chip>F {Math.round(totals.fatG)}</Chip>
+          </View>
+        </View>
+
+        <View style={{ flexDirection: 'row', gap: 6 }}>
+          {MEAL_TYPES.map((m) => (
+            <Pressable key={m} accessibilityRole="button" accessibilityState={{ selected: m === mealType }} onPress={() => setMealType(m)}
+              style={{ flex: 1, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: m === mealType ? C.ink : C.card }}>
+              <T w="bold" size={12} color={m === mealType ? '#fff' : C.ink}>{m}</T>
+            </Pressable>
+          ))}
+        </View>
+
+        <Card style={{ paddingVertical: 4 }}>
+          {items.map((x, i) => (
+            <Row key={x.boxIdx} last={i === items.length - 1} style={{ paddingVertical: 8, alignItems: 'flex-start' }}>
+              <View style={{ width: 10, height: 10, borderRadius: 3, marginTop: 5, backgroundColor: i === 0 ? C.orange : C.lime, borderWidth: 1, borderColor: i === 0 ? C.orange : C.limeEdge }} />
+              <View style={{ flex: 1, gap: 2 }}>
+                <T w="extrabold" size={14}>{x.name}</T>
+                <T size={11} color={C.muted}>{x.label} · {Math.round(x.grams)} g · P {Math.round(x.proteinG)} C {Math.round(x.carbsG)} F {Math.round(x.fatG)}</T>
+                {x.confidence < 0.7 && x.alternatives.length > 0 && <T size={11} color={C.warn}>Not sure. Could be {x.alternatives.join(', ')}</T>}
+                {x.options.length > 0 && (
+                  <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 6, marginTop: 4 }}>
+                    <T size={11} color={C.muted}>Not this? </T>
+                    {x.options.map((o) => (
+                      <Pressable key={o.name} accessibilityRole="button" accessibilityLabel={`Change ${x.name} to ${o.name}`} onPress={() => swap(i, o)} hitSlop={4}
+                        style={{ backgroundColor: C.bg, borderRadius: 10, paddingHorizontal: 8, paddingVertical: 4 }}>
+                        <T w="bold" size={11}>{o.name}</T>
+                      </Pressable>
+                    ))}
+                  </View>
+                )}
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 6 }}>
+                  <IconButton name="minus" label={`Less ${x.name}`} size={32} tone="white" onPress={() => adjust(i, -1)} />
+                  <IconButton name="plus" label={`More ${x.name}`} size={32} tone="lime" onPress={() => adjust(i, 1)} />
+                  <Pressable accessibilityRole="button" onPress={() => removeItem(i)} hitSlop={8}><T w="bold" size={12} color={C.muted}>Remove</T></Pressable>
+                </View>
+              </View>
+              <T w="extrabold" size={15}>{fmt(x.kcal)}</T>
+            </Row>
+          ))}
+        </Card>
+
+        {analysis.hiddenCalorieNotes.length > 0 && (
+          <Card tone="sky" style={{ flexDirection: 'row', gap: 10 }}>
+            <Icon name="drop" size={18} color={C.skyInk} />
+            <T size={12} color={C.skyInk} style={{ flex: 1, lineHeight: 18 }}>{analysis.hiddenCalorieNotes.join(' ')}</T>
+          </Card>
+        )}
+        <T size={11} color={C.muted} style={{ textAlign: 'center' }}>
+          Calories from the Indian Nutrient Databank. Portions start at a standard serving: adjust with − and +, or swap a dish that’s wrong.
+        </T>
+      </ScrollView>
+
+      <View style={{ position: 'absolute', left: 18, right: 18, bottom: insets.bottom + 16, maxWidth: 484, alignSelf: 'center', width: '100%' }}>
+        <Button title={`Log ${mealType.toLowerCase()} · ${fmt(totals.kcal)} kcal`} icon="arrow" onPress={log} disabled={items.length === 0} />
+      </View>
+    </View>
+  );
+}
+
+/** After a while, explain the wait: the first photo also loads the food model. */
+function SlowHint({ stage }: { stage: string }) {
+  const [slow, setSlow] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setSlow(true), 12000); return () => clearTimeout(t); }, []);
+  return (
+    <T size={12} color="#C9CDD2">
+      {slow ? 'Still working. The first photo after opening the app takes a little longer.' : stage}
+    </T>
+  );
+}
+
+/** A lime line sweeping over the photo while it is being read. */
+function ScanLine() {
+  const y = useSharedValue(0);
+  useEffect(() => { y.set(withRepeat(withTiming(1, { duration: 1600, easing: Easing.inOut(Easing.quad) }), -1, true)); }, [y]);
+  const style = useAnimatedStyle(() => ({ top: `${10 + y.value * 60}%` }));
+  return (
+    <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 24, right: 24, height: 3, borderRadius: 2, backgroundColor: C.lime, shadowColor: C.lime, shadowOpacity: 0.9, shadowRadius: 12, elevation: 8 }, style]} />
+  );
+}
+
+/** Copy the photo out of the cache (which Android may clear) into the app's own storage. */
+function keepPhoto(uri: string, id: string) {
+  try {
+    const dir = new Directory(Paths.document, 'meal-photos');
+    if (!dir.exists) dir.create();
+    const dest = new File(dir, `${id}.jpg`);
+    new File(uri).copySync(dest);
+    return dest.uri;
+  } catch {
+    return undefined;
+  }
+}

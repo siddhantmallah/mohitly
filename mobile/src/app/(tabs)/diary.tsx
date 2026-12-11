@@ -1,0 +1,171 @@
+import { Image } from 'expo-image';
+import { router, type Href } from 'expo-router';
+import { useState } from 'react';
+import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Backdrop } from '@/components/Art';
+import { CountUp } from '@/components/CountUp';
+import { Icon } from '@/components/Icon';
+import { Appear, PressScale, tick } from '@/components/Motion';
+import { Ring } from '@/components/Ring';
+import { TAB_BAR_SPACE } from '@/components/TabBar';
+import { Bar, Card, PillButton, screenPad, ScreenTitle, T } from '@/components/ui';
+import { searchFoods } from '@/lib/foods';
+import { foodEmoji, MEAL_EMOJI } from '@/lib/insights';
+import { computeTargets, fmt, sumMeals, todayKey } from '@/lib/nutrition';
+import { useStore } from '@/lib/store';
+import type { MealEntry, MealType } from '@/lib/types';
+import { C } from '@/theme/tokens';
+
+/** Each meal's share of the day, its usual time and a colour. */
+const MEALS: { type: MealType; share: number; window: string; color: string; ideas: string[] }[] = [
+  { type: 'Breakfast', share: 0.25, window: '7 – 10 am', color: '#FFE7A8', ideas: ['Poha', 'Idli', 'Besan chilla', 'Upma', 'Boiled egg'] },
+  { type: 'Lunch', share: 0.35, window: '12 – 3 pm', color: C.lime, ideas: ['Dal', 'Rajma', 'Chapati', 'Curd', 'Salad'] },
+  { type: 'Snacks', share: 0.1, window: '4 – 6 pm', color: '#FFD3C2', ideas: ['Roasted chana', 'Sprouts', 'Banana', 'Buttermilk', 'Makhana'] },
+  { type: 'Dinner', share: 0.3, window: '7 – 9 pm', color: C.sky, ideas: ['Moong dal', 'Paneer bhurji', 'Khichdi', 'Grilled chicken', 'Vegetable soup'] },
+];
+
+export default function Diary() {
+  const insets = useSafeAreaInsets();
+  const { width } = useWindowDimensions();
+  const { state } = useStore();
+  const [offset, setOffset] = useState(0); // days back from today
+  const t = computeTargets(state.profile);
+
+  const days = Array.from({ length: 7 }, (_, i) => {
+    const d = new Date(); d.setDate(d.getDate() - (6 - i));
+    const k = todayKey(d);
+    return { k, off: 6 - i, day: d.toLocaleDateString('en-IN', { weekday: 'short' }), num: d.getDate(), kcal: sumMeals(state.meals.filter((m) => m.date === k)).kcal };
+  });
+  const day = new Date(); day.setDate(day.getDate() - offset);
+  const key = todayKey(day);
+  const meals = state.meals.filter((m) => m.date === key).sort((a, b) => a.at.localeCompare(b.at));
+  const totals = sumMeals(meals);
+  const left = t.kcal - totals.kcal;
+
+  return (
+    <View style={{ flex: 1, backgroundColor: C.bg }}>
+      <Backdrop variant="diary" width={width} />
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={[screenPad, { paddingTop: insets.top + 12, paddingBottom: TAB_BAR_SPACE + insets.bottom }]}>
+      <ScreenTitle kicker="Food diary" title={offset === 0 ? 'Today' : offset === 1 ? 'Yesterday' : day.toLocaleDateString('en-IN', { weekday: 'long' })}
+        right={<PillButton title="📊  Reports" tone="ink" onPress={() => router.push('/reports' as Href)} />} />
+
+      {/* Week strip: each day shows how full its calorie budget got. */}
+      <View style={{ flexDirection: 'row', gap: 6 }}>
+        {days.map((d) => {
+          const on = d.off === offset;
+          return (
+            <PressScale key={d.k} haptic={false} onPress={() => { tick(); setOffset(d.off); }} accessibilityRole="button" accessibilityState={{ selected: on }}
+              style={{ flex: 1, alignItems: 'center', gap: 6, paddingVertical: 10, borderRadius: 18, backgroundColor: on ? C.ink : C.card }}>
+              <T w="bold" size={10} color={on ? '#A9AEB6' : C.muted}>{d.day}</T>
+              <T w="extrabold" size={16} color={on ? '#fff' : C.ink}>{d.num}</T>
+              <View style={{ width: 22, height: 4, borderRadius: 2, backgroundColor: on ? '#2A2D33' : C.track, overflow: 'hidden' }}>
+                <View style={{ width: `${Math.min(100, (d.kcal / t.kcal) * 100)}%`, height: 4, backgroundColor: d.kcal > t.kcal ? C.orange : on ? C.lime : C.ink }} />
+              </View>
+            </PressScale>
+          );
+        })}
+      </View>
+
+      <Appear index={0}>
+        <Card style={{ flexDirection: 'row', alignItems: 'center', gap: 16, padding: 16 }}>
+          <Ring size={96} stroke={10} progress={totals.kcal / t.kcal} color={left >= 0 ? C.ink : C.orange} track={C.track}>
+            <CountUp w="extrabold" size={20} value={Math.abs(left)} format={fmt} />
+            <T w="bold" size={10} color={C.muted}>{left >= 0 ? 'left' : 'over'}</T>
+          </Ring>
+          <View style={{ flex: 1, gap: 8 }}>
+            <T w="extrabold" size={15}>{fmt(totals.kcal)} <T w="semibold" size={12} color={C.muted}>of {fmt(t.kcal)} kcal</T></T>
+            {[{ l: 'Protein', v: totals.proteinG, m: t.proteinG, c: C.limeEdge }, { l: 'Carbs', v: totals.carbsG, m: t.carbsG, c: '#5A9BD8' }, { l: 'Fat', v: totals.fatG, m: t.fatG, c: C.orange }].map((x) => (
+              <View key={x.l} style={{ gap: 3 }}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                  <T w="bold" size={11}>{x.l}</T>
+                  <T w="semibold" size={11} color={C.muted}>{Math.round(x.v)} / {x.m} g</T>
+                </View>
+                <Bar value={x.v} max={x.m} color={x.c} height={5} />
+              </View>
+            ))}
+          </View>
+        </Card>
+      </Appear>
+
+      {MEALS.map((meal, i) => (
+        <Appear key={meal.type} index={i + 1}>
+          <MealCard meal={meal} entries={meals.filter((m) => m.mealType === meal.type)} target={Math.round(t.kcal * meal.share)} canAdd={offset === 0} />
+        </Appear>
+      ))}
+    </ScrollView>
+    </View>
+  );
+}
+
+function MealCard({ meal, entries, target, canAdd }: { meal: (typeof MEALS)[number]; entries: MealEntry[]; target: number; canAdd: boolean }) {
+  const sub = sumMeals(entries);
+  const rows = entries.flatMap((m) => m.items.map((item, k) => ({ m, item, k })));
+  const ideas = meal.ideas.map((n) => searchFoods(n, 1)[0]).filter(Boolean).slice(0, 4);
+
+  return (
+    <Card style={{ padding: 0, overflow: 'hidden' }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, padding: 16, paddingBottom: rows.length ? 8 : 12 }}>
+        <View style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: meal.color, alignItems: 'center', justifyContent: 'center' }}>
+          <T style={{ fontSize: 24, lineHeight: 30 }}>{MEAL_EMOJI[meal.type]}</T>
+        </View>
+        <View style={{ flex: 1, gap: 4 }}>
+          <View style={{ flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' }}>
+            <T w="extrabold" size={17}>{meal.type}</T>
+            <T w="extrabold" size={14}>{fmt(sub.kcal)}<T w="semibold" size={11} color={C.muted}> / {fmt(target)} kcal</T></T>
+          </View>
+          <Bar value={sub.kcal} max={target} color={sub.kcal > target * 1.15 ? C.orange : C.ink} height={5} />
+          <T w="semibold" size={11} color={C.muted}>{rows.length ? `${rows.length} item${rows.length > 1 ? 's' : ''} · P ${Math.round(sub.proteinG)} g · C ${Math.round(sub.carbsG)} g · F ${Math.round(sub.fatG)} g` : `Usually ${meal.window}`}</T>
+        </View>
+      </View>
+
+      {rows.map(({ m, item, k }) => (
+        <Pressable key={`${m.id}-${k}`} accessibilityRole="button" accessibilityLabel={`${item.name}, ${fmt(item.kcal)} kcal. Open details`}
+          onPress={() => router.push(`/meal/${m.id}` as Href)}
+          style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 10, backgroundColor: pressed ? C.bg : 'transparent' })}>
+          <View style={{ width: 46, height: 46, borderRadius: 14, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>
+            {m.photoUri && k === 0 ? <Image source={{ uri: m.photoUri }} style={{ width: 46, height: 46 }} contentFit="cover" />
+              : <T style={{ fontSize: 24, lineHeight: 30 }}>{foodEmoji(item.name)}</T>}
+          </View>
+          <View style={{ flex: 1 }}>
+            <T w="bold" size={14} numberOfLines={1}>{item.name}</T>
+            <T size={11} color={C.muted}>
+              {new Date(m.at).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })} · {Math.round(item.grams)} g{m.source === 'snap' ? ' · snapped' : ''}
+            </T>
+          </View>
+          <T w="extrabold" size={14}>{fmt(item.kcal)}</T>
+          <Icon name="chevron" size={16} color={C.navIdle} />
+        </Pressable>
+      ))}
+
+      {canAdd && rows.length === 0 && ideas.length > 0 && (
+        <View style={{ paddingHorizontal: 16, gap: 8 }}>
+          <T w="bold" size={11} color={C.muted}>Ideas</T>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+            {ideas.map((f) => (
+              <PressScale key={f.id} onPress={() => router.push({ pathname: '/add-food', params: { mealType: meal.type, q: f.name } })}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.bg, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 8 }}>
+                <T style={{ fontSize: 16, lineHeight: 20 }}>{foodEmoji(f.name)}</T>
+                <T w="bold" size={12}>{f.name}</T>
+                <T w="semibold" size={11} color={C.muted}>{Math.round((f.kcal * f.unitG) / 100)} kcal</T>
+              </PressScale>
+            ))}
+          </ScrollView>
+        </View>
+      )}
+
+      {canAdd && (
+        <View style={{ flexDirection: 'row', gap: 8, padding: 16, paddingTop: 12 }}>
+          <PressScale accessibilityRole="button" onPress={() => router.push({ pathname: '/snap', params: { mealType: meal.type } })}
+            style={{ flex: 1, height: 44, borderRadius: 22, backgroundColor: C.ink, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+            <Icon name="camera" size={18} color={C.lime} /><T w="extrabold" size={13} color="#fff">Snap</T>
+          </PressScale>
+          <PressScale accessibilityRole="button" onPress={() => router.push({ pathname: '/add-food', params: { mealType: meal.type } })}
+            style={{ flex: 1, height: 44, borderRadius: 22, backgroundColor: C.bg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+            <Icon name="search" size={18} /><T w="extrabold" size={13}>Add food</T>
+          </PressScale>
+        </View>
+      )}
+    </Card>
+  );
+}

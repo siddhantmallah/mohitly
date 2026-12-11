@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+torch
+transformers>=4.45
+sentencepiece
+protobuf
+pillow
+huggingface_hub
+scipy

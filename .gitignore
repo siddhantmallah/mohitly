@@ -1,0 +1,42 @@
+# Dependencies and build output
+node_modules/
+.expo/
+dist/
+web-build/
+*.tsbuildinfo
+
+# Generated native projects (Expo prebuild)
+mobile/android/
+mobile/ios/
+
+# Python
+ai-server/.venv/
+ai-server/.models/
+ai-server/.cache/
+ai-server/build/
+__pycache__/
+
+# Source datasets: download from their publishers
+ai-server/data/INDB.xlsx
+ai-server/data/usda/
+
+# Signing keys and secrets
+*.jks
+*.keystore
+*.p8
+*.p12
+*.key
+*.pem
+*.mobileprovision
+.env
+.env*.local
+
+# Local tools and editors
+.claude/
+.mobile-git-template/
+.DS_Store
+npm-debug.*
+.metro-health-check*
+
+# Expo starter's licence (Copyright Expo); this project has not chosen a licence yet
+mobile/LICENSE
