@@ -34,9 +34,11 @@ export function BmiGauge({ value, width = 220 }: { value: number; width?: number
           const d = arc(cx, cy, r, toDeg(from) + 1.5, toDeg(to) - 1.5);
           return <Path key={b.label} d={d} stroke={b.color} strokeWidth={14} strokeLinecap="round" fill="none" />;
         })}
-        <AnimatedG animatedProps={props} origin={`${cx}, ${cy}`}>
-          <Line x1={cx} y1={cy} x2={cx + r - 22} y2={cy} stroke={C.ink} strokeWidth={4} strokeLinecap="round" />
-        </AnimatedG>
+        <G x={cx} y={cy}>
+          <AnimatedG animatedProps={props}>
+            <Line x1={0} y1={0} x2={r - 22} y2={0} stroke={C.ink} strokeWidth={4} strokeLinecap="round" />
+          </AnimatedG>
+        </G>
         <Circle cx={cx} cy={cy} r={8} fill={C.ink} />
         <Circle cx={cx} cy={cy} r={3} fill={C.lime} />
       </Svg>

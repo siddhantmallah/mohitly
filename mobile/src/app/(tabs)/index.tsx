@@ -1,11 +1,12 @@
 import { router, type Href } from 'expo-router';
-import { Pressable, useWindowDimensions, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import Svg, { Defs, LinearGradient, RadialGradient, Rect, Stop } from 'react-native-svg';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Backdrop } from '@/components/Art';
 import { Sparkline, WeekBars } from '@/components/Charts';
 import { CountUp } from '@/components/CountUp';
-import { Icon } from '@/components/Icon';
+import { Icon, type IconName } from '@/components/Icon';
 import { Glyph, GlyphTile } from '@/components/Glyphs';
 import { Appear, PressScale, tap } from '@/components/Motion';
 import { Ring } from '@/components/Ring';
@@ -120,21 +121,10 @@ export default function Today() {
       )}
 
       <Appear index={1}>
-        <Card tone="ink" style={{ padding: 18, gap: 16 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 18 }}>
-            <Ring size={148} stroke={14} progress={budget ? eaten.kcal / budget : 0} color={left >= 0 ? accent : C.orange} track="rgba(255,255,255,0.09)">
-              <CountUp w="extrabold" size={32} color="#fff" value={Math.abs(left)} format={fmt} />
-              <T w="bold" size={11} color="#A9AEB6">{left >= 0 ? 'kcal left' : 'kcal over'}</T>
-            </Ring>
-            <View style={{ flex: 1, gap: 12 }}>
-              <HeroStat dot={accent} label="Eaten" value={eaten.kcal} />
-              <HeroStat dot={C.orange} label="Burned" value={burned || null} />
-              <HeroStat dot="#fff" label="Goal" value={t.kcal} />
-            </View>
-          </View>
+        <TodayHero left={left} budget={budget} eaten={eaten} burned={burned} goal={t.kcal} accent={accent} targets={t}>
           {(bank.cut > 0 || bank.treat > 0) && (
             <PressScale onPress={() => router.push('/bank' as Href)} accessibilityRole="button"
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(255,255,255,0.08)', borderRadius: 12, paddingHorizontal: 12, paddingVertical: 9 }}>
+              style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(255,255,255,0.07)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 9 }}>
               <Glyph name="piggy" size={18} color={C.lime} />
               <T w="semibold" size={12} color="#E3E5E8" style={{ flex: 1 }} numberOfLines={1}>
                 {bank.today ? `${bank.today.name}: +${fmt(bank.treat)} kcal today` : `Saving ${fmt(bank.cut)} kcal for ${bank.plans[0]?.event.name ?? 'a big day'}`}
@@ -142,13 +132,7 @@ export default function Today() {
               <Icon name="chevron" size={14} color="#A9AEB6" />
             </PressScale>
           )}
-          <View style={{ flexDirection: 'row', gap: 8 }}>
-            <MacroRing label="Protein" v={eaten.proteinG} max={t.proteinG} color={C.lime} delay={150} />
-            <MacroRing label="Carbs" v={eaten.carbsG} max={t.carbsG} color="#8FC1F0" delay={250} />
-            <MacroRing label="Fat" v={eaten.fatG} max={t.fatG} color={C.orange} delay={350} />
-            <MacroRing label="Fibre" v={eaten.fiberG} max={t.fiberG} color="#B9A5F5" delay={450} />
-          </View>
-        </Card>
+        </TodayHero>
       </Appear>
 
       {state.fast && <FastCard />}
@@ -324,12 +308,98 @@ export default function Today() {
   );
 }
 
-function HeroStat({ dot, label, value }: { dot: string; label: string; value: number | null }) {
+type Macros = { kcal: number; proteinG: number; carbsG: number; fatG: number; fiberG: number };
+
+/** The day at a glance: a lit, glowing card that is the first thing you see, in both themes. */
+function TodayHero({ left, budget, eaten, burned, goal, accent, targets: t, children }: {
+  left: number; budget: number; eaten: Macros; burned: number; goal: number; accent: string; targets: Macros; children?: React.ReactNode;
+}) {
+  const over = left < 0;
+  const pct = budget ? eaten.kcal / budget : 0;
+  const status = over ? `Over by ${fmt(-left)}` : eaten.kcal === 0 ? 'Fresh start' : pct < 0.8 ? 'On track' : 'Nearly there';
+  const tint = over ? '#FF8A5B' : C.lime;
+  const dark = isDark();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-      <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: dot }} />
-      <T w="semibold" size={12} color="#A9AEB6" style={{ flex: 1 }}>{label}</T>
-      {value === null ? <T w="extrabold" size={16} color="#fff">—</T> : <CountUp w="extrabold" size={16} color="#fff" value={value} format={fmt} />}
+    <View style={{ borderRadius: 28, overflow: 'hidden', padding: 18, paddingTop: 16, gap: 16, backgroundColor: '#0E0F12', zIndex: 0,
+      borderWidth: 1, borderColor: dark ? 'rgba(214,243,91,0.28)' : 'rgba(15,16,18,1)' }}>
+      <HeroGlow over={over} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
+          <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: tint }} />
+          <T w="extrabold" size={11} color={tint} style={{ letterSpacing: 1.6 }}>TODAY&apos;S BUDGET</T>
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: over ? 'rgba(255,122,69,0.16)' : 'rgba(214,243,91,0.14)', borderRadius: 999, paddingHorizontal: 10, paddingVertical: 5 }}>
+          <Icon name={over ? 'flame' : 'spark'} size={12} color={tint} />
+          <T w="extrabold" size={11} color={tint}>{status} · {Math.round(pct * 100)}%</T>
+        </View>
+      </View>
+
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
+        <Ring size={164} stroke={16} progress={pct} color={accent} gradient={over ? ['#FFB36B', '#FF4D4D'] : [accent, '#3FD8A4']} glow knob track="rgba(255,255,255,0.08)">
+          <CountUp w="extrabold" size={40} color="#fff" value={Math.abs(left)} format={fmt} />
+          <T w="bold" size={12} color="#C3C7CE" style={{ marginTop: -2 }}>{over ? 'kcal over' : 'kcal left'}</T>
+        </Ring>
+        <View style={{ flex: 1, gap: 8 }}>
+          <HeroStat icon="food" color={accent} label="Eaten" value={eaten.kcal} />
+          <HeroStat icon="flame" color="#FF8A5B" label="Burned" value={burned || null} />
+          <HeroStat icon="target" color="#FFFFFF" label="Goal" value={goal} />
+        </View>
+      </View>
+
+      {children}
+
+      <View style={{ flexDirection: 'row', gap: 4, backgroundColor: 'rgba(255,255,255,0.05)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)', borderRadius: 20, paddingVertical: 12, paddingHorizontal: 6 }}>
+        <MacroRing label="Protein" v={eaten.proteinG} max={t.proteinG} color={C.lime} delay={150} />
+        <MacroRing label="Carbs" v={eaten.carbsG} max={t.carbsG} color="#8FC1F0" delay={250} />
+        <MacroRing label="Fat" v={eaten.fatG} max={t.fatG} color="#FF8A5B" delay={350} />
+        <MacroRing label="Fibre" v={eaten.fiberG} max={t.fiberG} color="#B9A5F5" delay={450} />
+      </View>
+    </View>
+  );
+}
+
+/** Soft coloured light behind the ring and in the far corner. */
+function HeroGlow({ over }: { over: boolean }) {
+  const glow = over ? '#FF6A3D' : '#D6F35B';
+  return (
+    <Svg pointerEvents="none" style={[StyleSheet.absoluteFill, { zIndex: -1 }]} width="100%" height="100%">
+      <Defs>
+        <LinearGradient id="heroBg" x1="0" y1="0" x2="1" y2="1">
+          <Stop offset="0" stopColor={over ? '#2A1912' : '#1C2113'} />
+          <Stop offset="0.55" stopColor="#111316" />
+          <Stop offset="1" stopColor="#0B0C0E" />
+        </LinearGradient>
+        <RadialGradient id="heroGlow" cx="0.27" cy="0.36" rx="0.55" ry="0.42" fx="0.27" fy="0.36">
+          <Stop offset="0" stopColor={glow} stopOpacity={0.26} />
+          <Stop offset="1" stopColor={glow} stopOpacity={0} />
+        </RadialGradient>
+        <RadialGradient id="heroGlow2" cx="1" cy="0" rx="0.55" ry="0.4" fx="1" fy="0">
+          <Stop offset="0" stopColor="#3FD8A4" stopOpacity={0.2} />
+          <Stop offset="1" stopColor="#3FD8A4" stopOpacity={0} />
+        </RadialGradient>
+        <RadialGradient id="heroGlow3" cx="0.95" cy="1" rx="0.6" ry="0.35" fx="0.95" fy="1">
+          <Stop offset="0" stopColor="#8FA2FF" stopOpacity={0.16} />
+          <Stop offset="1" stopColor="#8FA2FF" stopOpacity={0} />
+        </RadialGradient>
+      </Defs>
+      <Rect width="100%" height="100%" fill="url(#heroBg)" />
+      <Rect width="100%" height="100%" fill="url(#heroGlow)" />
+      <Rect width="100%" height="100%" fill="url(#heroGlow2)" />
+      <Rect width="100%" height="100%" fill="url(#heroGlow3)" />
+    </Svg>
+  );
+}
+
+function HeroStat({ icon, color, label, value }: { icon: IconName; color: string; label: string; value: number | null }) {
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.07)', borderRadius: 14, paddingHorizontal: 10, paddingVertical: 8 }}>
+      <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: `${color}26`, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={icon} size={14} color={color} />
+      </View>
+      <View style={{ flex: 1 }}>
+        <T w="semibold" size={10} color="#A9AEB6">{label}</T>
+        {value === null ? <T w="extrabold" size={16} color="#fff">—</T> : <CountUp w="extrabold" size={16} color="#fff" value={value} format={fmt} />}
+      </View>
     </View>
   );
 }
@@ -337,7 +407,7 @@ function HeroStat({ dot, label, value }: { dot: string; label: string; value: nu
 function MacroRing({ label, v, max, color, delay }: { label: string; v: number; max: number; color: string; delay: number }) {
   return (
     <View style={{ flex: 1, alignItems: 'center', gap: 6 }} accessible accessibilityLabel={`${label} ${Math.round(v)} of ${max} grams`}>
-      <Ring size={62} stroke={7} progress={max ? v / max : 0} color={color} track="rgba(255,255,255,0.09)" delay={delay}>
+      <Ring size={58} stroke={6} progress={max ? v / max : 0} color={color} track="rgba(255,255,255,0.09)" delay={delay}>
         <T w="extrabold" size={13} color="#fff">{Math.round(v)}</T>
       </Ring>
       <View style={{ alignItems: 'center' }}>

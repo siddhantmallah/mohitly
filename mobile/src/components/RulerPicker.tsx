@@ -82,8 +82,8 @@ export function RulerPicker({ label, value, min, max, step = 1, unit, onChange, 
         {/* centre marker */}
         <View pointerEvents="none" style={{ position: 'absolute', left: width / 2 - 1.5, top: 0, width: 3, height: 40, borderRadius: 2, backgroundColor: accent }} />
         {/* fade the edges */}
-        <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 28, backgroundColor: 'rgba(255,255,255,0.7)' }} />
-        <View pointerEvents="none" style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 28, backgroundColor: 'rgba(255,255,255,0.7)' }} />
+        <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, bottom: 0, width: 28, backgroundColor: C.card, opacity: 0.7 }} />
+        <View pointerEvents="none" style={{ position: 'absolute', right: 0, top: 0, bottom: 0, width: 28, backgroundColor: C.card, opacity: 0.7 }} />
       </View>
     </View>
   );
