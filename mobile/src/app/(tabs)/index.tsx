@@ -399,8 +399,8 @@ function ReadinessCard() {
       )}
       <View style={{ flex: 1, gap: 2 }}>
         <Label>Morning readiness</Label>
-        <T w="extrabold" size={18}>{r ? r.title : 'Not enough data yet'}</T>
-        <T w="semibold" size={11} color={C.muted} numberOfLines={1}>{r ? top?.detail ?? r.advice : 'Wear your band to bed for a daily score'}</T>
+        <T w="extrabold" size={18}>{r ? r.title : Object.keys(state.sleep).length ? 'Waiting for last night' : 'Not enough data yet'}</T>
+        <T w="semibold" size={11} color={C.muted} numberOfLines={1}>{r ? top?.detail ?? r.advice : Object.keys(state.sleep).length ? 'Last night has not synced yet: open your band’s app' : 'Wear your band to bed for a daily score'}</T>
       </View>
       <Icon name="chevron" size={16} color={C.navIdle} />
     </PressScale>

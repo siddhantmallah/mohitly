@@ -31,9 +31,11 @@ export default function ReadinessScreen() {
 
         {!r ? (
           <Card tone="ink" style={{ gap: 10, padding: 20 }}>
-            <T w="extrabold" size={20} color="#fff">Not enough data yet</T>
+            <T w="extrabold" size={20} color="#fff">{Object.keys(state.sleep).length ? 'Waiting for last night' : 'Not enough data yet'}</T>
             <T size={13} color="#C9CDD2" style={{ lineHeight: 19 }}>
-              Readiness needs last night’s sleep or this morning’s resting heart rate. Wear your band to bed and sync it, or log your sleep on the Sleep screen.
+              {Object.keys(state.sleep).length
+                ? 'Your band has not sent last night’s sleep to the phone yet. Open your band’s app (Zepp, Huawei Health or Fitbit) so it syncs, then tap the refresh button at the top of Today. You can also log the night yourself on the Sleep screen.'
+                : 'Readiness needs last night’s sleep or this morning’s resting heart rate. Wear your band to bed and sync it, or log your sleep on the Sleep screen.'}
             </T>
           </Card>
         ) : (
