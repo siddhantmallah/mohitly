@@ -51,9 +51,9 @@ export default function FutureYou() {
           <>
             <Appear index={0}>
               <Card tone="ink" style={{ padding: 18, gap: 14 }}>
-                <View style={{ flexDirection: 'row', gap: 10 }}>
+                <View style={{ flexDirection: 'row', backgroundColor: 'rgba(255,255,255,0.05)', borderRadius: 16, paddingVertical: 10 }}>
                   {[['Today', f.start], ['In 4 weeks', f.current.points[4]], [`In ${WEEKS} weeks`, f.current.points[WEEKS]]].map(([l, v], i) => (
-                    <View key={l as string} style={{ flex: 1, alignItems: i ? 'center' : 'flex-start' }}>
+                    <View key={l as string} style={{ flex: 1, alignItems: 'center', borderLeftWidth: i ? 1 : 0, borderLeftColor: 'rgba(255,255,255,0.08)' }}>
                       <T w="semibold" size={11} color="#A9AEB6">{l as string}</T>
                       <T w="extrabold" size={i === 2 ? 26 : 22} color={i === 2 ? COLORS.current : '#fff'}>{(v as number).toFixed(1)}</T>
                       <T w="semibold" size={10} color="#A9AEB6">kg</T>
