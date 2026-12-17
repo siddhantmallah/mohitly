@@ -5,9 +5,9 @@ Everything for Play Console, checked against its forms on 17 December 2026. Imag
 This page describes the app as it is now: Google sign-in and ads **on**, Mohitly Pro **off** (see [accounts.md](accounts.md)).
 When Pro is switched on, also use **When Pro goes on sale** at the end.
 
-**Saved in Play Console, nothing sent for review (17 December 2026), 9 of 11 setup steps:** Privacy policy, Ads, Sign in details,
-Content rating, Target audience, Data safety, Advertising ID, Government apps, Financial features, and the category with contact details. The store
-listing is a draft. Still to do: Health, and finishing the store listing.
+**Saved in Play Console, nothing sent for review (17 December 2026), 10 of 11 setup steps:** Privacy policy, Ads, Sign in details,
+Content rating, Target audience, Data safety, Advertising ID, Government apps, Financial features, the category with contact details, and the store
+listing. Still to do: Health.
 
 **Decide first**
 
@@ -81,6 +81,9 @@ Mohitly is not a medical device and does not diagnose, treat, cure, or prevent a
 | App icon, 512 × 512 | `icon-512.png` |
 | Feature graphic, 1024 × 500 | `feature-1024x500.png` |
 | Phone screenshots, 1080 × 1920 | `phone-1.png` to `phone-8.png` |
+
+AI asset declaration: "Don't label assets". The graphics are plain shapes and real app screens drawn by code, the food photos are real,
+and no image generator was used. Answer it again if that changes.
 
 All screenshots use made-up data. Remade on 17 December 2026 from version 1.4.0.
 
