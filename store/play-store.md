@@ -5,9 +5,10 @@ Everything for Play Console, checked against its forms on 17 December 2026. Imag
 This page describes the app as it is now: Google sign-in and ads **on**, Mohitly Pro **off** (see [accounts.md](accounts.md)).
 When Pro is switched on, also use **When Pro goes on sale** at the end.
 
-**Saved in Play Console, nothing sent for review (17 December 2026), 10 of 11 setup steps:** Privacy policy, Ads, Sign in details,
-Content rating, Target audience, Data safety, Advertising ID, Government apps, Financial features, the category with contact details, and the store
-listing. Still to do: Health.
+**Saved in Play Console, nothing sent for review (17 December 2026), all setup steps done:** Privacy policy, Ads, Sign in details,
+Content rating, Target audience, Data safety, Advertising ID, Government apps, Financial features, Health apps, the category with contact
+details, and the store listing. Before sending it for review: an answer on the account type, written permission for the food data,
+Google sign-in published, and a signed release in a closed test.
 
 **Decide first**
 
@@ -15,7 +16,8 @@ listing. Still to do: Health.
    Play support, and list the medical features below in the question.
 2. **Health form.** Google says to declare every health feature in the app. Mohitly's medical ones are blood sugar and blood
    pressure readings with reference ranges, lab report notes, health conditions in the profile, a diabetes risk score, and
-   reminders people can use for medicine. Either declare them, or take them out of the Play version.
+   reminders people can use for medicine. They are declared. If Play says a personal account is not enough,
+   move to an organisation account, or take them out of the Play version and change the form.
 
 ## Store listing
 
