@@ -5,9 +5,10 @@ Everything for Play Console, checked against its forms on 17 December 2026. Imag
 This page describes the app as it is now: Google sign-in and ads **on**, Mohitly Pro **off** (see [accounts.md](accounts.md)).
 When Pro is switched on, also use **When Pro goes on sale** at the end.
 
-**Saved in Play Console, nothing sent for review (17 December 2026), 7 of 11 setup steps:** Privacy policy, Ads, Sign in details,
-Target audience, Data safety, Advertising ID, Government apps and Financial features. The store listing is a draft. Still to do: Content
-rating, Health, app category with contact details, and finishing the store listing.
+**Saved in Play Console, nothing sent for review (17 December 2026), 8 of 11 setup steps:** Privacy policy, Ads, Sign in details,
+Target audience, Data safety, Advertising ID, Government apps, Financial features, and the category with contact details. The store
+listing is a draft. Still to do: Content rating (the owner must accept the rating body's terms first), Health, and finishing the
+store listing.
 
 **Decide first**
 
@@ -71,7 +72,7 @@ Mohitly is not a medical device and does not diagnose, treat, cure, or prevent a
 
 **Category:** Health & Fitness
 **Tags:** Calorie counter, Nutrition
-**Contact email:** yours to choose; Google shows it publicly. Website: https://siddhantmallah.github.io/mohitly/
+**Contact email:** set in Play Console; Google shows it publicly. Website: https://siddhantmallah.github.io/mohitly/
 **Privacy policy:** https://siddhantmallah.github.io/mohitly/privacy.html
 
 ## Images
