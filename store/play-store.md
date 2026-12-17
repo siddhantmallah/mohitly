@@ -211,37 +211,37 @@ never used for ads, and no ad is shown on a health screen.
   - Write to the corresponding author (Aswathy Vijayakumar, address in the paper), copying Lindsay Jaacks. Two other apps asked on
     GitHub in August and November 2026 and had no reply there by 17 December 2026.
 
-### Health data permissions (asked after the upload, not filled in yet)
+### Health data permissions (asked after the upload, saved 17 December 2026)
 
 One answer for each reading Mohitly takes from Health Connect. Read only; connecting is optional.
 
 **READ_ACTIVE_CALORIES_BURNED**
 
-Shows calories burned today next to calories eaten. If someone burns clearly more than their daily plan already assumes, Mohitly raises that day's calorie budget to match. The data stays on the phone, plus the person's own Google Drive if they choose to sign in. It is never used for ads, sold or sent to the developer.
+Shows calories burned today next to calories eaten. If someone burns clearly more than their daily plan already assumes, Mohitly raises that day's calorie budget to match. The data stays on the phone, plus the person's own Google Drive if they choose to sign in, or a backup they save to a folder they pick. It is never used for ads, sold or sent to the developer.
 
 **READ_STEPS**
 
-Shows today's steps against a daily goal, the week's steps, and averages in weekly, monthly and yearly reports. Steps also feed the body report and the morning readiness score. The data stays on the phone, plus the person's own Google Drive if they choose to sign in. It is never used for ads, sold or sent to the developer.
+Shows today's steps against a daily goal, the week's steps, and averages in weekly, monthly and yearly reports. Steps also feed the body report and the morning readiness score. The data stays on the phone, plus the person's own Google Drive if they choose to sign in, or a backup they save to a folder they pick. It is never used for ads, sold or sent to the developer.
 
 **READ_SLEEP**
 
-Shows last night's sleep, its stages and a sleep score, with the week's nights side by side. Sleep is also part of the morning readiness score. The data stays on the phone, plus the person's own Google Drive if they choose to sign in. It is never used for ads, sold or sent to the developer.
+Shows last night's sleep, its stages and a sleep score, with the week's nights side by side. Sleep is also part of the morning readiness score. The data stays on the phone, plus the person's own Google Drive if they choose to sign in, or a backup they save to a folder they pick. It is never used for ads, sold or sent to the developer.
 
 **READ_BLOOD_PRESSURE**
 
-Shows the latest blood pressure reading with its history and a standard reference range, so people don't have to type it in. It is also listed in the body report. Mohitly does not diagnose and tells people to see a doctor about high readings. The data stays on the phone, plus the person's own Google Drive if they choose to sign in. It is never used for ads, sold or sent to the developer.
+Shows the latest blood pressure reading and where it falls against standard ranges, so people don't have to type it in. The body report shows the average of recent readings. Mohitly does not diagnose and tells people to show a doctor high readings. The data stays on the phone, plus the person's own Google Drive if they choose to sign in, or a backup they save to a folder they pick. It is never used for ads, sold or sent to the developer.
 
 **READ_HEART_RATE**
 
-Shows today's average heart rate and heart rate during sleep, which is part of the sleep details and the morning readiness score. The data stays on the phone, plus the person's own Google Drive if they choose to sign in. It is never used for ads, sold or sent to the developer.
+Shows today's heart rate and its average, and the lowest and average heart rate during sleep. If there is no resting heart rate, the lowest rate during sleep is used in the morning readiness score. The data stays on the phone, plus the person's own Google Drive if they choose to sign in, or a backup they save to a folder they pick. It is never used for ads, sold or sent to the developer.
 
 **READ_OXYGEN_SATURATION**
 
-Shows the latest blood oxygen reading, and the overnight average in the sleep details, with a note when it is low. The data stays on the phone, plus the person's own Google Drive if they choose to sign in. It is never used for ads, sold or sent to the developer.
+Shows the latest blood oxygen reading, and the overnight average in the sleep details, with a note when it is low. The data stays on the phone, plus the person's own Google Drive if they choose to sign in, or a backup they save to a folder they pick. It is never used for ads, sold or sent to the developer.
 
 **READ_RESTING_HEART_RATE**
 
-Shows resting heart rate and compares it with the person's own usual level. A clear rise lowers the morning readiness score and suggests an easier day. The data stays on the phone, plus the person's own Google Drive if they choose to sign in. It is never used for ads, sold or sent to the developer.
+Shows resting heart rate and compares it with the person's own usual level. A clear rise lowers the morning readiness score and suggests an easier day. The data stays on the phone, plus the person's own Google Drive if they choose to sign in, or a backup they save to a folder they pick. It is never used for ads, sold or sent to the developer.
 
 ## The signed version for Play
 
