@@ -5,8 +5,9 @@ Everything for Play Console, checked against its forms on 17 December 2026. Imag
 This page describes the app as it is now: Google sign-in and ads **on**, Mohitly Pro **off** (see [accounts.md](accounts.md)).
 When Pro is switched on, also use **When Pro goes on sale** at the end.
 
-**Saved in Play Console as drafts, nothing sent:** the store listing with its images, and Data safety. The other nine declarations are
-not started. Data safety can only be submitted after Privacy policy and Target audience.
+**Saved in Play Console, nothing sent for review (17 December 2026):** Privacy policy, Ads, Advertising ID, Government apps and
+Financial features. The store listing and Data safety are drafts. Still open: Sign in details, Target audience (locked until Sign in
+details is done), Content ratings and Health apps. Data safety can only be submitted after Target audience.
 
 **Decide first**
 
@@ -89,7 +90,7 @@ All screenshots use made-up data. Remade on 17 December 2026 from version 1.4.0.
 |---|---|
 | Privacy policy | https://siddhantmallah.github.io/mohitly/privacy.html |
 | Ads | Yes, the app contains ads |
-| Sign in details | **Yes** (the form counts Google sign-in as restricted). Text for reviewers is below |
+| Sign in details | **Undecided.** "No" fits its own line "no account sign in required and no content requires payment". "Yes" lists Google sign-in, but forces a tick that the details give full access to every feature, which needs a working test Google account for the Drive copy. Google's help pages do not cover optional sign-in. Text for reviewers, if Yes, is below |
 | Content rating | Type: an app that is not a game, social app or browser. No violence, sexual content, strong language, drugs, gambling, contact between users, location sharing or digital purchases |
 | Target audience | 18 and over only. Not made to appeal to children |
 | Advertising ID | No. The app removes that permission |
@@ -99,12 +100,12 @@ All screenshots use made-up data. Remade on 17 December 2026 from version 1.4.0.
 
 Text for reviewers:
 
-> No account is needed. On the sign-in screen tap "Continue without an account"; every feature works. Google sign-in is optional
-> and only keeps a copy of the diary in the person's own Google Drive. Any Google account can be used. Steps, sleep and heart
-> data appear only if Health Connect on the phone has data.
+> No account is needed. On the sign-in screen tap "Continue without an account"; everything works that way except the
+> optional backup: signing in with Google only keeps a copy of the diary in the person's own Google Drive. Nothing in the app is
+> paid. Steps, sleep and heart data appear only if Health Connect on the phone has data.
 
-"Any Google account" is true only after **Google Auth Platform, Audience, Publish app**. Do that before sending the app for review,
-or reviewers cannot sign in.
+Google sign-in works for everyone only after **Google Auth Platform, Audience, Publish app**. Do that before sending the app for
+review.
 
 ## Data safety
 
