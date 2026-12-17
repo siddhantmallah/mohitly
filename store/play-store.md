@@ -264,6 +264,25 @@ needs a higher code. Download about 127 MB, 64-bit ARM phones only, Android 8 an
 > their own reminders, for example for medicine. It is not a medical device, does not diagnose or treat, and is not for
 > healthcare professionals. Does this app need an organisation account, or can I publish it from my personal account?
 
+**Sent on 17 December 2026** through Play Console, Help. Google says it answers by email within 2 business days, sometimes longer.
+
+Google's AI assistant answered first, with a warning that it can make mistakes: an app that is only health and fitness may stay on a
+personal account, but condition management, the risk score and lab tracking need an organisation account.
+
+What Google's help pages say, read the same day:
+
+- "Health apps, such as Medical apps and Human Subjects Research apps" must be published by an organisation
+  ([requirements](https://support.google.com/googleplay/android-developer/answer/10788890)).
+- The form lists "Diseases and Conditions Management" and "Medication and Treatment Management", both ticked for Mohitly, under
+  Medical ([form help](https://support.google.com/googleplay/android-developer/answer/14738291)).
+- An organisation account needs a D-U-N-S number, and a phone number and website for the organisation
+  ([details](https://support.google.com/googleplay/android-developer/answer/13628312)).
+- An app can move to another account with its users and ratings, but test groups do not move
+  ([transfer](https://support.google.com/googleplay/android-developer/answer/6230247)). So settle this before the 12-tester test.
+
+Two ways forward if support agrees: an organisation account, or a Play version without the medical features (the form must then be
+changed to match).
+
 ## When Pro goes on sale
 
 - Description: mark Menu helper and Calorie bank "(Pro)", change the reports line to "Weekly reports, and monthly and yearly ones with
