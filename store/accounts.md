@@ -4,7 +4,7 @@
 
 | Feature | State |
 |---|---|
-| Google sign-in | Works in the copy from Play, as reported by the owner. Status **Testing**: only listed test users can sign in. Every scope is non-sensitive and there is no logo |
+| Google sign-in | Works in the copy from Play, as reported by the owner. Status **In production** since 17 December 2026: anyone with a Google account can sign in. Google needs no check of the data access. The name is not shown at sign-in until the branding is verified |
 | Ads | App, banner and European consent message made, and switched on in the code. AdMob limits ads until the app is in a store and reviewed |
 | Play Console | Private draft of Mohitly exists. Store forms saved and a signed build made. Uploaded to a private internal test. 12 testers for 14 days still to do |
 | Mohitly Pro | Not set up. Every Pro feature stays free |
@@ -49,13 +49,13 @@ Before launch:
   - Android 17 and up, classical key: `F2:E4:88:9A:CA:DB:91:BB:95:E1:D4:CB:8E:94:5D:49:98:5C:2E:39`
   - Android 17 and up, post-quantum key: `1A:72:CD:9A:56:A3:33:2B:DB:F4:7D:C3:CD:3B:B5:89:1C:A5:12:74`
   - The third key, which Google's help page says is for Android 16 and below: `80:30:57:C7:CD:AA:4D:27:BB:BD:D5:51:C4:89:DB:67:21:7B:5F:D1`
-- While the status is **Testing**, only listed test users (up to 100) can sign in, and each sign-in lasts 7 days. Change it with
-  **Audience, Publish app**.
+- Done on 17 December 2026: **Audience, Publish app**. Before that, only listed test users could sign in, for 7 days at a time.
 - Under **Branding**, Google requires these for a published app:
   - Home page: https://siddhantmallah.github.io/mohitly/
   - Privacy policy: https://siddhantmallah.github.io/mohitly/privacy.html
 
-  Showing the app's name and logo at sign-in also needs Google to verify the site is yours.
+  Showing the app's name at sign-in also needs **Branding, Verify branding**, and Google to know the site is yours. Not done yet.
+  Adding a logo starts a longer check, so leave it out for now.
 
 "Developer error" or code 10 on the phone means the package name or SHA-1 does not match.
 

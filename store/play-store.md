@@ -8,7 +8,7 @@ When Pro is switched on, also use **When Pro goes on sale** at the end.
 **Saved in Play Console, nothing sent for review (17 December 2026), all setup steps done:** Privacy policy, Ads, Sign in details,
 Content rating, Target audience, Data safety, Advertising ID, Government apps, Financial features, Health apps, the category with contact
 details, and the store listing. Before sending it for review: an answer on the account type, written permission for the food data,
-Google sign-in published, and a signed release in a closed test.
+and a closed test with 12 testers. Google sign-in is published.
 
 **Decide first**
 
@@ -109,8 +109,7 @@ Text for reviewers:
 > optional backup: signing in with Google only keeps a copy of the diary in the person's own Google Drive. Nothing in the app is
 > paid. Steps, sleep and heart data appear only if Health Connect on the phone has data.
 
-Google sign-in works for everyone only after **Google Auth Platform, Audience, Publish app**. Do that before sending the app for
-review.
+Google sign-in has been open to everyone since 17 December 2026.
 
 ## Data safety
 
