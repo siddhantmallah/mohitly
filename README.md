@@ -146,7 +146,7 @@ A direct Huawei Health Kit link (cloud REST API) needs Huawei developer approval
 
 The diary is one JSON file in the app's private storage, written to a second file first and then swapped in
 (`mobile/src/lib/storage.ts`). Android's automatic cloud backup is off. Backup & restore writes `mohitly-backup.json` and a
-`mohitly-photos` folder to a folder the user picks. Privacy policy: [docs/privacy.html](docs/privacy.html), built from
+`mohitly-photos` folder to a folder the user picks. Privacy policy: [web page](https://siddhantmallah.github.io/mohitly/privacy.html) (docs/privacy.html), built from
 `mobile/src/data/privacy.ts` with `node scripts/privacy-page.mjs`.
 
 INDB counts all the frying oil in some recipes as eaten (one samosa came out at 814 kcal). `build_app_foods.py` replaces it

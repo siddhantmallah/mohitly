@@ -17,7 +17,7 @@ the app, so they may be in this public repository. Never put a client **secret**
 1. Open https://console.cloud.google.com and create a project called Mohitly.
 2. **APIs & Services, Library**: turn on **Google Drive API**.
 3. **Google Auth Platform** (the consent screen): app name Mohitly, your support email, audience **External**. Under **Data
-   access** add the scope `https://www.googleapis.com/auth/drive.appdata`. Link the privacy policy page.
+   access** add the scope `https://www.googleapis.com/auth/drive.appdata`. Link the privacy policy: https://siddhantmallah.github.io/mohitly/privacy.html
 4. **Clients**: create
    - one of type **Web application** (no addresses needed). Copy its client ID into `GOOGLE_WEB_CLIENT_ID`. Leave the secret.
    - one of type **Android** for the GitHub version: package `com.mohitly.app`, and the SHA-1 of the Expo signing key
