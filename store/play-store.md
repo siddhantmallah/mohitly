@@ -1,9 +1,17 @@
 # Mohitly on Google Play
 
-Everything to paste into Play Console. Images are in this folder.
+Everything for Play Console, checked against its forms on 17 December 2026. Images are in this folder.
 
-This page describes the app **with** Google sign-in, ads and Pro switched on (see [accounts.md](accounts.md)). If one of them is
-still off at release, remove its lines.
+This page describes the app as it is now: Google sign-in and ads **on**, Mohitly Pro **off** (see [accounts.md](accounts.md)).
+When Pro is switched on, also use **When Pro goes on sale** at the end.
+
+**Decide first**
+
+1. **Account type.** Google says "health apps, such as medical apps" need an organisation account. This account is personal. Ask
+   Play support, and list the medical features below in the question.
+2. **Health form.** Google says to declare every health feature in the app. Mohitly's medical ones are blood sugar and blood
+   pressure readings with reference ranges, lab report notes, health conditions in the profile, a diabetes risk score, and
+   reminders people can use for medicine. Either declare them, or take them out of the Play version.
 
 ## Store listing
 
@@ -25,7 +33,7 @@ EAT
 • Snap & Count: recognises about 100 common Indian dishes, on the phone
 • Your usual: log the meals you often have in one tap
 • What to eat next: a plate that fits the calories and protein you have left
-• Menu helper (Pro): photograph a restaurant menu and see which dishes fit today
+• Menu helper: photograph a restaurant menu and see which dishes fit today
 • Portion guide: what a katori, a roti and a ladle hold
 • Chai and sugar: added sugar and caffeine through the day
 
@@ -34,14 +42,14 @@ REACH YOUR GOAL
 • Body report: what your numbers say and what to change first
 • Reminders for meals, water, weigh-ins and your own
 • Weekly check-in: compares what you ate with your weigh-ins and corrects your plan
-• Calorie bank (Pro): save a little each day for a wedding or festival
+• Calorie bank: save a little each day for a wedding or festival
 • Fasting timer: Navratri, Ekadashi, Ramadan, 16:8 and more
 
 KNOW YOUR BODY
 • Steps, heart rate, sleep, blood oxygen and blood pressure from your band, through Health Connect
 • Sleep score and morning readiness
 • A place for blood sugar, weight and lab reports
-• Weekly reports, and monthly and yearly ones with Pro
+• Weekly, monthly and yearly reports
 
 PRIVATE
 • No account needed. Sign in with Google only if you want your diary back on a new phone
@@ -49,8 +57,7 @@ PRIVATE
 • Your health data is never used for ads
 • Make your own backup to a folder you choose, or erase everything in one tap
 
-FREE AND PRO
-Mohitly is free with a few ads. Mohitly Pro is an optional subscription, monthly or yearly, that removes ads and adds Your patterns, Future you, Menu helper, Calorie bank, and monthly and yearly reports. It renews until you cancel in Google Play.
+Mohitly is free, with a few ads. No ad is shown on a health screen.
 
 Band data needs Health Connect and an app from your band that shares with it, such as Zepp for Amazfit, Samsung Health or Fitbit. What is shared depends on that app.
 
@@ -60,7 +67,7 @@ Mohitly is not a medical device and does not diagnose, treat, cure, or prevent a
 
 **Category:** Health & Fitness
 **Tags:** Calorie counter, Nutrition
-**Contact email:** yours to choose; Google shows it publicly
+**Contact email:** yours to choose; Google shows it publicly. Website: https://siddhantmallah.github.io/mohitly/
 **Privacy policy:** https://siddhantmallah.github.io/mohitly/privacy.html
 
 ## Images
@@ -71,22 +78,36 @@ Mohitly is not a medical device and does not diagnose, treat, cure, or prevent a
 | Feature graphic, 1024 × 500 | `feature-1024x500.png` |
 | Phone screenshots, 1080 × 1920 | `phone-1.png` to `phone-8.png` |
 
-All screenshots use made-up data.
+All screenshots use made-up data. Remade on 17 December 2026 from version 1.4.0.
 
 ## App content
 
-| Question | Answer |
+| Form | Answer |
 |---|---|
-| Ads | Yes |
-| App access | All free features work without signing in. For Pro, give reviewers a licence tester account or a promo code |
-| Target age | 18 and over |
-| Content rating | Health/utility app; no violence, sexual content, gambling, or contact between users |
-| News app, government app, financial features | No |
+| Privacy policy | https://siddhantmallah.github.io/mohitly/privacy.html |
+| Ads | Yes, the app contains ads |
+| Sign in details | **Yes** (the form counts Google sign-in as restricted). Text for reviewers is below |
+| Content rating | Type: an app that is not a game, social app or browser. No violence, sexual content, strong language, drugs, gambling, contact between users, location sharing or digital purchases |
+| Target audience | 18 and over only. Not made to appeal to children |
+| Advertising ID | No. The app removes that permission |
+| Government app | No |
+| Financial features | My app doesn't provide any financial features |
+| Health apps | See below |
+
+Text for reviewers:
+
+> No account is needed. On the sign-in screen tap "Continue without an account"; every feature works. Google sign-in is optional
+> and only keeps a copy of the diary in the person's own Google Drive. Any Google account can be used. Steps, sleep and heart
+> data appear only if Health Connect on the phone has data.
+
+"Any Google account" is true only after **Google Auth Platform, Audience, Publish app**. Do that before sending the app for review,
+or reviewers cannot sign in.
 
 ## Data safety
 
 Play counts data as collected when it leaves the phone, whoever receives it. With sign-in on, the diary is copied to the person's
-own Google Drive, so the cautious answer is to declare it. Google's libraries are declared too:
+own Google Drive. Google's help page may exempt uploads to a person's own cloud account, but Mohitly itself makes and reads that copy,
+so the cautious answer is to declare it. Google's libraries are declared too:
 [ads](https://developers.google.com/admob/android/privacy/play-data-disclosure) and
 [ML Kit](https://developers.google.com/ml-kit/android-data-disclosure). Read both pages again before submitting; they change.
 
@@ -99,7 +120,6 @@ own Google Drive, so the cautious answer is to declare it. Google's libraries ar
 | Personal info: Name, Email address, User IDs | Collected, not shared, optional. Purpose: App functionality, Account management |
 | Health and fitness: Health info, Fitness info | Collected, not shared, optional. Purpose: App functionality (the copy in the person's Drive). **Never** tick Advertising |
 | Photos | Collected, not shared, optional. Purpose: App functionality (same copy) |
-| Financial info: Purchase history | Check with Play's help: Google Play takes the payment and the app only reads whether Pro is active |
 | Location: Approximate location | Collected and shared (ads, from the IP address). Purpose: Advertising, Analytics, Fraud prevention |
 | App activity: App interactions | Collected and shared (ads). Same purposes |
 | App info and performance: Crash logs, Diagnostics | Collected and shared (ads), collected (ML Kit). Same purposes |
@@ -109,8 +129,21 @@ The app blocks the advertising ID permission, so in **App content, Advertising I
 
 ## Health apps declaration
 
-Tick: **Nutrition and weight management**, **Activity and fitness**, **Sleep management**. Not a medical device, not a research study.
-The names in the form may differ slightly.
+Google's rule is to declare all health features, not only the main purpose
+([help page](https://support.google.com/googleplay/android-developer/answer/14738291)).
+
+| Box in the form | Tick | Because |
+|---|---|---|
+| Activity and fitness | Yes | Steps, active calories, heart rate, weight |
+| Nutrition and weight management | Yes | The food diary and the calorie plan |
+| Sleep management | Yes | Sleep stages and score |
+| Diseases and conditions management | Yes | Blood sugar, blood pressure, lab reports, conditions in the profile, diabetes risk score |
+| Medication and treatment management | Yes, to be safe | Own reminders, which the app suggests for medicine. Google's wording includes medication reminders |
+| Medical device apps | No | Not a regulated medical device |
+| Clinical decision support, research, the rest | No | Not for professionals and not a study |
+
+The two medical boxes may bring the organisation-account rule into play. Leaving them out while the features are in the app would be
+an untrue declaration.
 
 Reason for each Health Connect type (all read-only):
 
@@ -144,13 +177,12 @@ never used for ads, and no ad is shown on a health screen.
 
 ## Steps in Play Console
 
-1. Create the developer account. Google asks for a one-time fee and identity checks.
-   - Choose the type with care. Google says health apps "such as medical apps and human subjects research apps" need an
-     organisation account, which needs a D-U-N-S number. It does not say whether a calorie and fitness app counts, so ask
-     Play support before paying: https://support.google.com/googleplay/android-developer/answer/13634885
+1. The developer account exists (personal) and so does a private draft of Mohitly. Open questions:
+   - Account type: see **Decide first**. The rule:
+     https://support.google.com/googleplay/android-developer/answer/13634885
    - A personal account must first run a closed test with at least 12 people who stay opted in for 14 days in a row:
      https://support.google.com/googleplay/android-developer/answer/14151465
-2. Create the app, then fill in the store listing and app content from this page.
+2. Fill in the store listing and app content from this page.
 3. App signing: the GitHub version is signed with the key in the Expo account. If Google makes a new key, people who
    installed from GitHub must uninstall before they can use the Play version, and would need a backup first. To avoid that,
    pick "Use a different key" and upload the existing one. This can't be changed easily after the first release.
@@ -161,3 +193,22 @@ never used for ads, and no ad is shown on a health screen.
 
 - **Food data licence.** Most dishes come from the Indian Nutrient Databank (INDB). Its repository has no licence, so ask
   the authors for written permission to use it in an app. The USDA foods are public domain.
+
+## Question for Play support
+
+> I have a personal developer account and want to publish Mohitly (com.mohitly.app), a calorie counter and food diary for adults.
+> It also reads steps, heart rate, sleep, blood oxygen and blood pressure from Health Connect (read only), and lets people note
+> blood sugar, blood pressure, lab results and health conditions, see a diabetes risk score from a published questionnaire, and set
+> their own reminders, for example for medicine. It is not a medical device, does not diagnose or treat, and is not for
+> healthcare professionals. Does this app need an organisation account, or can I publish it from my personal account?
+
+## When Pro goes on sale
+
+- Description: mark Menu helper and Calorie bank "(Pro)", change the reports line to "Weekly reports, and monthly and yearly ones with
+  Pro", and replace the "Mohitly is free" line with:
+
+  > Mohitly is free with a few ads. Mohitly Pro is an optional subscription, monthly or yearly, that removes ads and adds Your
+  > patterns, Future you, Menu helper, Calorie bank, and monthly and yearly reports. It renews until you cancel in Google Play.
+- Sign in details: give reviewers a licence tester account or a promo code for Pro.
+- Content rating: answer Yes to digital purchases.
+- Data safety, Purchase history: check Play's help. Google Play takes the payment and the app only reads whether Pro is active.
