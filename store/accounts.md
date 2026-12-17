@@ -45,7 +45,7 @@ Menu names are from Google's guides, read on 17 December 2026.
 Before launch:
 
 - Play Store version: Play signs new apps with its own set of keys, so add one Android client for each (**Protected with Play, App
-  signing** in Play Console). Not added yet:
+  signing** in Play Console). All three added on 17 December 2026 as "Mohitly Play (...)":
   - Android 17 and up, classical key: `F2:E4:88:9A:CA:DB:91:BB:95:E1:D4:CB:8E:94:5D:49:98:5C:2E:39`
   - Android 17 and up, post-quantum key: `1A:72:CD:9A:56:A3:33:2B:DB:F4:7D:C3:CD:3B:B5:89:1C:A5:12:74`
   - The third key, which Google's help page says is for Android 16 and below: `80:30:57:C7:CD:AA:4D:27:BB:BD:D5:51:C4:89:DB:67:21:7B:5F:D1`
