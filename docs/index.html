@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mohitly: calories and health for Indian food</title>
+<meta name="description" content="Mohitly is a free Android app that counts calories in Indian food from a photo, and brings your sleep, steps and heart readings into one diary that stays on your phone.">
+<meta property="og:title" content="Mohitly">
+<meta property="og:description" content="Photograph your plate and get the calories. Built around Indian food, with a diary that stays on your phone.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://siddhantmallah.github.io/mohitly/">
+<link rel="canonical" href="https://siddhantmallah.github.io/mohitly/">
+<link rel="icon" type="image/png" href="site/icon.png">
+<meta name="theme-color" content="#d6f35b">
+<style>
+  @font-face { font-family: Manrope; font-weight: 500; font-display: swap; src: url(site/manrope-500.ttf) format("truetype"); }
+  @font-face { font-family: Manrope; font-weight: 800; font-display: swap; src: url(site/manrope-800.ttf) format("truetype"); }
+  :root { color-scheme: light dark; --lime: #d6f35b; --black: #0f1012; --bg: #f2f3f5; --card: #fff; --ink: #0f1012; --muted: #5b616a; --line: #dfe1e5; --link: #4c5f00; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #08090a; --card: #1a1c21; --ink: #f4f5f6; --muted: #a9aeb6; --line: #2b2e35; --link: #d6f35b; } }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 500 17px/1.6 Manrope, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  h1, h2, h3, strong, .btn { font-weight: 800; }
+  h1, h2, h3, p { margin: 0; }
+  h1 { font-size: clamp(40px, 6.4vw, 76px); line-height: 1.02; letter-spacing: -.035em; text-wrap: balance; }
+  h2 { font-size: clamp(28px, 3.6vw, 42px); line-height: 1.12; letter-spacing: -.025em; text-wrap: balance; }
+  h3 { font-size: 19px; line-height: 1.3; }
+  a { color: var(--link); text-underline-offset: 3px; }
+  a:focus-visible { outline: 3px solid currentColor; outline-offset: 4px; border-radius: 8px; }
+  img { display: block; max-width: 100%; height: auto; }
+  .wrap { width: min(1080px, 100% - 40px); margin: 0 auto; }
+
+  .hero { background: var(--lime); color: var(--black); overflow: hidden; }
+  .hero a { color: var(--black); }
+  nav { display: flex; align-items: center; gap: 24px; padding: 20px 0; font-size: 15px; }
+  nav .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; font-size: 20px; font-weight: 800; text-decoration: none; }
+  .hero .wrap > .top { display: grid; grid-template-columns: 1.1fr .9fr; gap: 48px; align-items: center; padding: 32px 0 0; }
+  .say { padding-bottom: 72px; display: grid; gap: 22px; justify-items: start; }
+  .say p { font-size: 20px; line-height: 1.5; max-width: 30em; }
+  .hero .btn, .btn { display: inline-flex; align-items: center; min-height: 58px; padding: 0 30px; border-radius: 29px; background: var(--black); color: var(--lime); text-decoration: none; font-size: 18px; transition: transform .18s; }
+  .btn:active { transform: scale(.97); }
+  .say .fine { font-size: 15px; }
+  .stage { position: relative; height: 560px; }
+  .stage svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .phone { border: 9px solid var(--black); border-radius: 44px; overflow: hidden; background: var(--black); }
+  .phone img { border-radius: 35px; width: 100%; }
+  .stage .phone { position: absolute; left: 50%; top: 36px; width: 290px; margin-left: -145px; }
+  .drop { animation: drift 11s ease-in-out infinite alternate; }
+  .drop:nth-child(2) { animation-duration: 14s; animation-delay: -5s; --x: -34px; --y: 30px; }
+  .drop:nth-child(3) { animation-duration: 9s; animation-delay: -3s; --x: 40px; --y: -36px; }
+  .drop:nth-child(4) { animation-duration: 12s; animation-delay: -8s; --x: -44px; --y: -24px; }
+  @keyframes drift { to { transform: translate(var(--x, 30px), var(--y, 26px)); } }
+  @media (prefers-reduced-motion: reduce) { .drop { animation: none; } html { scroll-behavior: auto; } .btn { transition: none; } }
+
+  section { padding: 88px 0 0; }
+  .row { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+  .row + .row { margin-top: 72px; }
+  .row .text { display: grid; gap: 16px; }
+  .row .text p { max-width: 32em; color: var(--muted); }
+  .row .phone { width: min(290px, 100%); margin: 0 auto; max-height: 520px; border-bottom: 0; border-radius: 44px 44px 0 0; }
+  .row .phone img { border-radius: 35px 35px 0 0; }
+  .shelf { border-bottom: 2px solid var(--line); }
+  .flip .text { order: 2; }
+
+  .more { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px 40px; margin-top: 36px; }
+  .more p { color: var(--muted); font-size: 16px; margin-top: 4px; }
+  .next { margin-top: 40px; padding-top: 22px; border-top: 2px solid var(--line); color: var(--muted); }
+  .next strong { color: var(--ink); }
+
+  .data { background: var(--card); border-radius: 36px; padding: 52px; display: grid; grid-template-columns: .8fr 1.2fr; gap: 48px; }
+  .data div { display: grid; gap: 16px; align-content: start; }
+
+  ol { margin: 32px 0 0; padding: 0; list-style: none; counter-reset: n; display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px; }
+  ol li { counter-increment: n; }
+  ol li::before { content: counter(n); display: grid; place-items: center; width: 44px; height: 44px; border-radius: 22px; background: var(--lime); color: var(--black); font-weight: 800; margin-bottom: 14px; }
+  ol p { color: var(--muted); font-size: 16px; margin-top: 4px; }
+  .get { display: flex; flex-wrap: wrap; align-items: center; gap: 18px 28px; margin-top: 36px; }
+  @media (prefers-color-scheme: dark) { section .btn { background: var(--lime); color: var(--black); } .row .phone { border-color: #30343c; background: #30343c; } }
+
+  footer.wrap { margin-top: 96px; border-top: 2px solid var(--line); padding: 32px 0 56px; color: var(--muted); font-size: 15px; display: grid; gap: 12px; }
+  footer p { max-width: 60em; }
+  footer .links { display: flex; flex-wrap: wrap; gap: 8px 24px; }
+
+  @media (max-width: 820px) {
+    .hero .wrap > .top, .row, .data { grid-template-columns: 1fr; gap: 32px; }
+    .say { padding-bottom: 0; }
+    .stage { height: 440px; }
+    .stage svg { left: -22%; width: 144%; }
+    .flip .text { order: 0; }
+    .more, ol { grid-template-columns: 1fr; gap: 26px; }
+    .row .phone { max-height: 420px; }
+    section { padding-top: 68px; }
+    .data { padding: 32px 24px; border-radius: 28px; }
+    nav { gap: 18px; }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <nav aria-label="Main">
+      <a class="brand" href="./">
+        <svg width="34" height="34" viewBox="130 140 764 730" aria-hidden="true"><g fill="none" stroke="#0f1012" stroke-width="105" stroke-linecap="round"><path d="M263 377V340A124.5 124.5 0 0 1 512 340V377"/><path d="M512 377V340A124.5 124.5 0 0 1 761 340V377"/></g><path fill="#0f1012" d="M178 484H846A34 34 0 0 1 880 521A369 369 0 0 1 144 521A34 34 0 0 1 178 484Z"/></svg>
+        Mohitly
+      </a>
+      <a href="#install">Install</a>
+      <a href="privacy.html">Privacy</a>
+    </nav>
+    <div class="top">
+      <div class="say">
+        <h1>Eat smart,<br>the Indian way</h1>
+        <p>Photograph your plate and Mohitly names the dishes and counts the calories. Dal, dosa, biryani and chai included.</p>
+        <a class="btn" href="https://github.com/siddhantmallah/mohitly/releases/latest/download/Mohitly.apk">Download for Android</a>
+        <p class="fine">Free. Android 8 or later, about 170 MB. No iPhone version yet.</p>
+      </div>
+      <div class="stage">
+        <svg viewBox="0 0 480 560" aria-hidden="true">
+          <defs><filter id="goo" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="16"/><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 26 -11"/></filter></defs>
+          <g filter="url(#goo)" fill="#0f1012">
+            <circle class="drop" cx="236" cy="330" r="196"/>
+            <circle class="drop" cx="420" cy="160" r="76"/>
+            <circle class="drop" cx="46" cy="230" r="60"/>
+            <circle class="drop" cx="446" cy="430" r="52"/>
+          </g>
+        </svg>
+        <div class="phone"><img src="screenshots/today.webp" width="540" height="1169" alt="Mohitly's Today screen: 1,540 calories left, with protein, carbs, fat and fibre"></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="wrap" aria-label="What Mohitly does">
+    <div class="row">
+      <div class="text">
+        <h2>A food diary that knows what poha is</h2>
+        <p>Snap a photo or search more than 1,100 foods, most of them cooked Indian dishes. Calories come from published food tables (the Indian Nutrient Databank and USDA), not from a guess by the camera.</p>
+        <p>A photo cannot tell how deep a katori is, so you can set each dish to half, one or two before you save it.</p>
+      </div>
+      <div class="shelf"><div class="phone"><img loading="lazy" src="screenshots/snap-diary.webp" width="540" height="1169" alt="Food diary with poha and masala chai logged for breakfast"></div></div>
+    </div>
+    <div class="row flip">
+      <div class="text">
+        <h2>Eating out, without the guesswork</h2>
+        <p>Photograph a restaurant menu and Mohitly sorts the dishes by how well they fit the calories and protein you have left today.</p>
+      </div>
+      <div class="shelf"><div class="phone"><img loading="lazy" src="screenshots/menu.webp" width="540" height="1169" alt="Menu helper listing dal tadka, paneer tikka and chicken 65 as best picks"></div></div>
+    </div>
+    <div class="row">
+      <div class="text">
+        <h2>Your sleep, steps and heart, next to your food</h2>
+        <p>Bring in data from Amazfit, Samsung, Fitbit, Pixel and other watches through Health Connect. See your sleep stages, resting heart rate and a readiness score each morning.</p>
+        <p>No watch? Sleep is estimated from when your phone goes still.</p>
+      </div>
+      <div class="shelf"><div class="phone"><img loading="lazy" src="screenshots/sleep.webp" width="540" height="1169" alt="Sleep screen with a score, the stages of the night and the last seven nights"></div></div>
+    </div>
+  </section>
+
+  <section class="wrap">
+    <h2>Also in the app</h2>
+    <div class="more">
+      <div><h3>Future you</h3><p>Your weight in 4 and 12 weeks if you keep eating the way you do now.</p></div>
+      <div><h3>Weekly calorie bank</h3><p>Save a little on weekdays for a wedding or a festival.</p></div>
+      <div><h3>Fasting timer</h3><p>16:8, 18:6 and other plans, with what to eat when you break it.</p></div>
+      <div><h3>Chai and sugar</h3><p>Added sugar against the WHO limit, and your caffeine for the day.</p></div>
+      <div><h3>Health records</h3><p>Blood pressure, sugar, weight and lab reports, with trends.</p></div>
+      <div><h3>Reports</h3><p>Week, month and year summaries of what you ate and how you slept.</p></div>
+    </div>
+    <p class="next"><strong>Coming in version 1.4:</strong> reminders for meals, water and medicine, a fuller body report, an easier way to change watches, and optional sign-in with Google.</p>
+  </section>
+
+  <section class="wrap">
+    <div class="data">
+      <div><h2>Your diary is yours</h2></div>
+      <div>
+        <p>Mohitly works without an account and without internet. Your meals, photos and health readings are stored on your phone. There is no Mohitly server, so the developer never receives them.</p>
+        <p><strong>If you choose to sign in with Google</strong> (from version 1.4), Mohitly uses your name, email and picture to show who is signed in, and keeps a copy of your diary in a hidden folder in your own Google Drive, so it comes back on a new phone. It can open only that folder, nothing else in your Drive.</p>
+        <p><a href="privacy.html">Read the privacy policy</a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" id="install">
+    <h2>Install it in three steps</h2>
+    <ol>
+      <li><h3>Download Mohitly.apk</h3><p>Chrome may warn about the file because it is not from the Play Store. Tap Download anyway.</p></li>
+      <li><h3>Allow the install</h3><p>Open the file. If Android asks, tap Settings and turn on Allow from this source.</p></li>
+      <li><h3>Tap Install</h3><p>If Play Protect does not know the app, tap More details, then Install anyway.</p></li>
+    </ol>
+    <div class="get">
+      <a class="btn" href="https://github.com/siddhantmallah/mohitly/releases/latest/download/Mohitly.apk">Download for Android</a>
+      <span>Updating? Install over the old one. Your diary is kept.</span>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <div class="links">
+    <a href="privacy.html">Privacy policy</a>
+    <a href="https://github.com/siddhantmallah/mohitly">Source code</a>
+    <a href="https://github.com/siddhantmallah/mohitly/issues">Questions and problems</a>
+    <a href="https://github.com/siddhantmallah/mohitly/blob/main/mobile/assets/food/credits.json">Photo credits</a>
+  </div>
+  <p>Mohitly is for adults. It is not a medical device and does not give medical advice. Talk to a doctor before changing your diet if you are pregnant, have a health condition or have had an eating disorder.</p>
+  <p>Screens show sample data.</p>
+</footer>
+</body>
+</html>
