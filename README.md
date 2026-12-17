@@ -3,6 +3,8 @@
 A calorie and health app for Indian food. Photograph your plate and get the calories, track sleep and vitals from your band,
 and see where your habits are taking you. Works without an account, and your diary stays on your phone.
 
+Website: https://siddhantmallah.github.io/mohitly/
+
 <p align="center">
   <a href="https://github.com/siddhantmallah/mohitly/releases/latest/download/Mohitly.apk"><img src="docs/download-button.svg" alt="Download the app (APK)" width="320"></a>
 </p>
@@ -51,9 +53,9 @@ Needs Android 8 or later on a 64-bit phone (almost every phone from 2018 on). Th
 - **Wearables**: Amazfit (Zepp), Samsung, Fitbit/Pixel, Huawei and others through Health Connect.
 - **Reports**: week, month and year summaries with day-by-day logs.
 - **Achievements**: badges, points, levels and unlockable colours.
-- **Body report**: your energy needs, risks and the first things worth changing, with the limits each one is checked against.
-- **Reminders**: meals, water, weigh-ins, bed time and your own (medicine, for example). They skip what is already done.
-- **Switch watches**: disconnect one and link another without mixing their numbers.
+- **Body report** (from 1.4): your energy needs, risks and the first things worth changing, with the limits each one is checked against.
+- **Reminders** (from 1.4): meals, water, weigh-ins, bed time and your own (medicine, for example). They skip what is already done.
+- **Switch watches** (from 1.4): disconnect one and link another without mixing their numbers.
 - **Morning readiness**: a score each morning from last night's sleep and resting heart rate, with what to do about it.
 - **Your patterns**: what your own log shows, like the days you overeat and the meals you skip.
 - **Weekly calorie bank**: save calories on weekdays for a wedding, party or weekend.

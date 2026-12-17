@@ -40,9 +40,11 @@ Before launch:
   **App integrity, App signing key**.
 - While the status is **Testing**, only listed test users (up to 100) can sign in, and each sign-in lasts 7 days. Change it with
   **Audience, Publish app**.
-- Under **Branding**, Google requires a home page and a privacy policy for a published app. The policy is
-  https://siddhantmallah.github.io/mohitly/privacy.html . The home page must be on the same site, describe the app and link the
-  policy; it does not exist yet. Showing the app's name and logo at sign-in also needs Google to verify the site is yours.
+- Under **Branding**, Google requires these for a published app:
+  - Home page: https://siddhantmallah.github.io/mohitly/
+  - Privacy policy: https://siddhantmallah.github.io/mohitly/privacy.html
+
+  Showing the app's name and logo at sign-in also needs Google to verify the site is yours.
 
 "Developer error" or code 10 on the phone means the package name or SHA-1 does not match.
 
