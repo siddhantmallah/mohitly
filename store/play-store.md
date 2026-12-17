@@ -115,8 +115,8 @@ so the cautious answer is to declare it. Google's libraries are declared too:
 |---|---|
 | Does the app collect or share any of the required data types? | Yes |
 | Encrypted in transit? | Yes |
-| Account creation | The app lets people sign in with Google. Deletion: in the app under Profile, Account. Web link for deletion: the privacy policy page, which explains how to delete the Drive copy without the app |
-| Can users ask for their data to be deleted? | Yes for the diary and its copy (Profile, Account and Profile, Privacy). The figures Google's libraries collect are Google's and the app cannot delete them |
+| Account creation | The app lets people sign in with Google. Deletion: in the app under Profile, Account. Method: **OAuth**. Delete account URL: https://siddhantmallah.github.io/mohitly/delete.html |
+| Can users ask for their data to be deleted? | Yes, URL https://siddhantmallah.github.io/mohitly/delete.html#data . It covers the diary and its copy. The figures Google's libraries collect are Google's and the app cannot delete them |
 | Personal info: Name, Email address, User IDs | Collected, not shared, optional. Purpose: App functionality, Account management |
 | Health and fitness: Health info, Fitness info | Collected, not shared, optional. Purpose: App functionality (the copy in the person's Drive). **Never** tick Advertising |
 | Photos | Collected, not shared, optional. Purpose: App functionality (same copy) |
