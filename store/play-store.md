@@ -5,9 +5,9 @@ Everything for Play Console, checked against its forms on 17 December 2026. Imag
 This page describes the app as it is now: Google sign-in and ads **on**, Mohitly Pro **off** (see [accounts.md](accounts.md)).
 When Pro is switched on, also use **When Pro goes on sale** at the end.
 
-**Saved in Play Console, nothing sent for review (17 December 2026):** Privacy policy, Ads, Sign in details, Target audience,
-Advertising ID, Government apps and Financial features. The store listing and Data safety are drafts; Data safety can now be saved.
-Still to fill in: Content ratings (needs the contact email) and Health apps.
+**Saved in Play Console, nothing sent for review (17 December 2026), 7 of 11 setup steps:** Privacy policy, Ads, Sign in details,
+Target audience, Data safety, Advertising ID, Government apps and Financial features. The store listing is a draft. Still to do: Content
+rating, Health, app category with contact details, and finishing the store listing.
 
 **Decide first**
 
