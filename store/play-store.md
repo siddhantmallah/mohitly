@@ -5,6 +5,9 @@ Everything for Play Console, checked against its forms on 17 December 2026. Imag
 This page describes the app as it is now: Google sign-in and ads **on**, Mohitly Pro **off** (see [accounts.md](accounts.md)).
 When Pro is switched on, also use **When Pro goes on sale** at the end.
 
+**Saved in Play Console as drafts, nothing sent:** the store listing with its images, and Data safety. The other nine declarations are
+not started. Data safety can only be submitted after Privacy policy and Target audience.
+
 **Decide first**
 
 1. **Account type.** Google says "health apps, such as medical apps" need an organisation account. This account is personal. Ask
@@ -118,8 +121,10 @@ so the cautious answer is to declare it. Google's libraries are declared too:
 | Account creation | The app lets people sign in with Google. Deletion: in the app under Profile, Account. Method: **OAuth**. Delete account URL: https://siddhantmallah.github.io/mohitly/delete.html |
 | Can users ask for their data to be deleted? | Yes, URL https://siddhantmallah.github.io/mohitly/delete.html#data . It covers the diary and its copy. The figures Google's libraries collect are Google's and the app cannot delete them |
 | Personal info: Name, Email address, User IDs | Collected, not shared, optional. Purpose: App functionality, Account management |
+| Personal info: Other info (age, sex) | Collected, not shared, optional. Purpose: App functionality (the copy in the person's Drive) |
 | Health and fitness: Health info, Fitness info | Collected, not shared, optional. Purpose: App functionality (the copy in the person's Drive). **Never** tick Advertising |
 | Photos | Collected, not shared, optional. Purpose: App functionality (same copy) |
+| App activity: Other user-generated content (meals, goals, own reminders, notes) | Collected, not shared, optional. Purpose: App functionality (same copy) |
 | Location: Approximate location | Collected and shared (ads, from the IP address). Purpose: Advertising, Analytics, Fraud prevention |
 | App activity: App interactions | Collected and shared (ads). Same purposes |
 | App info and performance: Crash logs, Diagnostics | Collected and shared (ads), collected (ML Kit). Same purposes |
