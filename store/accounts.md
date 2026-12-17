@@ -4,7 +4,7 @@
 
 | Feature | State |
 |---|---|
-| Google sign-in | Set up and switched on in the code. Status **Testing**: only listed test users can sign in |
+| Google sign-in | Works in the copy from Play, as reported by the owner. Status **Testing**: only listed test users can sign in. Every scope is non-sensitive and there is no logo |
 | Ads | App, banner and European consent message made, and switched on in the code. AdMob limits ads until the app is in a store and reviewed |
 | Play Console | Private draft of Mohitly exists. Store forms saved and a signed build made. Uploaded to a private internal test. 12 testers for 14 days still to do |
 | Mohitly Pro | Not set up. Every Pro feature stays free |
