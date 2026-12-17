@@ -1,18 +1,18 @@
-import { Easing, makeMutable, useAnimatedScrollHandler, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated';
+import { makeMutable, useAnimatedScrollHandler, useSharedValue, withSpring, type SharedValue } from 'react-native-reanimated';
 import { useStore } from './store';
 
 /** 0 = tab bar open, 1 = tucked into the small pill. Shared by every tab screen and the bar. */
 export const navCollapse = makeMutable(0);
 const target = makeMutable(0);
 
-const ease = { duration: 280, easing: Easing.out(Easing.cubic) };
+const ease = { damping: 20, stiffness: 190, mass: 0.8 };
 
 export function setNavOpen(open: boolean) {
   'worklet';
   const t = open ? 0 : 1;
   if (target.get() !== t) {
     target.set(t);
-    navCollapse.set(withTiming(t, ease));
+    navCollapse.set(withSpring(t, ease));
   }
 }
 

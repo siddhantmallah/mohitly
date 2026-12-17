@@ -5,15 +5,17 @@ import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, G } from 'react-native-svg';
-import { Backdrop } from '@/components/Art';
 import { CountUp } from '@/components/CountUp';
 import { Icon } from '@/components/Icon';
 import { Appear, tick } from '@/components/Motion';
+import { AdSlot } from '@/components/AdSlot';
+import { ProCard } from '@/components/ProGate';
 import { Card, IconButton, Label, T } from '@/components/ui';
 import { FoodThumb } from '@/components/FoodThumb';
 import { Glyph, GlyphTile, MealIcon, type GlyphName } from '@/components/Glyphs';
 import { fmt } from '@/lib/nutrition';
 import { summarize, type Bucket, type Period } from '@/lib/reports';
+import { locked } from '@/lib/pro';
 import { useStore } from '@/lib/store';
 import type { MealType } from '@/lib/types';
 import { C } from '@/theme/tokens';
@@ -29,6 +31,7 @@ export default function Reports() {
   const [period, setPeriod] = useState<Period>('week');
   const [offset, setOffset] = useState(0);
   const [open, setOpen] = useState<string | null>(null);
+  const shut = period !== 'week' && locked(state);
   const r = summarize(state, period, offset);
   const prev = summarize(state, period, offset + 1);
   const diff = prev.daysLogged && r.daysLogged ? r.avgKcal - prev.avgKcal : null;
@@ -44,7 +47,6 @@ export default function Reports() {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <Backdrop variant="reports" width={width} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingTop: insets.top + 10, paddingBottom: insets.bottom + 32, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <IconButton name="back" label="Back" onPress={() => router.back()} />
@@ -62,6 +64,7 @@ export default function Reports() {
           ))}
         </View>
 
+        {shut ? <ProCard feature="reports" /> : (<>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <IconButton name="back" label={`Previous ${period}`} size={38} onPress={() => { tick(); setOffset((o) => o + 1); }} />
           <View style={{ flex: 1, alignItems: 'center' }}>
@@ -249,6 +252,8 @@ export default function Reports() {
             })}
           </Card>
         ) : <Empty text="This period hasn't started yet." />}
+        {period === 'week' && <AdSlot />}
+        </>)}
       </ScrollView>
     </View>
   );

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import type { HealthSource } from './types';
+import type { DeviceState, HealthSource } from './types';
 
 /** Apps that write to Health Connect / Apple Health, by Android package id. */
 export const APPS: Record<string, { app: string; brand: string; kind: 'watch' | 'phone' | 'scale' }> = {
@@ -9,10 +9,15 @@ export const APPS: Record<string, { app: string; brand: string; kind: 'watch' | 
   'com.huawei.health': { app: 'Huawei Health', brand: 'Huawei', kind: 'watch' },
   'com.sec.android.app.shealth': { app: 'Samsung Health', brand: 'Samsung Galaxy', kind: 'watch' },
   'com.google.android.apps.fitness': { app: 'Google Fit', brand: 'Google', kind: 'phone' },
-  'com.fitbit.FitbitMobile': { app: 'Fitbit', brand: 'Fitbit', kind: 'watch' },
+  'com.fitbit.FitbitMobile': { app: 'Google Health', brand: 'Fitbit / Pixel Watch', kind: 'watch' },
   'com.garmin.android.apps.connectmobile': { app: 'Garmin Connect', brand: 'Garmin', kind: 'watch' },
   'com.noisefit': { app: 'NoiseFit', brand: 'Noise', kind: 'watch' },
   'com.boat.crest': { app: 'boAt Crest', brand: 'boAt', kind: 'watch' },
+  'com.coveiot.android.boat': { app: 'boAt', brand: 'boAt', kind: 'watch' },
+  'com.heytap.health.international': { app: 'OHealth', brand: 'OnePlus', kind: 'watch' },
+  'com.ouraring.oura': { app: 'Oura', brand: 'Oura', kind: 'watch' },
+  'fi.polar.polarflow': { app: 'Polar Flow', brand: 'Polar', kind: 'watch' },
+  'com.withings.wiscale2': { app: 'Withings', brand: 'Withings', kind: 'watch' },
   'com.google.android.apps.healthdata': { app: 'Health Connect', brand: 'This phone', kind: 'phone' },
   android: { app: 'Android', brand: 'This phone', kind: 'phone' },
 };
@@ -34,14 +39,22 @@ export const TYPE_LABEL: Record<string, string> = {
   BloodPressure: 'Blood pressure',
 };
 
-/** The wearable among the sources: the app that is a watch/band app, or that names a non-phone device. */
-export function wearableSource(sources: HealthSource[] = []) {
-  return sources.find((s) => APPS[s.pkg]?.kind === 'watch' || s.devices.some((d) => d.type && d.type !== 2)) ?? null;
+const newest = <X extends { lastAt?: string }>(xs: X[]) => [...xs].sort((a, b) => (b.lastAt ?? '').localeCompare(a.lastAt ?? ''));
+
+/** Apps that stand for a watch or band: known watch apps, or ones whose records name a non-phone device. */
+export const isWearable = (s: HealthSource) => APPS[s.pkg]?.kind === 'watch' || s.devices.some((d) => d.type && d.type !== 2);
+
+/** The watch in use: of those not switched off, the one that sent data last. */
+export function wearableSource(d?: Pick<DeviceState, 'sources' | 'ignored'>) {
+  return newest((d?.sources ?? []).filter((s) => isWearable(s) && !d?.ignored?.includes(s.pkg)))[0] ?? null;
 }
+
+/** The device behind a source. A new watch paired in the same app takes over as soon as it sends data. */
+export const deviceOf = (s: HealthSource) => newest(s.devices.filter((d) => d.type !== 2))[0] ?? s.devices[0];
 
 /** "Amazfit T-Rex Pro", from the records' device details when the app provides them. */
 export function deviceTitle(s: HealthSource) {
-  const d = s.devices.find((x) => x.type !== 2 && (x.model || x.manufacturer)) ?? s.devices[0];
+  const d = deviceOf(s);
   if (d?.model) {
     const maker = d.manufacturer && !d.model.toLowerCase().includes(d.manufacturer.toLowerCase()) ? `${d.manufacturer} ` : '';
     return `${maker}${d.model}`;

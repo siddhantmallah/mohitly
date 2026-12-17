@@ -1,9 +1,9 @@
 // Back up the diary to a folder on the phone, and restore it after reinstalling.
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ActivityIndicator, Platform, ScrollView, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Backdrop, VaultArt } from '@/components/Art';
+import { VaultArt } from '@/components/Art';
 import { ConfirmSheet } from '@/components/ConfirmSheet';
 import { Icon } from '@/components/Icon';
 import { Appear, PressScale, tap } from '@/components/Motion';
@@ -22,7 +22,6 @@ const folderName = (uri?: string) => {
 
 export default function Backup() {
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
   const { state, dispatch } = useStore();
   const [busy, setBusy] = useState<'save' | 'restore' | null>(null);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
@@ -61,7 +60,6 @@ export default function Backup() {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <Backdrop variant="backup" width={width} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingTop: insets.top + 10, paddingBottom: insets.bottom + 32, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <IconButton name="back" label="Back" onPress={() => router.back()} />
@@ -75,7 +73,7 @@ export default function Backup() {
               {b.lastAt ? `Backed up ${timeAgo(b.lastAt)}` : 'Not backed up yet'}
             </T>
             <T size={12} color={C.skyInk} style={{ textAlign: 'center', lineHeight: 18 }}>
-              {state.meals.length} meals over {days} days, {state.vitals.length} readings, {state.labs.length} lab reports and {photos} photos are stored only on this phone.
+              {state.meals.length} meals over {days} days, {state.vitals.length} readings, {state.labs.length} lab reports and {photos} photos are {state.cloud.account ? 'on this phone and in your Google Drive.' : 'stored only on this phone.'}
             </T>
             {b.dirUri ? (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.card, borderRadius: 12, paddingHorizontal: 10, paddingVertical: 6 }}>
@@ -132,7 +130,7 @@ export default function Backup() {
               <T w="extrabold" size={15}>Before you uninstall</T>
             </View>
             <T size={12} style={{ lineHeight: 18 }}>
-              Uninstalling deletes everything Mohitly keeps on this phone. {Platform.OS === 'android' ? 'Android does not let any app stop an uninstall or show a message first, so Mohitly keeps a copy outside the app for you instead:' : 'Keep a copy outside the app first:'}
+              Uninstalling deletes everything Mohitly keeps on this phone. {state.cloud.account ? 'You are signed in, so it comes back when you sign in again. For a copy of your own as well:' : Platform.OS === 'android' ? 'Android does not let any app stop an uninstall or show a message first, so Mohitly keeps a copy outside the app for you instead:' : 'Keep a copy outside the app first:'}
             </T>
             {[
               'Tap "Back up now" and pick a folder such as Documents or Download. Mohitly saves mohitly-backup.json and a mohitly-photos folder there.',
@@ -146,11 +144,6 @@ export default function Backup() {
                 <T size={12} style={{ flex: 1, lineHeight: 18 }}>{s}</T>
               </View>
             ))}
-            {Platform.OS === 'android' && (
-              <T size={11} color={C.muted} style={{ lineHeight: 16 }}>
-                If Google backup is on for this phone, Android may also save a copy of the app’s data to your Google account and bring it back when you reinstall.
-              </T>
-            )}
           </Card>
         </Appear>
       </ScrollView>

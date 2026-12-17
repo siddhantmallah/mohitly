@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Backdrop } from '@/components/Art';
 import { Glyph, GlyphTile } from '@/components/Glyphs';
 import { Appear } from '@/components/Motion';
+import { ProGate } from '@/components/ProGate';
 import { Card, IconButton, Label, T } from '@/components/ui';
 import { fmt } from '@/lib/nutrition';
 import { findPatterns, type Pattern } from '@/lib/patterns';
@@ -14,15 +14,17 @@ import { C } from '@/theme/tokens';
 const TONE = { good: ['#E3F5EA', '#1F7A4D'], warn: ['#FDE7DC', '#B4470A'], tip: ['#E8ECFB', '#3E4C8A'] } as const;
 const show = (v: number, unit: string) => (unit === 'kcal' ? `${fmt(Math.round(v))} kcal` : unit === 'min' ? hm(Math.round(v)) : `${Math.round(v)}`);
 
-export default function Insights() {
+export default function InsightsScreen() {
+  return <ProGate feature="patterns"><Insights /></ProGate>;
+}
+
+function Insights() {
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
   const { state } = useStore();
   const { patterns, daysLogged, nights } = findPatterns(state);
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <Backdrop variant="reports" width={width} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingTop: insets.top + 10, paddingBottom: insets.bottom + 24, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <IconButton name="back" label="Back" onPress={() => router.back()} />

@@ -3,7 +3,7 @@ import * as Haptics from 'expo-haptics';
 import { router, type Href } from 'expo-router';
 import { useEffect } from 'react';
 import { Modal, Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { Confetti, Medal } from './Art';
 import { PressScale } from './Motion';
 import { T } from './ui';
@@ -16,18 +16,16 @@ export function Celebration() {
   const { width, height } = useWindowDimensions();
   const list = badges(stats(state));
   const fresh = list.filter((b) => b.earned && !state.badgesSeen.includes(b.id));
-  const show = state.onboarded && fresh.length > 0;
+  const show = state.onboarded && state.tourDone && fresh.length > 0;
   const top = fresh[fresh.length - 1];
 
   const pop = useSharedValue(0);
-  const spin = useSharedValue(0);
   useEffect(() => {
     if (!show) return;
     if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    pop.set(withTiming(1, { duration: 420, easing: Easing.out(Easing.cubic) }));
-    spin.set(0);
-  }, [show, pop, spin]);
-  const medal = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }, { rotate: `${spin.value}deg` }] }));
+    pop.set(withSpring(1, { damping: 9, stiffness: 120 }));
+  }, [show, pop]);
+  const medal = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
 
   if (!show || !top) return null;
   const done = (go?: boolean) => {
@@ -42,7 +40,7 @@ export function Celebration() {
         <Confetti width={width} height={height} />
         <View style={{ width: '100%', maxWidth: 360, backgroundColor: C.card, borderRadius: 32, padding: 24, alignItems: 'center', gap: 10 }}>
           <Animated.View style={medal}><Medal glyph={top.glyph} tier={top.tier} size={130} /></Animated.View>
-          <T w="bold" size={12} color={C.muted}>{fresh.length > 1 ? `${fresh.length} NEW BADGES` : 'NEW BADGE'}</T>
+          <T w="bold" size={12} color={C.muted}>{fresh.length > 1 ? `${fresh.length} new badges` : 'New badge'}</T>
           <T w="extrabold" size={26} style={{ textAlign: 'center' }}>{top.title}</T>
           <T size={13} color={C.muted} style={{ textAlign: 'center' }}>
             {fresh.length > 1 ? `${top.how}, plus ${fresh.slice(0, -1).map((b) => b.title).join(', ')}.` : `${top.how}.`}

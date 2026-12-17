@@ -2,13 +2,13 @@ import * as ImagePicker from 'expo-image-picker';
 import { router } from 'expo-router';
 import { extractTextFromImage, isSupported } from 'expo-text-extractor';
 import { useState } from 'react';
-import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, TextInput, useWindowDimensions, View } from 'react-native';
+import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Backdrop } from '@/components/Art';
 import { FoodThumb } from '@/components/FoodThumb';
 import { Glyph } from '@/components/Glyphs';
 import { Icon } from '@/components/Icon';
 import { Appear, PressScale, tap, tick } from '@/components/Motion';
+import { ProGate } from '@/components/ProGate';
 import { Button, Card, IconButton, Label, T } from '@/components/ui';
 import { bankDay } from '@/lib/bank';
 import { menuLines, rankMenu, RESTAURANT_FACTOR, type MenuPick } from '@/lib/menu';
@@ -23,9 +23,12 @@ const VERDICT = {
   heavy: { label: 'Heavy for today', tint: '#FDE7DC', ink: '#B4470A' },
 } as const;
 
-export default function Menu() {
+export default function MenuScreen() {
+  return <ProGate feature="menu"><Menu /></ProGate>;
+}
+
+function Menu() {
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
   const { state } = useStore();
   const [lines, setLines] = useState<string[] | null>(null);
   const [typed, setTyped] = useState('');
@@ -62,7 +65,6 @@ export default function Menu() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Backdrop variant="diary" width={width} />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 18, paddingTop: insets.top + 10, paddingBottom: insets.bottom + 24, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <IconButton name="back" label="Back" onPress={() => router.back()} />

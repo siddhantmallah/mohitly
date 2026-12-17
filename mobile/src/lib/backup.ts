@@ -2,6 +2,7 @@
 // the app, so it survives uninstalling: install Mohitly again, tap Restore, pick the same folder.
 import { Directory, File, Paths } from 'expo-file-system';
 import { Platform } from 'react-native';
+import { diaryOf } from './merge';
 import type { AppState } from './store';
 
 export const BACKUP_FILE = 'mohitly-backup.json';
@@ -23,8 +24,7 @@ export async function pickFolder() {
 export async function writeBackup(state: AppState, dirUri: string): Promise<BackupResult> {
   const dir = new Directory(dirUri);
   const at = new Date().toISOString();
-  const { backup: _skip, ...data } = state;
-  void _skip;
+  const data = diaryOf(state);
   const meals = state.meals.map((m) => (m.photoUri ? { ...m, photoUri: undefined, photoName: m.photoUri.split('/').pop() } : m));
   const json = JSON.stringify({ app: 'Mohitly', version: VERSION, at, data: { ...data, meals } });
 

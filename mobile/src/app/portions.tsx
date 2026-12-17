@@ -1,8 +1,7 @@
 import { router } from 'expo-router';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, Ellipse, G, Line, Path, Rect } from 'react-native-svg';
-import { Backdrop } from '@/components/Art';
 import { Appear } from '@/components/Motion';
 import { Card, IconButton, Label, T } from '@/components/ui';
 import { MEASURES, type Measure } from '@/lib/portions';
@@ -11,10 +10,8 @@ import { C, isDark } from '@/theme/tokens';
 /** What each household measure looks like, with grams and an example. */
 export default function Portions() {
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <Backdrop variant="diary" width={width} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingTop: insets.top + 10, paddingBottom: insets.bottom + 24, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <IconButton name="back" label="Back" onPress={() => router.back()} />

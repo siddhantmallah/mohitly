@@ -82,7 +82,7 @@ export default function AddRecord() {
         )}
 
         <Button title="Save" onPress={save} disabled={!valid} />
-        <T size={11} color={C.muted} style={{ lineHeight: 16 }}>Records stay on this phone. Share them with your doctor; they are not a diagnosis.</T>
+        <T size={11} color={C.muted} style={{ lineHeight: 16 }}>Records stay with you. Share them with your doctor; they are not a diagnosis.</T>
       </ScrollView>
       <StatusShield />
     </KeyboardAvoidingView>

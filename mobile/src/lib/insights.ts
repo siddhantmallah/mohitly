@@ -54,6 +54,7 @@ const CAFFEINE = /\b(chai|tea|coffee)\b/i;
 const HERBAL = /\b(green tea|herbal|kadha|tulsi|chamomile)\b/i;
 const FRIED = /\b(samosa|kachori|pakora|pakoda|bhaji|vada|bonda|puri|bhatura|jalebi|chips|namkeen|bhujia|mixture|fries)\b/i;
 const SWEET = /\b(gulab|halwa|kheer|ladoo|laddu|barfi|jalebi|rasgulla|payasam|rasmalai|sweet|mithai|peda|ice cream|kulfi|cake|pastry)\b/i;
+const SALTY = /\b(pickle|achaar|achar|papad|namkeen|bhujia|mixture|chips|instant noodles|maggi|sauce|salted)\b/i;
 const HEAVY_CARB = /\b(rice|biryani|pulao|paratha|naan|puri|bhatura)\b/i;
 
 /** Advice for one food eaten at a given time, using what else was logged. */
@@ -91,6 +92,26 @@ export function adviceFor(name: string, at: Date, meals: MealEntry[], profile: P
     out.push({ tone: 'tip', title: 'Late, heavy dinner', body: 'Rice or parathas after 9 pm can leave you feeling heavy and affect sleep. Try to finish dinner 2 to 3 hours before bed, and fill half the plate with sabzi or salad.' });
   }
 
+  // What matters for the conditions this person told us about comes first.
+  const c = profile.conditions ?? [];
+  const own: Advice[] = [];
+  if ((c.includes('diabetes') || c.includes('prediabetes')) && (SWEET.test(name) || HEAVY_CARB.test(name))) {
+    own.push({ tone: SWEET.test(name) ? 'warn' : 'tip', title: 'For your blood sugar', body: SWEET.test(name) ? 'Sweets raise blood sugar fast. If you have one, keep it small, right after a meal with dal or curd, and walk for 10 minutes after.' : 'Eat the sabzi and dal first and the rice or bread last, and keep it to a quarter of the plate. A 10 minute walk after the meal lowers the peak.' });
+  }
+  if ((c.includes('bp') || c.includes('heart') || c.includes('kidney')) && SALTY.test(name)) {
+    own.push({ tone: 'warn', title: 'A lot of salt', body: 'Pickle, papad and packaged snacks are among the saltiest foods, and salt raises blood pressure. Lemon, roasted jeera and coriander give taste without it.' });
+  }
+  if ((c.includes('cholesterol') || c.includes('heart')) && FRIED.test(name)) {
+    own.push({ tone: 'warn', title: 'For your cholesterol', body: 'Deep frying, above all in reused oil or vanaspati, pushes up LDL cholesterol. Air-fried, roasted or steamed versions are the better choice.' });
+  }
+  if (c.includes('thyroid') && CAFFEINE.test(name) && h < 10) {
+    own.push({ tone: 'tip', title: 'With thyroid medicine', body: 'Tea and coffee block some of a morning thyroid tablet. Wait 30 to 60 minutes after taking it.' });
+  }
+  if (profile.stage?.startsWith('preg') && CAFFEINE.test(name) && !HERBAL.test(name)) {
+    own.push({ tone: f.today >= 3 ? 'warn' : 'tip', title: 'Caffeine in pregnancy', body: 'The usual advice is to stay under 200 mg of caffeine a day: about three small cups of chai, or one large coffee.' });
+  }
+  out.unshift(...own);
+
   if (profile.goal === 'lose' && out.length === 0) {
     out.push({ tone: 'good', title: 'Fits your plan', body: 'Logging every meal is the habit that matters most for losing weight. Keep it up.' });
   }
@@ -101,12 +122,13 @@ export function adviceFor(name: string, at: Date, meals: MealEntry[], profile: P
 }
 
 /** Advice about a whole meal entry: protein, size. */
-export function mealAdvice(entry: MealEntry, targets: { kcal: number; proteinG: number }): Advice[] {
+export function mealAdvice(entry: MealEntry, targets: { kcal: number; proteinG: number }, profile?: Pick<Profile, 'conditions'>): Advice[] {
   const kcal = entry.items.reduce((a, i) => a + i.kcal, 0);
   const protein = entry.items.reduce((a, i) => a + i.proteinG, 0);
   const out: Advice[] = [];
   const main = entry.mealType === 'Lunch' || entry.mealType === 'Dinner' || entry.mealType === 'Breakfast';
-  if (main && kcal > 250 && protein < 10) {
+  // With kidney disease more protein is not the goal.
+  if (main && kcal > 250 && protein < 10 && !profile?.conditions?.includes('kidney')) {
     out.push({ tone: 'tip', title: 'Low on protein', body: `This meal has ${Math.round(protein)} g of protein. Aim for 15 to 25 g per main meal: add a katori of dal or curd, some paneer, an egg or a handful of sprouts.` });
   } else if (protein >= 20) {
     out.push({ tone: 'good', title: 'Good protein', body: `${Math.round(protein)} g of protein, about ${Math.round((protein / targets.proteinG) * 100)}% of your day. Protein keeps you full and protects muscle.` });

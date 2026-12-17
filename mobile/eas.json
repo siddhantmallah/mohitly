@@ -15,6 +15,12 @@
       "android": {
         "buildType": "app-bundle"
       }
+    },
+    "demo": {
+      "extends": "preview",
+      "env": {
+        "EXPO_PUBLIC_DEMO": "1"
+      }
     }
   }
 }

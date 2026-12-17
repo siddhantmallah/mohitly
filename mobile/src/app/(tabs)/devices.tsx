@@ -1,8 +1,7 @@
-import { useState } from 'react';
-import { Linking, Platform, Pressable, RefreshControl, useWindowDimensions, View } from 'react-native';
-import Animated from 'react-native-reanimated';
+import { useRef, useState } from 'react';
+import { Platform, Pressable, RefreshControl, View } from 'react-native';
+import Animated, { useAnimatedRef, scrollTo, runOnUI } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Backdrop } from '@/components/Art';
 import { WeekBars } from '@/components/Charts';
 import { ConfirmSheet, type Impact } from '@/components/ConfirmSheet';
 import { Icon } from '@/components/Icon';
@@ -10,7 +9,9 @@ import { Appear, PressScale } from '@/components/Motion';
 import { Ring } from '@/components/Ring';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
 import { Button, Card, Label, Row, screenPad, ScreenTitle, SectionHeader, T } from '@/components/ui';
-import { APPS, appName, clock, DEVICE_TYPE, deviceTitle, timeAgo, TYPE_LABEL, wearableSource } from '@/lib/healthLabels';
+import { WatchSheet } from '@/components/WatchSheet';
+import { BANDS } from '@/data/bands';
+import { APPS, appName, clock, DEVICE_TYPE, deviceOf, deviceTitle, timeAgo, TYPE_LABEL, wearableSource } from '@/lib/healthLabels';
 import { fmt, todayKey } from '@/lib/nutrition';
 import { useNavScroll } from '@/lib/navScroll';
 import { useStore } from '@/lib/store';
@@ -18,52 +19,27 @@ import type { HealthSource } from '@/lib/types';
 import { useHealthSync } from '@/lib/useHealthSync';
 import { C } from '@/theme/tokens';
 
-/** How to get each brand's data into the phone's health store. */
-const BRANDS = [
-  {
-    id: 'amazfit', name: 'Amazfit · Zepp', devices: 'T-Rex, GTR, GTS, Balance, Bip, Band',
-    packages: ['com.huami.watch.hmwatchmanager', 'com.huami.midong'],
-    android: ['Open the Zepp app and go to Profile.', 'Tap "Add accounts", then "Health Connect".', 'Turn on every data type and tap Allow.', 'Pull down on Zepp’s home screen to sync your watch. Zepp then writes to Health Connect.'],
-    ios: ['In Zepp: Profile → Add accounts → Apple Health, and allow all types.'],
-  },
-  {
-    id: 'samsung', name: 'Samsung Health', devices: 'Galaxy Watch, Galaxy Fit, Galaxy Ring',
-    packages: ['com.sec.android.app.shealth'],
-    android: ['Open Samsung Health → menu → Settings → Health Connect.', 'Allow Samsung Health to write all data types.'],
-    ios: ['Samsung Health is Android only.'],
-  },
-  {
-    id: 'fitbit', name: 'Fitbit · Pixel Watch', devices: 'Pixel Watch, Charge, Sense, Versa',
-    packages: ['com.google.android.apps.fitness', 'com.fitbit.FitbitMobile'],
-    android: ['Open the Fitbit app → Settings → Health Connect.', 'Turn on syncing for all data types.'],
-    ios: ['Fitbit does not write to Apple Health.'],
-  },
-  {
-    id: 'huawei', name: 'Huawei Health', devices: 'Watch GT, Watch Fit, Band',
-    packages: ['com.huawei.health'],
-    android: ['Huawei Health shares with Health Connect only in some versions and regions: look under Me → Privacy / Data sharing.'],
-    ios: ['In Huawei Health: Me → Privacy management → Data sharing → Apple Health.'],
-  },
-] as const;
-
 /** Shown before the system permission screen: what is read, what for, and where it goes. */
 const READS: Impact[] = [
   { icon: 'flame', text: 'Steps and active calories, for your day and calorie budget.' },
   { icon: 'heart', text: 'Heart rate, resting heart rate, blood oxygen and blood pressure, for Vitals and morning readiness.' },
   { icon: 'moon', text: 'Sleep, for your sleep score.' },
-  { icon: 'shield', tone: 'good', text: 'It stays on this phone. Mohitly never writes to your health store, shares this data or uses it for ads.' },
+  { icon: 'shield', tone: 'good', text: 'Never used for ads, never sold, and Mohitly never writes to your health store. It stays on this phone, plus your own Google Drive if you sign in.' },
 ];
 
 export default function Devices() {
   const insets = useSafeAreaInsets();
   const navScroll = useNavScroll();
-  const { width } = useWindowDimensions();
   const { state } = useStore();
-  const { platform, connected, device, syncing, error, sync, connect } = useHealthSync({ auto: true });
+  const { platform, connected, device, syncing, error, sync, connect, setWatch, disconnect } = useHealthSync({ auto: true });
   const [open, setOpen] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
+  const [changing, setChanging] = useState(false);
+  const list = useAnimatedRef<Animated.ScrollView>();
+  const brandsY = useRef(0);
+  const toBrands = () => { const y = brandsY.current - insets.top - 12; runOnUI(() => { scrollTo(list, 0, y, true); })(); };
   const sources = device?.sources ?? [];
-  const band = wearableSource(sources);
+  const band = wearableSource(device);
   const today = state.health[todayKey()];
   const week = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(); d.setDate(d.getDate() - (6 - i));
@@ -74,14 +50,13 @@ export default function Devices() {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <Backdrop variant="devices" width={width} />
-      <Animated.ScrollView onScroll={navScroll} scrollEventThrottle={16} style={{ flex: 1 }}
+      <Animated.ScrollView ref={list} onScroll={navScroll} scrollEventThrottle={16} style={{ flex: 1 }}
       contentContainerStyle={[screenPad, { paddingTop: insets.top + 12, paddingBottom: TAB_BAR_SPACE + insets.bottom }]}
       refreshControl={connected ? <RefreshControl refreshing={syncing} onRefresh={sync} colors={[C.ink]} progressBackgroundColor={C.lime} /> : undefined}>
       <ScreenTitle kicker="Wearables" title="Devices" />
 
       {band ? (
-        <Appear index={0}><DeviceCard source={band} lastSync={device?.lastSync} syncing={syncing} onSync={sync} /></Appear>
+        <Appear index={0}><DeviceCard source={band} lastSync={device?.lastSync} syncing={syncing} onSync={sync} onChange={() => setChanging(true)} /></Appear>
       ) : (
         <Appear index={0}>
           <Card tone="ink" style={{ gap: 14 }}>
@@ -94,14 +69,14 @@ export default function Devices() {
                 <T size={12} color="#C9CDD2" style={{ lineHeight: 17 }}>
                   {unavailable ? 'Band data needs the installed Mohitly app on Android or iPhone.'
                     : connected ? `${platform.label} is linked, but no watch app has sent data in the last 7 days. Follow the steps for your brand below.`
-                    : `Mohitly reads your band through ${platform.label}. Your data stays on this phone.`}
+                    : `Mohitly reads your band through ${platform.label}.`}
                 </T>
               </View>
             </View>
             {!unavailable && (
               <View style={{ flexDirection: 'row', gap: 8 }}>
                 <Button tone="lime" title={connected ? (syncing ? 'Syncing…' : 'Sync now') : `Connect ${platform.label}`} onPress={connected ? sync : () => setAsking(true)} disabled={syncing} style={{ flex: 1 }} />
-                {connected && platform.openSettings && <Button tone="white" title="Permissions" onPress={platform.openSettings} />}
+                {connected && <Button tone="white" title="Change" onPress={() => setChanging(true)} />}
               </View>
             )}
             {error && <T size={12} color={C.lime} style={{ lineHeight: 17 }}>{error}</T>}
@@ -142,7 +117,7 @@ export default function Devices() {
                     <T w="bold" size={13}>{TYPE_LABEL[t.type] ?? t.type}</T>
                     <T size={11} color={t.status === 'error' ? C.warn : C.muted} numberOfLines={2}>
                       {ok ? `${fmt(t.count)} readings · from ${from} · last ${timeAgo(t.lastAt)}`
-                        : t.status === 'error' ? (t.error?.includes('ermission') ? 'Not allowed: tap Permissions above' : t.error)
+                        : t.status === 'error' ? (t.error?.includes('ermission') ? 'Not allowed: tap Permissions below' : t.error)
                         : 'Nothing in the last 7 days'}
                     </T>
                   </View>
@@ -159,28 +134,33 @@ export default function Devices() {
           <Card style={{ paddingVertical: 2 }}>
             {sources.map((s, i) => (
               <Row key={s.pkg} last={i === sources.length - 1}>
-                <T w="bold" size={13} style={{ flex: 1 }}>{appName(s.pkg)}</T>
-                <T size={11} color={C.muted}>{fmt(s.records)} records · {timeAgo(s.lastAt)}</T>
+                <View style={{ flex: 1 }}>
+                  <T w="bold" size={13}>{appName(s.pkg)}</T>
+                  <T size={11} color={C.muted}>{fmt(s.records)} records · {timeAgo(s.lastAt)}</T>
+                </View>
+                {device?.ignored?.includes(s.pkg) && <T w="bold" size={11} color={C.muted}>Not used</T>}
               </Row>
             ))}
           </Card>
         </>
       )}
 
-      <SectionHeader title={band ? 'Link another band' : 'Link your band'} />
+      {connected && platform.openSettings && <Button tone="white" title={`${platform.label} permissions`} onPress={platform.openSettings} />}
+
+      <View onLayout={(e) => { brandsY.current = e.nativeEvent.layout.y; }}><SectionHeader title={band ? 'Link another watch' : 'Link your watch'} /></View>
       <Card style={{ paddingVertical: 2 }}>
-        {BRANDS.map((b, i) => {
-          const active = b.packages.some((p) => sources.some((s) => s.pkg === p));
+        {BANDS.map((b, i) => {
+          const active = b.packages.some((p) => sources.some((s) => s.pkg === p && !device?.ignored?.includes(p)));
           const expanded = open === b.id;
           const steps = Platform.OS === 'ios' ? b.ios : b.android;
           return (
-            <View key={b.id} style={{ borderBottomWidth: i === BRANDS.length - 1 ? 0 : 1, borderBottomColor: C.line }}>
+            <View key={b.id} style={{ borderBottomWidth: i === BANDS.length - 1 ? 0 : 1, borderBottomColor: C.line }}>
               <Pressable accessibilityRole="button" accessibilityState={{ expanded }} onPress={() => setOpen(expanded ? null : b.id)}>
-                <Row last>
+                <Row last style={{ paddingVertical: 10, gap: 12 }}>
                   <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: active ? C.good : C.track }} />
                   <View style={{ flex: 1 }}>
                     <T w="bold" size={14}>{b.name}</T>
-                    <T size={11} color={active ? C.good : C.muted}>{active ? 'Connected and sending data' : b.devices}</T>
+                    <T size={12} color={active ? C.good : C.muted}>{active ? 'Connected and sending data' : b.devices}</T>
                   </View>
                   <T w="extrabold" size={12}>{expanded ? 'Hide' : 'How to link'}</T>
                 </Row>
@@ -195,9 +175,6 @@ export default function Devices() {
                       <T size={12} style={{ flex: 1, lineHeight: 18 }}>{st}</T>
                     </View>
                   ))}
-                  {b.id === 'amazfit' && Platform.OS === 'android' && (
-                    <Button tone="ink" title="Zepp in Play Store" onPress={() => Linking.openURL('market://details?id=com.huami.watch.hmwatchmanager').catch(() => {})} style={{ marginTop: 4 }} />
-                  )}
                 </View>
               )}
             </View>
@@ -212,15 +189,16 @@ export default function Devices() {
         heading="What Mohitly reads, and why" impacts={READS} danger={false} confirm="Continue" confirmIcon="arrow" cancel="Not now"
         art={<View style={{ width: 64, height: 64, borderRadius: 22, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center', marginTop: 8 }}><Icon name="watch" size={30} color={C.onLime} /></View>}
         onConfirm={connect} onClose={() => setAsking(false)} />
+      <WatchSheet visible={changing} device={device} platformLabel={platform.label} onClose={() => setChanging(false)} onUse={setWatch} onDisconnect={disconnect} onAddBrand={toBrands} />
     </View>
   );
 }
 
 /** The connected watch or band, with everything we know about it. */
-function DeviceCard({ source, lastSync, syncing, onSync }: { source: HealthSource; lastSync?: string; syncing: boolean; onSync: () => void }) {
+function DeviceCard({ source, lastSync, syncing, onSync, onChange }: { source: HealthSource; lastSync?: string; syncing: boolean; onSync: () => void; onChange: () => void }) {
   const { state } = useStore();
   const { platform } = useHealthSync();
-  const dev = source.devices.find((d) => d.type !== 2) ?? source.devices[0];
+  const dev = deviceOf(source);
   // "Live" when the watch had sent data within 3 hours of our last check.
   const fresh = !!source.lastAt && !!lastSync && Date.parse(lastSync) - Date.parse(source.lastAt) < 3 * 3600 * 1000;
   const today = state.health[todayKey()];
@@ -280,12 +258,10 @@ function DeviceCard({ source, lastSync, syncing, onSync }: { source: HealthSourc
           <Icon name="refresh" size={18} color={C.onLime} />
           <T color={C.onLime} w="extrabold" size={14}>{syncing ? 'Syncing…' : 'Sync now'}</T>
         </PressScale>
-        {platform.openSettings && (
-          <PressScale onPress={platform.openSettings} accessibilityRole="button"
-            style={{ height: 48, paddingHorizontal: 18, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.09)', alignItems: 'center', justifyContent: 'center' }}>
-            <T w="extrabold" size={14} color="#fff">Permissions</T>
-          </PressScale>
-        )}
+        <PressScale onPress={onChange} accessibilityRole="button"
+          style={{ flex: 1, height: 48, borderRadius: 24, backgroundColor: 'rgba(255,255,255,0.12)', alignItems: 'center', justifyContent: 'center' }}>
+          <T w="extrabold" size={14} color="#fff">Change watch</T>
+        </PressScale>
       </View>
     </Card>
   );

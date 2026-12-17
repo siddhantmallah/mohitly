@@ -3,7 +3,7 @@
 import { FOODS, nutrientsFor } from './foods';
 import { sumItems, todayKey } from './nutrition';
 import type { AppState } from './store';
-import type { FoodItem, MealEntry, MealType } from './types';
+import type { FoodItem, MealEntry, MealType, Profile } from './types';
 
 export const MEAL_ORDER: MealType[] = ['Breakfast', 'Lunch', 'Snacks', 'Dinner'];
 /** Share of the day's calories, and the hour (24 h) after which the meal has probably been skipped. */
@@ -15,6 +15,27 @@ export type Combo = { name: string; items: FoodItem[]; times: number };
 
 const NON_VEG = /\b(chicken|mutton|lamb|fish|prawn|shrimp|crab|keema|meat|beef|pork|ham|bacon|egg|eggs|anda|omelette|omlet|machli|murg|murgh)\b/i;
 const isNonVeg = (name: string) => NON_VEG.test(name) && !/egg ?less|without egg|vegetarian|vegeterian/i.test(name);
+const EGG = /\b(egg|eggs|anda|omelette|omlet)\b/i;
+const DAIRY = /\b(milk|curd|dahi|yogurt|paneer|cheese|butter|buttermilk|chaas|lassi|raita|kheer|ghee|cream|khoya|rasmalai|rasgulla)\b/i;
+const GLUTEN = /\b(roti|chapati|bread|paratha|naan|poori|puri|bhatura|wheat|maida|pasta|noodles?|semolina|rava|suji|upma|dalia|biscuit|cake|samosa|kachori|seviyan|vermicelli|oats)\b/i;
+const NUTS = /\b(almonds?|badam|cashews?|kaju|walnuts?|peanuts?|groundnuts?|pista|pistachios?|nuts?|poha|coconut chutney)\b/i;
+const SOY = /\b(soya|soy|soyabean|tofu)\b/i;
+const ROOTS = /\b(onion|garlic|potato|aloo|carrot|gajar|radish|mooli|beetroot|ginger|egg|curry)\b/i;
+const SWEET = /\b(sugar|halwa|kheer|ladoo|laddu|barfi|jalebi|rasgulla|gulab|cake|ice cream|juice|shake|sweet)\b/i;
+
+/** Whether a suggestion is fine for what this person eats and avoids. It goes by the dish's name, so
+ *  it is a helpful filter, not an allergy check. */
+export function suits(name: string, p: Pick<Profile, 'diet' | 'avoid' | 'conditions'>, eatsMeat: boolean) {
+  const diet = p.diet ?? (eatsMeat ? 'nonveg' : 'veg');
+  const egg = EGG.test(name) && isNonVeg(name);
+  if (diet !== 'nonveg' && isNonVeg(name) && !(egg && diet === 'egg')) return false;
+  if (diet === 'vegan' && DAIRY.test(name)) return false;
+  if (diet === 'jain' && ROOTS.test(name)) return false;
+  const no = p.avoid ?? [];
+  if ((no.includes('dairy') && DAIRY.test(name)) || (no.includes('gluten') && GLUTEN.test(name)) || (no.includes('nuts') && NUTS.test(name)) || (no.includes('soy') && SOY.test(name))) return false;
+  return !((p.conditions?.includes('diabetes') || p.conditions?.includes('prediabetes')) && SWEET.test(name));
+}
+
 const keyOf = (items: FoodItem[]) => items.map((i) => i.name.toLowerCase()).sort().join('|');
 
 /** "Dal, Roti, Curd" */
@@ -63,11 +84,13 @@ const IDEAS: Record<MealType, [string, number][][]> = {
     [['Chapati/Roti', 3], ['Paneer curry', 1]],
     [['Chapati/Roti', 2], ['Chicken curry', 1], ['Curd / dahi (whole milk)', 1]],
     [['White rice, cooked (chawal)', 1], ['Fish curry (Machli curry)', 1]],
+    [['White rice, cooked (chawal)', 1], ['Washed moong dal (Dhuli moong ki dal)', 2]],
   ],
   Snacks: [
     [['Sprouted moong salad', 1]],
     [['Chaas (thin buttermilk)', 1], ['Almonds (badam)', 1]],
     [['Banana (kela)', 1]],
+    [['Apple (seb)', 1]],
     [['Egg, boiled (anda)', 2]],
     [['Curd / dahi (whole milk)', 1], ['Apple (seb)', 1]],
   ],
@@ -77,16 +100,21 @@ const IDEAS: Record<MealType, [string, number][][]> = {
     [['Chapati/Roti', 2], ['Soyabean curry', 1.5]],
     [['Chapati/Roti', 2], ['Chicken curry', 1]],
     [['Gram flour chilla/cheela (Besan chilla/cheela)', 3], ['Curd / dahi (whole milk)', 1]],
+    [['White rice, cooked (chawal)', 1], ['Washed moong dal (Dhuli moong ki dal)', 2]],
   ],
 };
 const byName = new Map(FOODS.map((f) => [f.name, f]));
 const build = (plate: [string, number][]): FoodItem[] =>
   plate.flatMap(([n, s]) => { const f = byName.get(n); return f ? [nutrientsFor(f, f.unitG * s)] : []; });
 
+/** Every plate idea, for tests. */
+export const ideaNames = () => Object.values(IDEAS).flat(2).map(([n]) => n);
+
 export type NextMeal = { type: MealType; budget: number; options: (Combo & { kcal: number; proteinG: number; usual: boolean })[] };
 
 /** The next meal not logged yet today, what it can be, and plates that fit: first this person's own
- *  usual meals, then simple ideas. Meat, fish and eggs are only suggested to people who log them. */
+ *  usual meals, then simple ideas that fit what they eat and avoid. Without a saved diet, meat, fish
+ *  and eggs are only suggested to people who log them. */
 export function nextMeal(s: AppState, left: { kcal: number; proteinG: number; day: number }, now = new Date()): NextMeal | null {
   if (s.fast || left.kcal < 120) return null;
   const hour = now.getHours() + now.getMinutes() / 60;
@@ -101,7 +129,7 @@ export function nextMeal(s: AppState, left: { kcal: number; proteinG: number; da
   const eatsMeat = s.meals.some((m) => m.items.some((i) => isNonVeg(i.name)));
 
   const own = usualMeals(s.meals, type, 6).map((c) => ({ ...c, usual: true }));
-  const ideas = IDEAS[type].map(build).filter((items) => items.length && (eatsMeat || !items.some((i) => isNonVeg(i.name))))
+  const ideas = IDEAS[type].map(build).filter((items) => items.length && items.every((i) => suits(i.name, s.profile, eatsMeat)))
     .map((items) => ({ name: comboName(items), items, times: 0, usual: false }));
   const seen = new Set<string>();
   const options = [...own, ...ideas]

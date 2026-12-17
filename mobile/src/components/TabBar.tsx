@@ -1,12 +1,13 @@
-import { BlurView } from 'expo-blur';
 import { router, usePathname, type Href } from 'expo-router';
-import { useEffect, useState, type ComponentRef, type RefObject } from 'react';
-import { Platform, View } from 'react-native';
-import Animated, { Easing, interpolate, runOnJS, useAnimatedReaction, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
-import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { useEffect, useState } from 'react';
+import { View } from 'react-native';
+import Animated, { interpolate, runOnJS, useAnimatedProps, useAnimatedReaction, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
+import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { gooPath } from '@/lib/goo';
 import { navCollapse, setNavOpen } from '@/lib/navScroll';
 import { C, isDark } from '@/theme/tokens';
+import { Glass, type GlassTarget } from './Glass';
 import { Glyph, type GlyphName } from './Glyphs';
 import { PressScale, tick } from './Motion';
 
@@ -18,85 +19,64 @@ const TABS: { path: string; icon: GlyphName; label: string }[] = [
 ];
 const SLOTS = 5; // four tabs with the camera in the middle
 const DOT = 46;
-const H = 64;
+export const TAB_BAR_H = 64;
+const H = TAB_BAR_H;
 const slotOf = (i: number) => (i < 2 ? i : i + 1);
 const activeOf = (path: string) => Math.max(0, TABS.findIndex((t) => (t.path === '/' ? path === '/' : path.startsWith(t.path))));
+const AnimatedPath = Animated.createAnimatedComponent(Path);
 
-/** Frosted glass behind the bar: real blur of the screen underneath where the phone supports it. */
-function Glass({ target, radius }: { target?: RefObject<ComponentRef<typeof View> | null>; radius: number }) {
-  return (
-    <View pointerEvents="none" style={{ position: 'absolute', inset: 0, borderRadius: radius, overflow: 'hidden' }}>
-      <BlurView intensity={Platform.OS === 'android' ? 28 : 40} tint={isDark() ? 'dark' : 'light'} blurMethod="dimezisBlurViewSdk31Plus" blurTarget={target}
-        style={{ position: 'absolute', inset: 0 }} />
-      <View style={{ position: 'absolute', inset: 0, backgroundColor: C.glass }} />
-      {/* A soft highlight along the top edge, like light catching glass. */}
-      <Svg style={{ position: 'absolute', inset: 0 }} width="100%" height="100%" preserveAspectRatio="none">
-        <Defs>
-          <LinearGradient id="glassSheen" x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor="#ffffff" stopOpacity={isDark() ? 0.10 : 0.55} />
-            <Stop offset="0.5" stopColor="#ffffff" stopOpacity={0} />
-          </LinearGradient>
-        </Defs>
-        <Rect x="0" y="0" width="100%" height="100%" fill="url(#glassSheen)" />
-      </Svg>
-      <View style={{ position: 'absolute', inset: 0, borderRadius: radius, borderWidth: 1, borderColor: C.glassEdge }} />
-    </View>
-  );
-}
-
-/** The Snap button: a slowly turning ring of colour around the camera, the "AI is here" glow. */
 function SnapButton({ size = 52 }: { size?: number }) {
-  const spin = useSharedValue(0);
-  useEffect(() => { spin.set(withRepeat(withTiming(360, { duration: 6000, easing: Easing.linear }), -1, false)); }, [spin]);
-  const ring = useAnimatedStyle(() => ({ transform: [{ rotate: `${spin.value}deg` }] }));
-  const r = size / 2;
   return (
     <PressScale scaleTo={0.9} accessibilityRole="button" accessibilityLabel="Snap and count a meal" onPress={() => router.push('/snap')}
-      style={{ width: size + 8, height: size + 8, alignItems: 'center', justifyContent: 'center' }}>
-      <Animated.View style={[{ position: 'absolute', width: size + 8, height: size + 8 }, ring]}>
-        <Svg width={size + 8} height={size + 8}>
-          <Defs>
-            <LinearGradient id="aiRing" x1="0" y1="0" x2="1" y2="1">
-              <Stop offset="0" stopColor="#D6F35B" />
-              <Stop offset="0.35" stopColor="#5BE0C8" />
-              <Stop offset="0.65" stopColor="#8FA2FF" />
-              <Stop offset="1" stopColor="#FF8A65" />
-            </LinearGradient>
-          </Defs>
-          <Circle cx={r + 4} cy={r + 4} r={r + 2} stroke="url(#aiRing)" strokeWidth={3} fill="none" />
-        </Svg>
-      </Animated.View>
-      <View style={{ width: size, height: size, borderRadius: r, alignItems: 'center', justifyContent: 'center', backgroundColor: C.inverse }}>
-        <Glyph name="lens" size={24} color="#FFFFFF" />
+      style={{ width: size + 8, height: size + 8, borderRadius: size, alignItems: 'center', justifyContent: 'center', borderWidth: 2.5, borderColor: isDark() ? C.lime : C.limeEdge }}>
+      <View style={{ width: size - 2, height: size - 2, borderRadius: size, alignItems: 'center', justifyContent: 'center', backgroundColor: isDark() ? C.lime : C.inverse }}>
+        <Glyph name="lens" size={24} color={isDark() ? C.onLime : '#FFFFFF'} />
       </View>
     </PressScale>
   );
 }
 
+/** The lime drop behind the current tab. A quick drop leads, a slower one follows, and the two stay
+ *  joined, so moving between tabs looks like pulling honey. */
+function Marker({ slot, slotW }: { slot: number; slotW: number }) {
+  const still = useReducedMotion();
+  const at = slot * slotW + slotW / 2;
+  const lead = useSharedValue(at), tail = useSharedValue(at);
+  useEffect(() => {
+    if (still) { lead.set(at); tail.set(at); return; }
+    lead.set(withSpring(at, { damping: 15, stiffness: 190, mass: 0.7 }));
+    tail.set(withSpring(at, { damping: 17, stiffness: 85, mass: 0.8 }));
+  }, [at, lead, tail, still]);
+  const props = useAnimatedProps(() => {
+    const gap = Math.min(1, Math.abs(lead.value - tail.value) / (DOT * 2));
+    // Liquid moving out of one drop into the other: the one behind shrinks as they part.
+    return { d: gooPath([lead.value, H / 2, DOT / 2 - gap * 3, tail.value, H / 2, (DOT / 2) * (1 - gap * 0.55)], 2.3) };
+  });
+  return (
+    <Svg pointerEvents="none" width={slotW * SLOTS} height={H} style={{ position: 'absolute', left: 6, top: 0 }}>
+      <AnimatedPath fill={C.lime} animatedProps={props} />
+    </Svg>
+  );
+}
+
 /** Floating glass tab bar with Snap & Count in the middle. It tucks into a small pill while you
  *  scroll down and opens again on the way up, or with a tap. */
-export function TabBar({ blurTarget }: { blurTarget?: RefObject<ComponentRef<typeof View> | null> }) {
+export function TabBar({ blurTarget }: { blurTarget?: GlassTarget }) {
   const insets = useSafeAreaInsets();
   const active = activeOf(usePathname());
   const [barW, setBarW] = useState(0);
   const [tucked, setTucked] = useState(false);
-  const slotW = barW / SLOTS;
-  const x = useSharedValue(0);
-  useEffect(() => {
-    if (slotW) x.set(withTiming(slotOf(active) * slotW + (slotW - DOT) / 2, { duration: 280, easing: Easing.out(Easing.cubic) }));
-  }, [active, slotW, x]);
   // Each tab opens with the bar out.
   useEffect(() => { setNavOpen(true); }, [active]);
   useAnimatedReaction(() => navCollapse.get() > 0.5, (now, before) => { if (now !== before) runOnJS(setTucked)(now); });
 
-  const highlight = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
   const full = useAnimatedStyle(() => {
     const c = navCollapse.get();
-    return { opacity: 1 - c, transform: [{ translateY: c * 26 }, { scaleX: 1 - c * 0.35 }, { scaleY: 1 - c * 0.12 }] };
+    return { opacity: interpolate(c, [0, 0.7], [1, 0], 'clamp'), transform: [{ translateY: c * 22 }, { scaleX: 1 - c * 0.5 }, { scaleY: 1 - c * 0.12 }] };
   });
   const mini = useAnimatedStyle(() => {
     const c = navCollapse.get();
-    return { opacity: interpolate(c, [0.3, 1], [0, 1], 'clamp'), transform: [{ translateY: (1 - c) * 18 }, { scale: 0.86 + c * 0.14 }] };
+    return { opacity: interpolate(c, [0.3, 0.9], [0, 1], 'clamp'), transform: [{ translateY: (1 - c) * 18 }, { scaleX: 1.5 - c * 0.5 }, { scaleY: 0.86 + c * 0.14 }] };
   });
 
   const go = (i: number) => { if (i !== active) { tick(); router.navigate(TABS[i].path as Href); } };
@@ -111,27 +91,27 @@ export function TabBar({ blurTarget }: { blurTarget?: RefObject<ComponentRef<typ
   });
   const items = [...tabs.slice(0, 2), <View key="snap" style={{ flex: 1, alignItems: 'center' }}><SnapButton /></View>, ...tabs.slice(2)];
   const bottom = Math.max(insets.bottom, 12);
-  const shadow = { shadowColor: C.shadow, shadowOpacity: isDark() ? 0.5 : 0.16, shadowRadius: 22, shadowOffset: { width: 0, height: 10 }, elevation: 14 };
+  const shadow = { shadowColor: C.shadow, shadowOpacity: isDark() ? 0.5 : 0.16, shadowRadius: 22, shadowOffset: { width: 0, height: 10 } };
 
   return (
     <>
       <Animated.View pointerEvents={tucked ? 'none' : 'box-none'} style={[{ position: 'absolute', left: 16, right: 16, bottom }, full]}>
         <View onLayout={(e) => setBarW(e.nativeEvent.layout.width - 12)} style={[{ height: H, borderRadius: H / 2, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6 }, shadow]}>
           <Glass target={blurTarget} radius={H / 2} />
-          {barW > 0 && <Animated.View pointerEvents="none" style={[{ position: 'absolute', left: 6, top: (H - DOT) / 2, width: DOT, height: DOT, borderRadius: DOT / 2, backgroundColor: C.lime }, highlight]} />}
+          {barW > 0 && <Marker slot={slotOf(active)} slotW={barW / SLOTS} />}
           {items}
         </View>
       </Animated.View>
 
       {/* Tucked away: the current tab and the camera in a small pill. Tap the tab to open the bar again. */}
       <Animated.View pointerEvents={tucked ? 'box-none' : 'none'} style={[{ position: 'absolute', alignSelf: 'center', bottom: bottom + 4 }, mini]}>
-        <View style={[{ height: 56, borderRadius: 28, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 5 }, shadow]}>
-          <Glass target={blurTarget} radius={28} />
+        <View style={[{ height: 60, borderRadius: 30, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: 6 }, shadow]}>
+          <Glass target={blurTarget} radius={30} />
           <PressScale accessibilityRole="button" accessibilityLabel="Show all tabs" onPress={() => { tick(); setNavOpen(true); }}
-            style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' }}>
+            style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' }}>
             <Glyph name={TABS[active].icon} size={22} color={C.onLime} active />
           </PressScale>
-          <SnapButton size={44} />
+          <SnapButton size={42} />
         </View>
       </Animated.View>
     </>

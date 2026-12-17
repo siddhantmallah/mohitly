@@ -1,9 +1,8 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Linking, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { Linking, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Backdrop } from '@/components/Art';
 import { FoodThumb } from '@/components/FoodThumb';
 import { Glyph, GlyphTile, type GlyphName } from '@/components/Glyphs';
 import { Icon } from '@/components/Icon';
@@ -15,7 +14,7 @@ import { MEDICAL_NOTE } from '@/data/privacy';
 import { C } from '@/theme/tokens';
 
 const PROMISES: [GlyphName, string, string][] = [
-  ['shield', 'Private by design', 'No account, no server, no ads. Your diary, health data and photos stay on this phone.'],
+  ['shield', 'Private by design', 'Mohitly has no server of its own. Your diary stays on this phone, plus your own Google Drive if you sign in.'],
   ['phone', 'Works offline', 'Snap & Count, the food list and every chart run on the phone itself.'],
   ['brain', 'Your data, read for you', 'Patterns and readiness come from your own logs and band, never from other people’s data.'],
 ];
@@ -29,12 +28,10 @@ const SOURCES: [string, string][] = [
 
 export default function About() {
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
   const [showCredits, setShowCredits] = useState(false);
   const credits = Object.entries(PHOTO_CREDITS);
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <Backdrop variant="profile" width={width} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingTop: insets.top + 10, paddingBottom: insets.bottom + 24, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <IconButton name="back" label="Back" onPress={() => router.back()} />

@@ -2,6 +2,9 @@
 
 Everything to paste into Play Console. Images are in this folder.
 
+This page describes the app **with** Google sign-in, ads and Pro switched on (see [accounts.md](accounts.md)). If one of them is
+still off at release, remove its lines.
+
 ## Store listing
 
 **App name** (30 characters max)
@@ -10,7 +13,7 @@ Mohitly: Indian Calorie Diary
 
 **Short description** (80 characters max)
 
-Count calories in Indian food by photo. Sleep, vitals and goals. No account.
+Count calories in Indian food by photo. Sleep, vitals, goals and reminders.
 
 **Full description** (4,000 characters max)
 
@@ -22,26 +25,32 @@ EAT
 • Snap & Count: recognises about 100 common Indian dishes, on the phone
 • Your usual: log the meals you often have in one tap
 • What to eat next: a plate that fits the calories and protein you have left
-• Menu helper: photograph a restaurant menu and see which dishes fit today
+• Menu helper (Pro): photograph a restaurant menu and see which dishes fit today
 • Portion guide: what a katori, a roti and a ladle hold
 • Chai and sugar: added sugar and caffeine through the day
 
 REACH YOUR GOAL
-• A daily plan from your age, height, weight and activity, with BMI on the Indian ranges
+• A daily plan from your body, work and workouts, with BMI on the Indian ranges
+• Body report: what your numbers say and what to change first
+• Reminders for meals, water, weigh-ins and your own
 • Weekly check-in: compares what you ate with your weigh-ins and corrects your plan
-• Calorie bank: save a little each day for a wedding or festival
+• Calorie bank (Pro): save a little each day for a wedding or festival
 • Fasting timer: Navratri, Ekadashi, Ramadan, 16:8 and more
 
 KNOW YOUR BODY
 • Steps, heart rate, sleep, blood oxygen and blood pressure from your band, through Health Connect
 • Sleep score and morning readiness
 • A place for blood sugar, weight and lab reports
-• Weekly, monthly and yearly reports
+• Weekly reports, and monthly and yearly ones with Pro
 
 PRIVATE
-• No account and no ads
-• Your diary, photos and health data stay on your phone
+• No account needed. Sign in with Google only if you want your diary back on a new phone
+• That copy goes to your own Google Drive, never to us
+• Your health data is never used for ads
 • Make your own backup to a folder you choose, or erase everything in one tap
+
+FREE AND PRO
+Mohitly is free with a few ads. Mohitly Pro is an optional subscription, monthly or yearly, that removes ads and adds Your patterns, Future you, Menu helper, Calorie bank, and monthly and yearly reports. It renews until you cancel in Google Play.
 
 Band data needs Health Connect and an app from your band that shares with it, such as Zepp for Amazfit, Samsung Health or Fitbit. What is shared depends on that app.
 
@@ -68,26 +77,35 @@ All screenshots use made-up data.
 
 | Question | Answer |
 |---|---|
-| Ads | No |
-| App access | All of the app works without signing in |
+| Ads | Yes |
+| App access | All free features work without signing in. For Pro, give reviewers a licence tester account or a promo code |
 | Target age | 18 and over |
 | Content rating | Health/utility app; no violence, sexual content, gambling, or contact between users |
 | News app, government app, financial features | No |
 
 ## Data safety
 
-The diary, photos and health data never leave the phone, so they are not "collected" in Play's sense. The menu reader
-uses Google ML Kit, which does send Google some technical data
-([Google's list](https://developers.google.com/ml-kit/android-data-disclosure)), and Play asks apps to declare that too.
+Play counts data as collected when it leaves the phone, whoever receives it. With sign-in on, the diary is copied to the person's
+own Google Drive, so the cautious answer is to declare it. Google's libraries are declared too:
+[ads](https://developers.google.com/admob/android/privacy/play-data-disclosure) and
+[ML Kit](https://developers.google.com/ml-kit/android-data-disclosure). Read both pages again before submitting; they change.
 
 | Question | Answer |
 |---|---|
-| Does the app collect or share any of the required data types? | Yes (ML Kit only) |
+| Does the app collect or share any of the required data types? | Yes |
 | Encrypted in transit? | Yes |
-| Can users ask for their data to be deleted? | Read the question with care: everything in the app can be erased in Profile, Privacy, but the ML Kit figures are Google's and the app cannot delete them. "No" is the cautious answer |
-| App info and performance: Diagnostics (and Other app performance data) | Collected, not shared. Purpose: Analytics |
-| Device or other IDs | Collected, not shared. Purpose: Analytics (a random ID for each install) |
-| Health and fitness, Photos, Personal info | Not collected |
+| Account creation | The app lets people sign in with Google. Deletion: in the app under Profile, Account. Web link for deletion: the privacy policy page, which explains how to delete the Drive copy without the app |
+| Can users ask for their data to be deleted? | Yes for the diary and its copy (Profile, Account and Profile, Privacy). The figures Google's libraries collect are Google's and the app cannot delete them |
+| Personal info: Name, Email address, User IDs | Collected, not shared, optional. Purpose: App functionality, Account management |
+| Health and fitness: Health info, Fitness info | Collected, not shared, optional. Purpose: App functionality (the copy in the person's Drive). **Never** tick Advertising |
+| Photos | Collected, not shared, optional. Purpose: App functionality (same copy) |
+| Financial info: Purchase history | Check with Play's help: Google Play takes the payment and the app only reads whether Pro is active |
+| Location: Approximate location | Collected and shared (ads, from the IP address). Purpose: Advertising, Analytics, Fraud prevention |
+| App activity: App interactions | Collected and shared (ads). Same purposes |
+| App info and performance: Crash logs, Diagnostics | Collected and shared (ads), collected (ML Kit). Same purposes |
+| Device or other IDs | Collected and shared (ads: app set ID), collected (ML Kit: a random ID for each install). Same purposes |
+
+The app blocks the advertising ID permission, so in **App content, Advertising ID** answer **No**.
 
 ## Health apps declaration
 
@@ -107,7 +125,8 @@ Reason for each Health Connect type (all read-only):
 | Blood pressure | The blood pressure tile and its reference-range word in Vitals |
 
 Data is read only after the person taps Connect, sees what is read and why, and allows it in Health Connect. Nothing is
-written to Health Connect, and no health data leaves the phone.
+written to Health Connect. Health data leaves the phone only if the person signs in, and then only to their own Google Drive. It is
+never used for ads, and no ad is shown on a health screen.
 
 ## Permissions in the app
 
@@ -115,7 +134,11 @@ written to Health Connect, and no health data leaves the phone.
 |---|---|
 | Camera | Photograph a meal or a menu |
 | Health Connect (7 read permissions) | Listed above |
-| Internet | Opening links, and ML Kit's technical data |
+| Internet | Google sign-in and the Drive copy, ads, purchases, opening links, ML Kit's technical data |
+| Notifications | Reminders, asked for only when the person turns them on |
+| Alarms and reminders (exact alarms) | Optional. Shows reminders on the minute, for example for medicine. Off until the person allows it in the phone's settings |
+| Run at startup | Puts reminders back after the phone restarts |
+| Billing | Mohitly Pro |
 | Vibrate | Small taps when buttons are pressed |
 | Storage (Android 12 and older only) | Saving the menu photo before reading it |
 

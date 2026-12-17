@@ -1,6 +1,7 @@
 // Weekly calorie bank: save a little on ordinary days so a wedding, festival or party fits the week.
 // The saving is real, not just planned: days already logged count what you actually left unspent.
 import { computeTargets, sumMeals, todayKey } from './nutrition';
+import { locked } from './pro';
 import type { AppState, BankEvent } from './store';
 
 export const BANK_WINDOW = 6; // days before an event that share its extra calories
@@ -44,7 +45,7 @@ export function planEvent(s: AppState, e: BankEvent, today = todayKey()): EventP
 /** Today's calorie target with the bank applied. */
 export function bankDay(s: AppState, date = todayKey()): BankDay {
   const base = computeTargets(s.profile).kcal;
-  if (!s.bank.on) return { base, target: base, cut: 0, treat: 0, plans: [] };
+  if (!s.bank.on || locked(s)) return { base, target: base, cut: 0, treat: 0, plans: [] };
   const upcoming = s.bank.events.filter((e) => e.date > date && between(date, e.date) <= BANK_WINDOW);
   const plans = upcoming.map((e) => planEvent(s, e, date));
   const cut = Math.min(Math.round(base * MAX_CUT), plans.reduce((a, p) => a + p.perDay, 0));

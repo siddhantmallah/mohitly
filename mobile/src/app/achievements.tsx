@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Backdrop, Medal } from '@/components/Art';
+import { Medal } from '@/components/Art';
 import { CountUp } from '@/components/CountUp';
 import { Icon } from '@/components/Icon';
 import { Appear, PressScale, tick } from '@/components/Motion';
@@ -35,7 +35,6 @@ export default function Achievements() {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <Backdrop variant="awards" width={width} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingTop: insets.top + 10, paddingBottom: insets.bottom + 32, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <IconButton name="back" label="Back" onPress={() => router.back()} />

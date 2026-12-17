@@ -1,7 +1,7 @@
 // Weekly check-in: compares what was eaten with what the scale did, works out how many calories
 // this body really uses in a day, and offers to move the plan to match. Formulas are often 200 kcal
 // or more out for one person; two or three weeks of their own data is better.
-import { bmrKcal, maintenanceKcal, sumMeals, todayKey } from './nutrition';
+import { bmrKcal, expecting, maintenanceKcal, sumMeals, todayKey } from './nutrition';
 import type { AppState } from './store';
 
 const KCAL_PER_KG = 7700;
@@ -39,7 +39,8 @@ export function checkin(s: AppState, now = new Date()): Checkin {
   }
   const kcals = [...days.values()].filter((ms) => ms.reduce((n, m) => n + m.items.length, 0) >= 2 && new Set(ms.map((m) => m.mealType)).size >= 2).map((ms) => sumMeals(ms).kcal);
   const base = { weighIns: ws.length, spanDays, loggedDays: kcals.length, lastWeighIn: allWeights.at(-1)?.at };
-  const ready = s.profile.isSet && ws.length >= NEED.weighIns && spanDays >= NEED.spanDays && kcals.length >= NEED.loggedDays;
+  // Weight changes for other reasons in pregnancy and after birth.
+  const ready = s.profile.isSet && !expecting(s.profile) && ws.length >= NEED.weighIns && spanDays >= NEED.spanDays && kcals.length >= NEED.loggedDays;
   if (!ready) return { ...base, ready };
 
   // Straight-line fit through the weigh-ins, so one salty dinner doesn't decide the answer.

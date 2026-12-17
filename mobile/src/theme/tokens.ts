@@ -23,7 +23,7 @@ const LIGHT = {
   good: '#1F7A4D',
   warn: '#B4470A',
   /** Frosted glass for floating bars. */
-  glass: 'rgba(255,255,255,0.72)',
+  glass: 'rgba(255,255,255,0.58)',
   glassEdge: 'rgba(255,255,255,0.9)',
   shadow: '#0F1012',
 };
@@ -45,7 +45,7 @@ const DARK: typeof LIGHT = {
   navIdle: '#868C96',
   good: '#55C98F',
   warn: '#FF9257',
-  glass: 'rgba(30,32,38,0.72)',
+  glass: 'rgba(30,32,38,0.58)',
   glassEdge: 'rgba(255,255,255,0.10)',
   shadow: '#000000',
 };

@@ -1,6 +1,14 @@
 export type Sex = 'female' | 'male';
 export type Activity = 'sedentary' | 'light' | 'moderate' | 'active';
 export type Goal = 'lose' | 'maintain' | 'gain';
+/** What most of the working day looks like. */
+export type Work = 'desk' | 'feet' | 'physical';
+export type WorkoutKind = 'light' | 'moderate' | 'hard';
+export type Diet = 'veg' | 'egg' | 'nonveg' | 'vegan' | 'jain';
+export type Condition = 'diabetes' | 'prediabetes' | 'bp' | 'cholesterol' | 'heart' | 'thyroid' | 'pcos' | 'kidney';
+export type Avoid = 'dairy' | 'gluten' | 'nuts' | 'soy';
+/** Pregnancy and breastfeeding change energy needs and rule out a calorie deficit. */
+export type Stage = 'none' | 'preg1' | 'preg2' | 'feed1' | 'feed2';
 export type MealType = 'Breakfast' | 'Lunch' | 'Snacks' | 'Dinner';
 
 export type Profile = {
@@ -14,6 +22,26 @@ export type Profile = {
   activity: Activity;
   goal: Goal;
   waterGoalMl: number;
+  // ---- added in 1.4; missing until the user fills them in ----
+  work?: Work;
+  /** Workouts a week, minutes each and how hard. */
+  workouts?: number;
+  workoutMin?: number;
+  workoutKind?: WorkoutKind;
+  /** Planned change in kg a week. */
+  pace?: number;
+  waistCm?: number;
+  bodyFatPct?: number;
+  diet?: Diet;
+  avoid?: Avoid[];
+  conditions?: Condition[];
+  /** How many parents have diabetes. */
+  familyDiabetes?: 0 | 1 | 2;
+  smokes?: boolean;
+  stage?: Stage;
+  /** Usual wake-up and bed time, in minutes after midnight. */
+  wakeMin?: number;
+  bedMin?: number;
   /** Daily calories learned from weigh-ins: how far real maintenance is from the formula. */
   learnedKcal?: number;
   /** False until the user has saved their own details; goals are generic until then. */
@@ -39,6 +67,8 @@ export type MealEntry = {
   items: FoodItem[];
   /** The snapped photo, kept in the app's own storage. */
   photoUri?: string;
+  /** The photo's file name in a copy of the diary, while the photo is not on this phone yet. */
+  photoName?: string;
 };
 
 export type VitalType = 'bp' | 'glucose' | 'weight' | 'spo2' | 'restingHr';
@@ -59,7 +89,7 @@ export type DeviceId = 'health-connect' | 'apple-health' | 'huawei' | 'amazfit' 
 /** One app that writes into the phone's health store, with the devices its records name. */
 export type HealthSource = {
   pkg: string;
-  devices: { manufacturer?: string; model?: string; type?: number }[];
+  devices: { manufacturer?: string; model?: string; type?: number; lastAt?: string }[];
   types: string[];
   records: number;
   lastAt?: string;
@@ -73,6 +103,8 @@ export type DeviceState = {
   lastSync?: string;
   sources?: HealthSource[];
   types?: HealthTypeStatus[];
+  /** Apps whose data is not used, e.g. the one for a watch the user no longer wears. */
+  ignored?: string[];
 };
 
 export type HealthSnapshot = {

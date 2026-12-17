@@ -1,12 +1,12 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Backdrop } from '@/components/Art';
 import { Field, num, Segmented } from '@/components/Field';
 import { Glyph, GlyphTile, type GlyphName } from '@/components/Glyphs';
 import { Icon } from '@/components/Icon';
 import { Appear, PressScale, tick } from '@/components/Motion';
+import { ProGate } from '@/components/ProGate';
 import { Button, Card, IconButton, Label, T, Toggle } from '@/components/ui';
 import { BANK_WINDOW, bankDay, EVENT_KINDS, planEvent } from '@/lib/bank';
 import { fmt, todayKey } from '@/lib/nutrition';
@@ -16,9 +16,12 @@ import { C } from '@/theme/tokens';
 const KIND_GLYPH: Record<BankEvent['kind'], GlyphName> = { wedding: 'sparkle', festival: 'sun', party: 'cake', trip: 'compass', other: 'calendar' };
 const nice = (key: string) => new Date(`${key}T12:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
 
-export default function Bank() {
+export default function BankScreen() {
+  return <ProGate feature="bank"><Bank /></ProGate>;
+}
+
+function Bank() {
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
   const { state, dispatch } = useStore();
   const [adding, setAdding] = useState(false);
   const day = bankDay(state);
@@ -36,7 +39,6 @@ export default function Bank() {
 
   return (
     <KeyboardAvoidingView style={{ flex: 1, backgroundColor: C.bg }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-      <Backdrop variant="today" width={width} />
       <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: 18, paddingTop: insets.top + 10, paddingBottom: insets.bottom + 24, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <IconButton name="back" label="Back" onPress={() => router.back()} />

@@ -5,13 +5,13 @@ export const PRIVACY_URL = 'https://siddhantmallah.github.io/mohitly/privacy.htm
 export const SUPPORT_URL = 'https://github.com/siddhantmallah/mohitly/issues';
 
 export const PRIVACY_SUMMARY =
-  'Mohitly keeps your diary, photos and health data on your phone. There is no account and no Mohitly server, so the developer never receives them.';
+  'Mohitly keeps your diary, photos and health data on your phone. If you choose to sign in with Google, a copy also goes to your own Google Drive. There is no Mohitly server, so the developer never receives them.';
 
 export const PRIVACY: { title: string; body: string[] }[] = [
   {
     title: 'What Mohitly stores',
     body: [
-      'What you enter: name, sex, age, height, weight, goals, meals, water, sleep, health readings and lab notes.',
+      'What you enter: name, sex, age, height, weight, waist and body fat, pregnancy or breastfeeding, goals, work and exercise, diet, health conditions, family diabetes, smoking, meals, water, sleep, health readings, lab notes and reminders. Almost all of it is optional.',
       'Meal photos you take or choose in Snap & Count.',
       'If you connect Health Connect: steps, active calories, heart rate, resting heart rate, sleep, blood oxygen and blood pressure.',
       'The times you opened the app, used only to estimate sleep on nights without a band.',
@@ -22,7 +22,7 @@ export const PRIVACY: { title: string; body: string[] }[] = [
     title: 'How it is used',
     body: [
       'Only to show you your own diary, charts, scores, suggestions and reports. All of this is worked out on your phone, including recognising dishes in photos.',
-      'It is not sold, not used for advertising, and not used to make decisions about you such as credit, insurance or employment.',
+      'Your diary and health data are not sold, not used for advertising, and not used to make decisions about you such as credit, insurance or employment.',
     ],
   },
   {
@@ -34,22 +34,49 @@ export const PRIVACY: { title: string; body: string[] }[] = [
     ],
   },
   {
+    title: 'Signing in with Google',
+    body: [
+      'Signing in is optional. If you do, Mohitly receives your name, email address and profile picture from Google and shows them in the app. They are kept on your phone, not sent to the developer.',
+      'Your profile, diary, meal photos, readings, sleep, goals and reminders are then copied to a hidden Mohitly folder in your own Google Drive, over an encrypted connection, so they come back when you sign in on another phone. Mohitly can open only that folder and nothing else in your Drive. Google stores it under its own privacy policy.',
+      'Signing out removes the diary from the phone and leaves the copy. To delete the copy, use Profile, Account, Delete account and saved copy. Without the app, open Google Drive on the web, Settings, Manage apps, and delete Mohitly’s hidden app data.',
+    ],
+  },
+  {
+    title: 'Advertising',
+    body: [
+      'Versions of Mohitly that show ads use Google AdMob. Ads appear only on the food diary, Today and the weekly report, not on health screens, and Mohitly Pro removes them.',
+      'Mohitly asks Google only for ads that are not based on a profile of you, and does not use the phone’s advertising ID. No meal, health or profile detail is passed on. To show ads, count them and prevent fraud, Google’s library itself collects the phone’s IP address (which gives a rough location), taps and views, technical diagnostics and an ID for the app on this phone.',
+    ],
+  },
+  {
+    title: 'Buying Pro',
+    body: [
+      'Google Play takes the payment. Mohitly learns only whether Pro is active, never your card or bank details. Cancelling is done in Google Play and is separate from deleting your account.',
+    ],
+  },
+  {
+    title: 'Reminders',
+    body: [
+      'Reminders are scheduled on the phone itself and work without a server. They stay off until you turn them on. A reminder you write shows its own words on the lock screen.',
+    ],
+  },
+  {
     title: 'Sharing',
     body: [
-      'The developer does not receive or share your data.',
+      'The developer does not receive, share or sell your data. What Google receives is described above and here.',
       'The menu reader uses Google ML Kit, which reads the text on your phone. Google says ML Kit sends it technical details for diagnostics: the phone’s model and Android version, the app’s version, a random ID for this install, and speed and error measurements. The photo and its text are not on Google’s list of what is sent.',
     ],
   },
   {
     title: 'Backups',
     body: [
-      'Mohitly turns off Android’s automatic cloud backup. A backup is made only if you pick a folder in Backup & restore. That file is not encrypted: anyone who can open the folder can read it, and if the folder belongs to a cloud drive, that service stores it under its own policy.',
+      'Mohitly turns off Android’s automatic cloud backup. A backup is made only if you pick a folder in Backup & restore. The backup file in that folder is not encrypted: anyone who can open the folder can read it, and if the folder belongs to a cloud drive, that service stores it under its own policy.',
     ],
   },
   {
     title: 'Keeping and deleting',
     body: [
-      'Data stays until you delete it. You can remove single meals, readings and reports, or erase everything in Profile, Privacy. Uninstalling also erases everything in the app. Backup files you made stay in your folder until you delete them.',
+      'Data stays until you delete it. You can remove single meals, readings and reports, or erase everything in Profile, Privacy, which also deletes the copy in your Google Drive if you are signed in. Uninstalling erases everything in the app, but not that copy. Backup files you made stay in your folder until you delete them.',
     ],
   },
   {

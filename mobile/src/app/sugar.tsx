@@ -1,7 +1,6 @@
 import { router } from 'expo-router';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Backdrop } from '@/components/Art';
 import { FoodThumb } from '@/components/FoodThumb';
 import { GlyphTile } from '@/components/Glyphs';
 import { Icon } from '@/components/Icon';
@@ -17,7 +16,6 @@ const clock = (iso: string) => new Date(iso).toLocaleTimeString('en-IN', { hour:
 
 export default function Sugar() {
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
   const { state, dispatch } = useStore();
   const tsp = state.chaiSugarTsp;
   const day = sugarDay(state.meals, todayKey(), tsp);
@@ -30,7 +28,6 @@ export default function Sugar() {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <Backdrop variant="today" width={width} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingTop: insets.top + 10, paddingBottom: insets.bottom + 24, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <IconButton name="back" label="Back" onPress={() => router.back()} />

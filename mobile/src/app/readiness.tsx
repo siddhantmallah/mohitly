@@ -1,7 +1,6 @@
 import { router } from 'expo-router';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Backdrop } from '@/components/Art';
 import { CountUp } from '@/components/CountUp';
 import { GlyphTile } from '@/components/Glyphs';
 import { Icon } from '@/components/Icon';
@@ -16,13 +15,11 @@ const TONE = { good: ['#E3F5EA', '#1F7A4D'], ok: ['#FFF1C7', '#8A6200'], bad: ['
 
 export default function ReadinessScreen() {
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
   const { state } = useStore();
   const r = readiness(state);
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <Backdrop variant="sleep" width={width} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingTop: insets.top + 10, paddingBottom: insets.bottom + 24, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <IconButton name="back" label="Back" onPress={() => router.back()} />

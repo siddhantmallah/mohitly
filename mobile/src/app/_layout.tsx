@@ -4,8 +4,10 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { Fragment, useEffect } from 'react';
 import { useColorScheme, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button, T } from '@/components/ui';
 import { StoreProvider, useStore } from '@/lib/store';
+import { useReminders } from '@/lib/useReminders';
 import { applyTheme, C } from '@/theme/tokens';
 
 SplashScreen.preventAutoHideAsync();
@@ -35,18 +37,35 @@ export default function RootLayout() {
   );
 }
 
+/** Screens with a picture or colour right up to the top edge, or with their own cover. */
+const TO_THE_TOP = ['(tabs)', 'welcome', 'login', 'pro', 'snap', 'meal/[id]'];
+
+/** Keeps scrolled text from running under the clock. */
+function TopCover() {
+  const { top } = useSafeAreaInsets();
+  return <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: top, backgroundColor: `${C.bg}F0` }} />;
+}
+
 /** Applies the chosen theme, then remounts every screen when it changes so all colours update. */
 function Themed() {
   const { state } = useStore();
   const system = useColorScheme();
+  useReminders();
   const theme = state.theme === 'auto' ? (system === 'dark' ? 'dark' : 'light') : state.theme;
   applyTheme(theme);
   return (
     <Fragment key={theme}>
       <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg }, animation: 'slide_from_right' }}>
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg }, animation: 'slide_from_right' }}
+        screenLayout={({ children, route }) => <>{children}{!TO_THE_TOP.includes(route.name) && <TopCover />}</>}>
         <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
         <Stack.Screen name="welcome" options={{ animation: 'fade', gestureEnabled: false }} />
+        <Stack.Screen name="login" options={{ animation: 'fade' }} />
+        <Stack.Screen name="setup" options={{ animation: 'slide_from_right' }} />
+        <Stack.Screen name="pro" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="body" />
+        <Stack.Screen name="reminders" />
+        <Stack.Screen name="account" />
         <Stack.Screen name="snap" options={{ presentation: 'fullScreenModal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="profile" options={{ presentation: 'modal' }} />
         <Stack.Screen name="add-record" options={{ presentation: 'modal' }} />

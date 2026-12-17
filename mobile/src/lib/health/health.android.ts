@@ -129,7 +129,7 @@ async function readAll(type: (typeof READ)[number], start: string): Promise<AnyR
 const whenOf = (r: AnyRecord) => r.time ?? r.endTime ?? r.startTime ?? '';
 const dayOf = (iso: string) => todayKey(new Date(iso));
 
-async function readDetails(): Promise<HealthDetails> {
+async function readDetails(ignored: string[] = []): Promise<HealthDetails> {
   await ensureInit();
   const start = new Date();
   start.setHours(0, 0, 0, 0);
@@ -152,8 +152,12 @@ async function readDetails(): Promise<HealthDetails> {
     s.records++;
     if (!s.types.includes(type)) s.types.push(type);
     const dev = r.metadata?.device;
-    if (dev && (dev.manufacturer || dev.model) && !s.devices.some((x) => x.manufacturer === dev.manufacturer && x.model === dev.model)) s.devices.push(dev);
     const at = whenOf(r);
+    if (dev && (dev.manufacturer || dev.model)) {
+      let d = s.devices.find((x) => x.manufacturer === dev.manufacturer && x.model === dev.model);
+      if (!d) { d = { ...dev }; s.devices.push(d); }
+      if (at && (!d.lastAt || at > d.lastAt)) d.lastAt = at;
+    }
     if (at && (!s.lastAt || at > s.lastAt)) s.lastAt = at;
     sources.set(pkg, s);
   };
@@ -167,8 +171,9 @@ async function readDetails(): Promise<HealthDetails> {
   // Each type is read on its own, so one missing permission or bad record never hides the rest.
   const each = async (type: (typeof READ)[number], apply: (records: AnyRecord[]) => void) => {
     try {
-      const records = await readAll(type, since);
-      records.forEach((r) => note(r, type));
+      const all = await readAll(type, since);
+      all.forEach((r) => note(r, type)); // switched-off watches still show up in the list of watches
+      const records = ignored.length ? all.filter((r) => !ignored.includes(r.metadata?.dataOrigin ?? '')) : all;
       apply(records);
       const lastAt = records.map(whenOf).sort().at(-1);
       types.push({ type, status: records.length ? 'ok' : 'empty', count: records.length, lastAt });
@@ -233,19 +238,23 @@ async function readDetails(): Promise<HealthDetails> {
     }),
   ]);
 
+  // With a watch switched off, the totals count only the other apps.
+  const used = [...sources.keys()].filter((k) => k !== 'unknown' && !ignored.includes(k));
+  const dataOriginFilter = ignored.length ? used : undefined;
+
   // Steps and calories per day come from Health Connect's own totals, which count overlapping
   // phone and band data once.
-  await Promise.all(Object.keys(days).map(async (k) => {
+  if (!dataOriginFilter || dataOriginFilter.length) await Promise.all(Object.keys(days).map(async (k) => {
     const from = new Date(`${k}T00:00:00`);
     const to = new Date(from);
     to.setDate(to.getDate() + 1);
     const range = { operator: 'between' as const, startTime: from.toISOString(), endTime: (to > new Date() ? new Date() : to).toISOString() };
     await Promise.all([
-      need().aggregateRecord({ recordType: 'Steps', timeRangeFilter: range }).then((r) => {
+      need().aggregateRecord({ recordType: 'Steps', timeRangeFilter: range, dataOriginFilter }).then((r) => {
         day(k).steps = r.COUNT_TOTAL;
         day(k).sources = [...new Set([...day(k).sources, ...r.dataOrigins])];
       }),
-      need().aggregateRecord({ recordType: 'ActiveCaloriesBurned', timeRangeFilter: range }).then((r) => {
+      need().aggregateRecord({ recordType: 'ActiveCaloriesBurned', timeRangeFilter: range, dataOriginFilter }).then((r) => {
         day(k).activeKcal = Math.round(r.ACTIVE_CALORIES_TOTAL.inKilocalories);
       }),
     ].map((p) => p.catch(() => undefined)));

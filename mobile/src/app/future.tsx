@@ -2,10 +2,10 @@ import { router } from 'expo-router';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Svg, { Circle, G, Line, Path, Text as SvgText } from 'react-native-svg';
-import { Backdrop } from '@/components/Art';
 import { smoothPath } from '@/components/Charts';
 import { Glyph } from '@/components/Glyphs';
 import { Appear } from '@/components/Motion';
+import { ProGate } from '@/components/ProGate';
 import { Card, IconButton, Label, T } from '@/components/ui';
 import { bmi, bmiBand } from '@/lib/body';
 import { fmt } from '@/lib/nutrition';
@@ -17,7 +17,11 @@ const COLORS = { current: '#FF8A4C', best: '#55C98F', plan: '#8FA2FF' };
 const kg = (n: number) => `${n.toFixed(1)} kg`;
 const signed = (n: number) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n).toFixed(1)} kg`;
 
-export default function FutureYou() {
+export default function FutureYouScreen() {
+  return <ProGate feature="future"><FutureYou /></ProGate>;
+}
+
+function FutureYou() {
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const { state } = useStore();
@@ -27,7 +31,6 @@ export default function FutureYou() {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <Backdrop variant="reports" width={width} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingTop: insets.top + 10, paddingBottom: insets.bottom + 24, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <IconButton name="back" label="Back" onPress={() => router.back()} />

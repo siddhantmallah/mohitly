@@ -1,10 +1,9 @@
 import { Image } from 'expo-image';
 import { router, type Href } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
+import { Pressable, ScrollView, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Backdrop } from '@/components/Art';
 import { CountUp } from '@/components/CountUp';
 import { Icon } from '@/components/Icon';
 import { Appear, PressScale, tap, tick } from '@/components/Motion';
@@ -14,7 +13,10 @@ import { Bar, Card, IconButton, PillButton, ScreenTitle, T, screenPad } from '@/
 import { searchFoods } from '@/lib/foods';
 import { FoodThumb } from '@/components/FoodThumb';
 import { Glyph, GlyphTile, MealIcon } from '@/components/Glyphs';
+import { AdSlot } from '@/components/AdSlot';
+import { ProTag } from '@/components/ProGate';
 import { bankDay } from '@/lib/bank';
+import { locked } from '@/lib/pro';
 import { computeTargets, fmt, loggedAt, sumItems, sumMeals, todayKey } from '@/lib/nutrition';
 import { usualMeals } from '@/lib/usuals';
 import { useNavScroll } from '@/lib/navScroll';
@@ -33,7 +35,6 @@ const MEALS: { type: MealType; share: number; window: string; color: string; ide
 export default function Diary() {
   const insets = useSafeAreaInsets();
   const navScroll = useNavScroll();
-  const { width } = useWindowDimensions();
   const { state } = useStore();
   const [offset, setOffset] = useState(0); // days back from today
   const target = (k: string) => bankDay(state, k).target;
@@ -52,7 +53,6 @@ export default function Diary() {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <Backdrop variant="diary" width={width} />
       <Animated.ScrollView onScroll={navScroll} scrollEventThrottle={16} style={{ flex: 1 }} contentContainerStyle={[screenPad, { paddingTop: insets.top + 12, paddingBottom: TAB_BAR_SPACE + insets.bottom }]}>
       <ScreenTitle kicker="Food diary" title={offset === 0 ? 'Today' : offset === 1 ? 'Yesterday' : day.toLocaleDateString('en-IN', { weekday: 'long' })}
         right={(
@@ -112,13 +112,14 @@ export default function Diary() {
             style={{ flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: C.card, borderRadius: 20, padding: 14 }}>
             <GlyphTile name="compass" size={42} tint="#E8ECFB" ink="#3E4C8A" />
             <View style={{ flex: 1 }}>
-              <T w="extrabold" size={14}>Eating out?</T>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}><T w="extrabold" size={14}>Eating out?</T>{locked(state) && <ProTag />}</View>
               <T size={12} color={C.muted}>Photograph the menu and see the best picks for what you have left today.</T>
             </View>
             <Icon name="chevron" size={16} color={C.navIdle} />
           </PressScale>
         </Appear>
       )}
+      <AdSlot />
     </Animated.ScrollView>
     </View>
   );

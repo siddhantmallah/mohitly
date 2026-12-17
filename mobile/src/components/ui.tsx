@@ -1,9 +1,11 @@
-import { useContext, type ReactNode } from 'react';
+import { useContext, useEffect, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp, type TextProps, type TextStyle, type ViewStyle } from 'react-native';
+import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, F, isDark, R, S } from '@/theme/tokens';
 import { Fg } from './Fg';
 import { Icon, type IconName } from './Icon';
+import { Fill, PressScale } from './Motion';
 
 type Weight = keyof typeof F;
 
@@ -35,10 +37,10 @@ export function IconButton({ name, label, onPress, tone = 'white', size = 44 }: 
   const bg = { white: C.card, ink: C.inverse, lime: C.lime, soft: C.bg }[tone];
   const fg = tone === 'ink' ? C.lime : tone === 'lime' ? C.onLime : C.ink;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={6}
-      style={({ pressed }) => [{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.7 : 1 }]}>
+    <PressScale haptic={false} scaleTo={0.9} accessibilityRole="button" accessibilityLabel={label} onPress={onPress} hitSlop={6}
+      style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: bg, alignItems: 'center', justifyContent: 'center' }}>
       <Icon name={name} size={20} color={fg} />
-    </Pressable>
+    </PressScale>
   );
 }
 
@@ -46,13 +48,13 @@ export function Button({ title, onPress, tone = 'ink', disabled, icon, style }: 
   const bg = { ink: C.inverse, lime: C.lime, white: C.card }[tone];
   const fg = tone === 'ink' ? '#fff' : tone === 'lime' ? C.onLime : C.ink;
   return (
-    <Pressable accessibilityRole="button" disabled={disabled} onPress={onPress}
-      style={({ pressed }) => [styles.button, { backgroundColor: bg, opacity: disabled ? 0.4 : pressed ? 0.8 : 1 }, style]}>
+    <PressScale haptic={false} scaleTo={0.94} accessibilityRole="button" accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress}
+      style={[styles.button, { backgroundColor: bg, opacity: disabled ? 0.4 : 1 }, style]}>
       <T w="extrabold" size={15} color={fg}>{title}</T>
       {icon && (
         <View style={[styles.buttonIcon, { backgroundColor: C.lime }]}><Icon name={icon} size={16} color={C.onLime} /></View>
       )}
-    </Pressable>
+    </PressScale>
   );
 }
 
@@ -65,19 +67,24 @@ export function Chip({ children, tone = 'white' }: { children: ReactNode; tone?:
 }
 
 export function Bar({ value, max, color = C.ink, track = C.track, height = 8 }: { value: number; max: number; color?: string; track?: string; height?: number }) {
-  const pct = max > 0 ? Math.min(100, (value / max) * 100) : 0;
-  return (
-    <View style={{ height, borderRadius: height, backgroundColor: track, overflow: 'hidden' }}>
-      <View style={{ width: `${pct}%`, height: '100%', borderRadius: height, backgroundColor: color }} />
-    </View>
-  );
+  return <Fill pct={max > 0 ? value / max : 0} color={color} track={track} height={height} />;
 }
 
 export function Toggle({ on, onPress, label }: { on: boolean; onPress: () => void; label: string }) {
+  const v = useSharedValue(on ? 1 : 0);
+  useEffect(() => { v.set(withSpring(on ? 1 : 0, { damping: 14, stiffness: 220, mass: 0.6 })); }, [on, v]);
+  const off = isDark() ? '#4A505B' : '#CFD3D8', bg = isDark() ? C.lime : C.inverse, knobOn = isDark() ? C.onLime : C.lime;
+  const track = useAnimatedStyle(() => ({ backgroundColor: interpolateColor(v.value, [0, 1], [off, bg]) }));
+  // The knob stretches like a drop while it slides.
+  const knob = useAnimatedStyle(() => {
+    const stretch = 1 - Math.abs(Math.min(1, Math.max(0, v.value)) - 0.5) * 2;
+    return { width: 20 + stretch * 10, height: 20 - stretch * 3, transform: [{ translateX: v.value * 18 - stretch * 5 }], backgroundColor: interpolateColor(v.value, [0, 1], ['#FFFFFF', knobOn]) };
+  });
   return (
-    <Pressable accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: on }} onPress={onPress} hitSlop={10}
-      style={{ width: 44, height: 26, borderRadius: 13, backgroundColor: on ? C.inverse : '#DADDE1', justifyContent: 'center', paddingHorizontal: 3 }}>
-      <View style={{ width: 20, height: 20, borderRadius: 10, backgroundColor: on ? C.lime : '#fff', alignSelf: on ? 'flex-end' : 'flex-start' }} />
+    <Pressable accessibilityRole="switch" accessibilityLabel={label} accessibilityState={{ checked: on }} onPress={onPress} hitSlop={10}>
+      <Animated.View style={[{ width: 44, height: 26, borderRadius: 13, justifyContent: 'center', paddingHorizontal: 3 }, track]}>
+        <Animated.View style={[{ borderRadius: 10 }, knob]} />
+      </Animated.View>
     </Pressable>
   );
 }
@@ -120,13 +127,13 @@ export function ScreenTitle({ kicker, title, right }: { kicker: string; title: s
 /** Small pill button used in screen headers ("+ Add reading"). */
 export function PillButton({ title, onPress, tone = 'white', icon }: { title: string; onPress: () => void; tone?: 'white' | 'ink'; icon?: ReactNode }) {
   return (
-    <Pressable accessibilityRole="button" onPress={onPress} hitSlop={6}
-      style={({ pressed }) => ({ height: 38, paddingHorizontal: 14, borderRadius: 19, justifyContent: 'center', backgroundColor: tone === 'ink' ? C.inverse : C.card, opacity: pressed ? 0.75 : 1, marginBottom: 4 })}>
+    <PressScale haptic={false} scaleTo={0.92} accessibilityRole="button" onPress={onPress} hitSlop={6}
+      style={{ height: 38, paddingHorizontal: 14, borderRadius: 19, justifyContent: 'center', backgroundColor: tone === 'ink' ? C.inverse : C.card, marginBottom: 4 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
         {icon}
         <T w="extrabold" size={12} color={tone === 'ink' ? C.lime : C.ink}>{title}</T>
       </View>
-    </Pressable>
+    </PressScale>
   );
 }
 

@@ -2,7 +2,7 @@
   "expo": {
     "name": "Mohitly",
     "slug": "mohitly",
-    "version": "1.3.0",
+    "version": "1.4.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "mohitly",
@@ -27,12 +27,17 @@
         "android.permission.health.READ_SLEEP",
         "android.permission.health.READ_OXYGEN_SATURATION",
         "android.permission.health.READ_BLOOD_PRESSURE",
-        "android.permission.CAMERA"
+        "android.permission.CAMERA",
+        "android.permission.SCHEDULE_EXACT_ALARM"
       ],
       "allowBackup": false,
       "blockedPermissions": [
         "android.permission.RECORD_AUDIO",
-        "android.permission.SYSTEM_ALERT_WINDOW"
+        "android.permission.SYSTEM_ALERT_WINDOW",
+        "com.google.android.gms.permission.AD_ID",
+        "android.permission.ACCESS_ADSERVICES_AD_ID",
+        "android.permission.ACCESS_ADSERVICES_ATTRIBUTION",
+        "android.permission.ACCESS_ADSERVICES_TOPICS"
       ]
     },
     "web": {
@@ -71,7 +76,8 @@
           "android": {
             "minSdkVersion": 26,
             "compileSdkVersion": 37,
-            "targetSdkVersion": 36
+            "targetSdkVersion": 36,
+            "extraProguardRules": "# WorkManager, used by the ads library, creates its database by name.\n-keep class * extends androidx.room.RoomDatabase { <init>(); }"
           }
         }
       ],
@@ -83,6 +89,22 @@
         }
       ],
       "onnxruntime-react-native",
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/images/notification-icon.png",
+          "color": "#0F1012"
+        }
+      ],
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-3940256099942544~3347511713",
+          "iosAppId": "ca-app-pub-3940256099942544~1458002511",
+          "delayAppMeasurementInit": true
+        }
+      ],
+      ["expo-iap", { "android": { "store": "play" } }],
       "expo-asset",
       "./plugins/withPhoneArchitectures",
       "./plugins/withPrivacyIntents"

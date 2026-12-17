@@ -2,7 +2,7 @@
 import { Image } from 'expo-image';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CountUp } from '@/components/CountUp';
 import { Segmented } from '@/components/Field';
@@ -14,7 +14,6 @@ import { FoodThumb, photoKey } from '@/components/FoodThumb';
 import { MealIcon } from '@/components/Glyphs';
 import { FOOD_PHOTOS } from '@/data/foodPhotos';
 import { ConfirmSheet, type Impact } from '@/components/ConfirmSheet';
-import { Backdrop } from '@/components/Art';
 import { streak } from '@/lib/achievements';
 import { deletePhoto } from '@/lib/backup';
 import { computeTargets, fmt, loggedAt, mealTypeForNow, scaleItem, sumItems, sumMeals, todayKey } from '@/lib/nutrition';
@@ -32,7 +31,6 @@ export default function MealDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const insets = useSafeAreaInsets();
   const { state, dispatch } = useStore();
-  const { width } = useWindowDimensions();
   const [confirming, setConfirming] = useState(false);
   const [editing, setEditing] = useState(false);
   const entry = state.meals.find((m) => m.id === id);
@@ -54,7 +52,7 @@ export default function MealDetail() {
   const freq = frequency(main.name, state.meals, at);
   const seen = new Set<string>();
   const advice: Advice[] = [
-    ...mealAdvice(entry, t),
+    ...mealAdvice(entry, t, state.profile),
     ...entry.items.flatMap((i) => adviceFor(i.name, at, state.meals, state.profile)),
   ].filter((a) => (seen.has(a.title) ? false : (seen.add(a.title), true)));
 
@@ -96,7 +94,6 @@ export default function MealDetail() {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <Backdrop variant="meal" width={width} />
       <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + 32, gap: 12 }}>
         {/* Hero: the photo if there is one, else a big food icon on lime. */}
         <View style={{ height: 300, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' }}>

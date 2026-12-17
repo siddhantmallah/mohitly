@@ -94,7 +94,7 @@ const Tick = memo(function Tick({ major, mid, label }: { major: boolean; mid: bo
     <View style={{ width: GAP, alignItems: 'center', overflow: 'visible' }}>
       <View style={{ width: major ? 2 : 1.5, height: major ? 30 : mid ? 22 : 13, borderRadius: 1, backgroundColor: major ? C.ink : C.navIdle, marginTop: 6 }} />
       {label != null && (
-        <T w="bold" size={11} color={C.muted} numberOfLines={1} style={{ position: 'absolute', top: 42, width: 44, left: GAP / 2 - 22, textAlign: 'center' }}>{label}</T>
+        <T w="bold" size={11} color={C.muted} numberOfLines={1} style={{ position: 'absolute', top: 42, width: 64, maxWidth: 64, left: GAP / 2 - 32, textAlign: 'center' }}>{label}</T>
       )}
     </View>
   );

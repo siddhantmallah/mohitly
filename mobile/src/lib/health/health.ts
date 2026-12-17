@@ -20,9 +20,10 @@ export type HealthPlatform = {
   isAvailable(): Promise<boolean>;
   /** Asks for read permission. Resolves true when at least steps can be read. */
   connect(): Promise<boolean>;
-  readToday(): Promise<HealthSnapshot>;
+  /** `ignored`: apps whose data is left out, e.g. the one for a watch no longer worn. */
+  readToday(ignored?: string[]): Promise<HealthSnapshot>;
   /** Last 7 days with per-source and per-type detail, where the platform supports it. */
-  readDetails?(): Promise<HealthDetails>;
+  readDetails?(ignored?: string[]): Promise<HealthDetails>;
   openSettings?(): void;
 };
 

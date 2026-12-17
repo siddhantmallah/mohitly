@@ -1,8 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, useWindowDimensions, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Backdrop } from '@/components/Art';
 import { FoodThumb } from '@/components/FoodThumb';
 import { Glyph, GlyphTile } from '@/components/Glyphs';
 import { Icon } from '@/components/Icon';
@@ -24,7 +23,6 @@ const clock = (d: Date) => d.toLocaleTimeString('en-IN', { hour: 'numeric', minu
 
 export default function Fasting() {
   const insets = useSafeAreaInsets();
-  const { width } = useWindowDimensions();
   const { state, dispatch } = useStore();
   const now = useTicker(30_000);
   const [pick, setPick] = useState<FastMode>(state.fast?.mode ?? 'if16');
@@ -34,7 +32,6 @@ export default function Fasting() {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <Backdrop variant="sleep" width={width} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingTop: insets.top + 10, paddingBottom: insets.bottom + 24, gap: 12, maxWidth: 560, width: '100%', alignSelf: 'center' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <IconButton name="back" label="Back" onPress={() => router.back()} />

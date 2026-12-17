@@ -44,12 +44,27 @@ export function goalFor(weightKg: number, targetKg: number | undefined): Goal {
   return targetKg < weightKg ? 'lose' : 'gain';
 }
 
-/** Weeks to reach the target at the safe pace, or null when there is nothing to change. */
-export function weeksToTarget(weightKg: number, targetKg: number | undefined) {
+/** Weeks to reach the target at `pace` kg a week (or the usual safe pace), or null when there is
+ *  nothing to change or the plan doesn't lead there. */
+export function weeksToTarget(weightKg: number, targetKg: number | undefined, pace?: number) {
   if (!targetKg) return null;
   const diff = targetKg - weightKg;
   if (Math.abs(diff) < 0.5) return null;
-  return Math.ceil(Math.abs(diff) / (diff < 0 ? PACE_KG_PER_WEEK.lose : PACE_KG_PER_WEEK.gain));
+  const p = pace ?? (diff < 0 ? -PACE_KG_PER_WEEK.lose : PACE_KG_PER_WEEK.gain);
+  return Math.sign(p) === Math.sign(diff) && Math.abs(p) >= 0.05 ? Math.ceil(Math.abs(diff) / Math.abs(p)) : null;
+}
+
+/** The Indian Diabetes Risk Score (Mohan et al., 2005): age, waist, exercise and family, out of 100.
+ *  Null until all four are known. `change` is the part that can be changed. */
+export function idrs(p: Profile): { score: number; change: number } | null {
+  if (!p.waistCm || !p.work || p.workouts == null || p.familyDiabetes == null) return null;
+  const age = p.age >= 50 ? 30 : p.age >= 35 ? 20 : 0;
+  const [low, high] = p.sex === 'male' ? [90, 100] : [80, 90];
+  const waist = p.waistCm >= high ? 20 : p.waistCm >= low ? 10 : 0;
+  const move = 30 - (p.workouts >= 3 ? 15 : 0) - (p.work === 'physical' ? 15 : 0);
+  // The score gives 0 for both, 20 for one of the two and 30 for neither.
+  const exercise = move === 15 ? 20 : move;
+  return { score: age + waist + exercise + p.familyDiabetes * 10, change: waist + exercise };
 }
 
 export function targetDate(weeks: number) {

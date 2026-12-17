@@ -3,7 +3,6 @@ import { useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Backdrop } from '@/components/Art';
 import { HeartChart, Sparkline } from '@/components/Charts';
 import { ConfirmSheet } from '@/components/ConfirmSheet';
 import { CountUp } from '@/components/CountUp';
@@ -57,7 +56,7 @@ export default function Records() {
   const series = (pick: (h: HealthSnapshot) => number | undefined) => days.map(pick).filter((v): v is number => v != null && v > 0);
   const lastOf = (pick: (h: HealthSnapshot) => number | undefined) => series(pick).at(-1);
   const today = state.health[todayKey()];
-  const band = wearableSource(state.devices['health-connect']?.sources);
+  const band = wearableSource(state.devices['health-connect']);
 
   const manual = (type: VitalType) => state.vitals.filter((v) => v.type === type).sort((a, b) => a.at.localeCompare(b.at));
   const latest = (type: VitalType): VitalEntry | undefined => manual(type).at(-1);
@@ -81,7 +80,6 @@ export default function Records() {
 
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <Backdrop variant="vitals" width={width} />
       <Animated.ScrollView onScroll={navScroll} scrollEventThrottle={16} style={{ flex: 1 }} contentContainerStyle={[screenPad, { paddingTop: insets.top + 12, paddingBottom: TAB_BAR_SPACE + insets.bottom }]}>
       <ScreenTitle kicker="Health records" title="Vitals" right={<PillButton title="+ Add reading" tone="ink" onPress={() => add('bp')} />} />
 

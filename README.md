@@ -1,7 +1,7 @@
 # Mohitly
 
 A calorie and health app for Indian food. Photograph your plate and get the calories, track sleep and vitals from your band,
-and see where your habits are taking you. Free, no account, and everything stays on your phone.
+and see where your habits are taking you. Works without an account, and your diary stays on your phone.
 
 <p align="center">
   <a href="https://github.com/siddhantmallah/mohitly/releases/latest/download/Mohitly.apk"><img src="docs/download-button.svg" alt="Download the app (APK)" width="320"></a>
@@ -51,6 +51,9 @@ Needs Android 8 or later on a 64-bit phone (almost every phone from 2018 on). Th
 - **Wearables**: Amazfit (Zepp), Samsung, Fitbit/Pixel, Huawei and others through Health Connect.
 - **Reports**: week, month and year summaries with day-by-day logs.
 - **Achievements**: badges, points, levels and unlockable colours.
+- **Body report**: your energy needs, risks and the first things worth changing, with the limits each one is checked against.
+- **Reminders**: meals, water, weigh-ins, bed time and your own (medicine, for example). They skip what is already done.
+- **Switch watches**: disconnect one and link another without mixing their numbers.
 - **Morning readiness**: a score each morning from last night's sleep and resting heart rate, with what to do about it.
 - **Your patterns**: what your own log shows, like the days you overeat and the meals you skip.
 - **Weekly calorie bank**: save calories on weekdays for a wedding, party or weekend.
@@ -67,7 +70,11 @@ mobile/      Expo (SDK 58) app: Today, Food diary, Snap & Count, Health records,
 ai-server/   Python tools that build the app's food list and its on-phone food model
 ```
 
-The app works fully offline: no account, no server, no internet. Everything is stored on the phone.
+The app works fully offline, with no server of its own. Everything is stored on the phone.
+
+Google sign-in (the diary is copied to the person's own Google Drive), ads and Mohitly Pro are built in but switched off until
+their IDs are filled in: see [store/accounts.md](store/accounts.md). To try them with a pretend account, pretend purchases and
+Google's sample ads, build with `npx eas-cli build -p android --profile demo`, or set `EXPO_PUBLIC_DEMO=1`.
 
 ## Run it (development)
 

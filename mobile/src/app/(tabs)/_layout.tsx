@@ -6,7 +6,11 @@ import { AppState, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Celebration } from '@/components/Celebration';
 import { TabBar } from '@/components/TabBar';
+import { Tour } from '@/components/Tour';
+import { useProCheck } from '@/lib/billing';
+import { useCloudSync } from '@/lib/useAccount';
 import { useAutoBackup } from '@/lib/useAutoBackup';
+import { useReminderTaps } from '@/lib/useReminders';
 import { useStore } from '@/lib/store';
 import { C } from '@/theme/tokens';
 
@@ -15,6 +19,9 @@ export default function TabsLayout() {
   const { state, dispatch } = useStore();
   const blurTarget = useRef<ComponentRef<typeof View>>(null);
   useAutoBackup();
+  useReminderTaps();
+  useCloudSync();
+  useProCheck();
   // Note when the app is opened and left: you're awake then, which bounds the sleep estimate.
   useEffect(() => {
     dispatch({ type: 'appUse', at: new Date().toISOString() });
@@ -37,6 +44,7 @@ export default function TabsLayout() {
       {/* Keeps scrolled content from running under the status bar. */}
       <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: `${C.bg}F0` }} />
       <Celebration />
+      <Tour target={blurTarget} />
     </View>
   );
 }

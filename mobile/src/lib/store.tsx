@@ -2,6 +2,8 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useReducer,
 import { AppState as RNAppState } from 'react-native';
 import { StorageProblem } from '@/components/StorageProblem';
 import { goalFor } from './body';
+import { diaryOf, mergeDiaries, type Diary } from './merge';
+import { DEFAULT_REMINDERS, type ReminderPrefs } from './reminders';
 import { loadState, saveState, setAside } from './storage';
 import { todayKey } from './nutrition';
 import type { DeviceId, DeviceState, HealthSnapshot, LabReport, MealEntry, Profile, SleepNight, VitalEntry } from './types';
@@ -38,7 +40,19 @@ type State = {
   checkinAt?: string;
   /** Whether the nav bar is pinned open instead of tucking away on scroll. */
   navPinned: boolean;
+  /** What to remind about and when. */
+  reminders: ReminderPrefs;
+  /** The first-time tour of the app has been seen. */
+  tourDone: boolean;
+  /** Ids of deleted entries, so a copy from another phone doesn't bring them back. */
+  gone: string[];
+  /** Mohitly Pro, as last confirmed by the store. */
+  pro: { active: boolean; sku?: string; checkedAt?: string };
+  /** The signed-in Google account and its copy of the diary. */
+  cloud: { account?: Account; rev?: string; lastAt?: string };
 };
+
+export type Account = { id: string; email: string; name: string; photo?: string };
 
 export type BankEvent = { id: string; date: string; name: string; kind: 'wedding' | 'festival' | 'party' | 'trip' | 'other'; extraKcal: number };
 export type FastMode = 'if16' | 'if14' | 'if18' | 'navratri' | 'ekadashi' | 'ramadan';
@@ -65,6 +79,11 @@ const initial: State = {
   fast: null,
   chaiSugarTsp: 2,
   navPinned: false,
+  reminders: DEFAULT_REMINDERS,
+  tourDone: false,
+  gone: [],
+  pro: { active: false },
+  cloud: {},
 };
 
 type Action =
@@ -97,7 +116,16 @@ type Action =
   | { type: 'fast'; fast: FastState | null }
   | { type: 'chaiSugar'; tsp: number }
   | { type: 'checkin'; at: string; learnedKcal?: number }
-  | { type: 'navPinned'; on: boolean };
+  | { type: 'navPinned'; on: boolean }
+  | { type: 'reminders'; patch: Partial<ReminderPrefs> }
+  | { type: 'tourDone'; done: boolean }
+  | { type: 'pro'; pro: State['pro'] }
+  | { type: 'cloud'; patch: Partial<State['cloud']> }
+  | { type: 'merge'; diary: Partial<Diary> }
+  | { type: 'signedOut' }
+  | { type: 'mealPhoto'; id: string; uri: string }
+  | { type: 'bandChanged'; id: DeviceId; ignored: string[] }
+  | { type: 'bandDisconnected'; id: DeviceId; forget: boolean };
 
 /** Days older than this keep their totals but not the minute-by-minute heart rate, to keep the diary small. */
 const HR_DETAIL_DAYS = 14;
@@ -119,7 +147,8 @@ function followScale(s: State): State {
 
 function reducer(s: State, a: Action): State {
   switch (a.type) {
-    case 'hydrate': return { ...initial, ...a.state, profile: { ...initial.profile, ...a.state.profile }, bank: { ...initial.bank, ...a.state.bank } };
+    // People who used Mohitly before the tour existed don't need it.
+    case 'hydrate': return { ...initial, ...filled(a.state), tourDone: a.state.tourDone ?? !!a.state.onboarded };
     case 'profile': {
       // A changed weight also goes into the weight history, so the trend chart has data.
       const changed = a.profile.isSet && a.profile.weightKg !== s.profile.weightKg;
@@ -130,12 +159,12 @@ function reducer(s: State, a: Action): State {
     }
     case 'addMeal': return { ...s, meals: [...s.meals, a.meal] };
     case 'updateMeal': return { ...s, meals: s.meals.map((m) => (m.id === a.meal.id ? a.meal : m)) };
-    case 'removeMeal': return { ...s, meals: s.meals.filter((m) => m.id !== a.id) };
+    case 'removeMeal': return { ...s, gone: [...s.gone, a.id], meals: s.meals.filter((m) => m.id !== a.id) };
     case 'water': return { ...s, waterMl: { ...s.waterMl, [a.date]: Math.max(0, (s.waterMl[a.date] ?? 0) + a.deltaMl) } };
     case 'addVital': return followScale({ ...s, vitals: [...s.vitals, a.vital] });
-    case 'removeVital': return followScale({ ...s, vitals: s.vitals.filter((v) => v.id !== a.id) });
+    case 'removeVital': return followScale({ ...s, gone: [...s.gone, a.id], vitals: s.vitals.filter((v) => v.id !== a.id) });
     case 'addLab': return { ...s, labs: [...s.labs, a.lab] };
-    case 'removeLab': return { ...s, labs: s.labs.filter((l) => l.id !== a.id) };
+    case 'removeLab': return { ...s, gone: [...s.gone, a.id], labs: s.labs.filter((l) => l.id !== a.id) };
     case 'device': return { ...s, devices: { ...s.devices, [a.id]: { ...s.devices[a.id], ...a.patch } } };
     case 'health': {
       const health = { ...s.health, [a.date]: mergeDay(s.health[a.date], a.snapshot) };
@@ -150,11 +179,30 @@ function reducer(s: State, a: Action): State {
     case 'theme': return { ...s, theme: a.theme };
     case 'bank': return { ...s, bank: { ...s.bank, on: a.on } };
     case 'bankEvent': return { ...s, bank: { ...s.bank, events: [...s.bank.events.filter((e) => e.id !== a.event.id), a.event].sort((x, y) => x.date.localeCompare(y.date)) } };
-    case 'bankEventRemove': return { ...s, bank: { ...s.bank, events: s.bank.events.filter((e) => e.id !== a.id) } };
+    case 'bankEventRemove': return { ...s, gone: [...s.gone, a.id], bank: { ...s.bank, events: s.bank.events.filter((e) => e.id !== a.id) } };
     case 'fast': return { ...s, fast: a.fast };
     case 'chaiSugar': return { ...s, chaiSugarTsp: Math.max(0, Math.min(5, a.tsp)) };
     case 'checkin': return { ...s, checkinAt: a.at, profile: a.learnedKcal === undefined ? s.profile : { ...s.profile, learnedKcal: a.learnedKcal } };
     case 'navPinned': return { ...s, navPinned: a.on };
+    case 'reminders': return { ...s, reminders: { ...s.reminders, ...a.patch } };
+    case 'tourDone': return { ...s, tourDone: a.done };
+    case 'pro': return { ...s, pro: a.pro };
+    case 'cloud': return { ...s, cloud: { ...s.cloud, ...a.patch } };
+    case 'merge': return followScale(mergeDiaries(s, a.diary));
+    case 'mealPhoto': return { ...s, meals: s.meals.map((m) => (m.id === a.id ? { ...m, photoUri: a.uri, photoName: undefined } : m)) };
+    case 'signedOut': return { ...initial, pro: s.pro, theme: s.theme };
+    case 'bandChanged': {
+      // The last week is read again without the old watch, so its numbers don't linger.
+      const from = dayKeyAgo(6);
+      const health = Object.fromEntries(Object.entries(s.health).filter(([k]) => k < from));
+      const sleep = Object.fromEntries(Object.entries(s.sleep).filter(([k, n]) => k < from || n.source !== 'band'));
+      return { ...s, health, sleep, devices: { ...s.devices, [a.id]: { ...s.devices[a.id], connected: true, ignored: a.ignored } } };
+    }
+    case 'bandDisconnected': {
+      const devices = { ...s.devices, [a.id]: { connected: false } };
+      if (!a.forget) return { ...s, devices };
+      return { ...s, devices, health: {}, sleep: Object.fromEntries(Object.entries(s.sleep).filter(([, n]) => n.source === 'manual')) };
+    }
     case 'sleepSync': {
       // Band records replace estimates; nights the user typed or corrected are kept. The rating stays.
       const sleep = { ...s.sleep };
@@ -171,11 +219,16 @@ function reducer(s: State, a: Action): State {
       const cutoff = new Date(Date.now() - 14 * 86400000).toISOString();
       return { ...s, appUse: [...s.appUse.filter((t) => t > cutoff), a.at].slice(-400) };
     }
-    // A restored backup replaces everything except where this phone keeps its backups.
+    // A restored backup replaces everything except what belongs to this phone.
     case 'erase': return initial;
-    case 'restore': return { ...initial, ...a.state, bank: { ...initial.bank, ...a.state.bank }, profile: { ...initial.profile, ...a.state.profile }, onboarded: true, backup: { ...a.state.backup, ...s.backup } };
+    case 'restore': return { ...initial, ...filled(a.state), onboarded: true, tourDone: true, backup: s.backup, pro: s.pro, cloud: s.cloud };
   }
 }
+
+/** A saved state with the parts older versions didn't have. */
+const filled = (x: Partial<State>): Partial<State> & Pick<State, 'profile' | 'bank' | 'reminders'> => ({
+  ...x, profile: { ...initial.profile, ...x.profile }, bank: { ...initial.bank, ...x.bank }, reminders: { ...initial.reminders, ...x.reminders },
+});
 
 const dayKeyAgo = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return todayKey(d); };
 
@@ -223,7 +276,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   return <Ctx.Provider value={value}>{saveFailed && <StorageProblem.Banner />}{children}</Ctx.Provider>;
 }
 
-export { initial as initialState };
+export { diaryOf, initial as initialState };
 
 export function useStore() {
   const v = useContext(Ctx);
