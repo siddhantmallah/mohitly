@@ -5,10 +5,9 @@ Everything for Play Console, checked against its forms on 17 December 2026. Imag
 This page describes the app as it is now: Google sign-in and ads **on**, Mohitly Pro **off** (see [accounts.md](accounts.md)).
 When Pro is switched on, also use **When Pro goes on sale** at the end.
 
-**Saved in Play Console, nothing sent for review (17 December 2026), 8 of 11 setup steps:** Privacy policy, Ads, Sign in details,
-Target audience, Data safety, Advertising ID, Government apps, Financial features, and the category with contact details. The store
-listing is a draft. Still to do: Content rating (the owner must accept the rating body's terms first), Health, and finishing the
-store listing.
+**Saved in Play Console, nothing sent for review (17 December 2026), 9 of 11 setup steps:** Privacy policy, Ads, Sign in details,
+Content rating, Target audience, Data safety, Advertising ID, Government apps, Financial features, and the category with contact details. The store
+listing is a draft. Still to do: Health, and finishing the store listing.
 
 **Decide first**
 
@@ -92,7 +91,7 @@ All screenshots use made-up data. Remade on 17 December 2026 from version 1.4.0.
 | Privacy policy | https://siddhantmallah.github.io/mohitly/privacy.html |
 | Ads | Yes, the app contains ads |
 | Sign in details | **No**, nothing is restricted: no account is required and nothing is paid. If a reviewer asks about the optional Google sign-in, send the text below |
-| Content rating | Type: an app that is not a game, social app or browser. No violence, sexual content, strong language, drugs, gambling, contact between users, location sharing or digital purchases |
+| Content rating | Type: an app that is not a game, social app or browser. Medicine, alcohol and tobacco: mentioned, rarely (health tips, the smoking question, medicine reminders). No violence, sexual content, strong language, illegal drugs, gambling, contact between users, location sharing or digital purchases. Result: Everyone in North America ("Alcohol and Tobacco Reference"), PEGI 3, all ages or 3+ elsewhere. Redo it if any of this changes |
 | Target audience | 18 and over only, with "Restrict users that Google has determined to be minors" on |
 | Advertising ID | No. The app removes that permission |
 | Government app | No |
