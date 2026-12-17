@@ -66,7 +66,7 @@ export function useHealthSync({ auto = false }: { auto?: boolean } = {}) {
       return false;
     }
     const ok = await healthPlatform.connect();
-    if (!ok) { setError('Permission was not granted. Tap Permissions to allow steps, heart rate and sleep.'); return false; }
+    if (!ok) { setError('Permission was not given. Tap the button again and allow the data you want to see.'); return false; }
     dispatch({ type: 'device', id: healthPlatform.id, patch: { connected: true } });
     await sync();
     return true;

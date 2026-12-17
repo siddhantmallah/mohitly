@@ -9,6 +9,7 @@ import { Icon } from '@/components/Icon';
 import { Appear, PressScale, tap, tick } from '@/components/Motion';
 import { Ring } from '@/components/Ring';
 import { Button, Card, IconButton, Label, T } from '@/components/ui';
+import { bmi } from '@/lib/body';
 import { useTicker } from '@/lib/healthLabels';
 import { fastDef, fastEnd, FASTS, STAGES, type FastDef } from '@/lib/fasting';
 import { todayKey } from '@/lib/nutrition';
@@ -68,6 +69,8 @@ export default function Fasting() {
 }
 
 function Start({ def, endShift, setEndShift, now, onStart }: { def: FastDef; endShift: number; setEndShift: (f: (n: number) => number) => void; now: number; onStart: (until?: string) => void }) {
+  const p = useStore().state.profile;
+  const under = p.isSet && bmi(p.weightKg, p.heightCm) < 18.5;
   const end = def.hours
     ? new Date(now + def.hours * 3_600_000)
     : (() => { const d = new Date(now); d.setHours(0, 0, 0, 0); return new Date(d.getTime() + ((def.endsAt ?? 19) * 60 + endShift) * 60_000); })();
@@ -82,6 +85,7 @@ function Start({ def, endShift, setEndShift, now, onStart }: { def: FastDef; end
         </View>
         {!def.hours && <IconButton name="plus" label="15 minutes later" size={36} onPress={() => setEndShift((n) => n + 15)} />}
       </View>
+      {under && <T w="semibold" size={12} color={C.warn} style={{ lineHeight: 18 }}>Your weight is under the healthy range for your height. Fasting can make that worse: please ask a doctor first.</T>}
       <Button title={`Start ${def.name}`} icon="clock" onPress={() => onStart(def.hours ? undefined : end.toISOString())} />
     </Card>
   );
@@ -169,7 +173,7 @@ function Guide({ def }: { def: FastDef }) {
       {block('Good to eat', def.eat, 'check', C.good)}
       {block('Leave out', def.avoid, 'close', C.warn)}
       {block('Tips', def.tips, 'bolt', '#6B7BD6')}
-      <T size={11} color={C.muted} style={{ lineHeight: 16 }}>Talk to a doctor before fasting if you are pregnant, diabetic, on medication or underweight.</T>
+      <T size={11} color={C.muted} style={{ lineHeight: 16 }}>Talk to a doctor before fasting if you are pregnant or breastfeeding, diabetic, on medication, underweight, or have had an eating disorder. Stop if you feel faint or unwell.</T>
     </Card>
   );
 }

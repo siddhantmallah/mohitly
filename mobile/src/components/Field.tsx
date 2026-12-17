@@ -19,7 +19,7 @@ export function Field({ label, value, onChange, placeholder, keyboard, suffix, m
           autoCapitalize={keyboard === 'url' ? 'none' : undefined}
           autoCorrect={keyboard === 'url' ? false : undefined}
           multiline={multiline}
-          style={{ flex: 1, fontFamily: F.semibold, fontSize: 15, color: C.ink, paddingVertical: 12, minHeight: multiline ? 80 : undefined, textAlignVertical: multiline ? 'top' : 'center' }}
+          style={{ flex: 1, minWidth: 0, fontFamily: F.semibold, fontSize: 15, color: C.ink, paddingVertical: 12, minHeight: multiline ? 80 : undefined, textAlignVertical: multiline ? 'top' : 'center' }}
         />
         {suffix && <T w="bold" size={13} color={C.muted}>{suffix}</T>}
       </View>

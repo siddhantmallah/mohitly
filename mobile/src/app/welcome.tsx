@@ -1,5 +1,6 @@
 // First-launch welcome: five swipeable pages that show what the app does, then profile setup.
 import { router } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import { Pressable, useWindowDimensions, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import Animated, {
@@ -84,6 +85,7 @@ export default function Welcome() {
 
   return (
     <Animated.View style={[{ flex: 1 }, bg]}>
+      <StatusBar style={PAGES[page].fg === '#FFFFFF' ? 'light' : 'dark'} />
       <Animated.ScrollView
         ref={list}
         horizontal
@@ -107,6 +109,12 @@ export default function Welcome() {
           </Pressable>
         )}
       </View>
+
+      {last && (
+        <Pressable onPress={() => router.push('/privacy')} hitSlop={8} accessibilityRole="link" style={{ position: 'absolute', left: 24, right: 24, bottom: insets.bottom + 100 }}>
+          <T w="medium" size={12} color="#A9AEB6" style={{ lineHeight: 18 }}>For adults, and not medical advice. <T w="bold" size={12} color="#FFFFFF" style={{ textDecorationLine: 'underline' }}>Privacy policy</T></T>
+        </Pressable>
+      )}
 
       <View style={{ position: 'absolute', left: 24, right: 24, bottom: insets.bottom + 24, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <View style={{ flexDirection: 'row', gap: 6 }}>
@@ -147,7 +155,7 @@ function Slide({ page, index, x, width, artH, top }: { page: Page; index: number
         {page.art()}
       </Animated.View>
       <Animated.View style={[{ gap: 10, marginTop: 8 }, text]}>
-        <T w="extrabold" size={12} color={page.sub} style={{ letterSpacing: 1.2, textTransform: 'uppercase' }}>{page.kicker}</T>
+        <T w="extrabold" size={12} color={page.sub}>{page.kicker}</T>
         <T w="extrabold" size={30} color={page.fg} style={{ lineHeight: 36 }}>{page.title}</T>
         <T w="medium" size={15} color={page.sub} style={{ lineHeight: 22 }}>{page.body}</T>
       </Animated.View>

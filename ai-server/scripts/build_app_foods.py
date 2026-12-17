@@ -50,7 +50,7 @@ USDA_PICKS = [
     ("Dairy", "Milk, skimmed", "Milk, nonfat, fluid, with added vitamin A and vitamin D (fat free or skim)", "1 glass", 250),
     ("Dairy", "Curd / dahi (whole milk)", "Yogurt, plain, whole milk", "1 katori", 150),
     ("Dairy", "Greek yogurt, low fat", "Yogurt, Greek, plain, lowfat", "1 katori", 150),
-    ("Dairy", "Buttermilk (chaas)", "Milk, buttermilk, fluid, whole", "1 glass", 250),
+    ("Dairy", "Buttermilk, cultured (undiluted)", "Milk, buttermilk, fluid, whole", "1 glass", 250),
     ("Dairy", "Cottage cheese, low fat", "Cheese, cottage, lowfat, 2% milkfat", "100 g", 100),
     ("Dairy", "Cheese slice (cheddar)", "Cheese, cheddar, sharp, sliced", "1 slice", 20),
     ("Dairy", "Mozzarella", "Cheese, mozzarella, part skim milk", "30 g", 30),
@@ -182,9 +182,63 @@ CATEGORY_ORDER = [
     "Salads & raita", "Chutneys & pickles", "Oils & sugar", "Other",
 ]
 NUTRIENTS = {"1008": "kcal", "1003": "p", "1005": "c", "1004": "f", "1079": "fib"}
-# INDB counts all frying oil as eaten for some recipes; values this high (outside sweets, nuts and
-# fats) are flagged in the app.
-HIGH_KCAL = 450
+# INDB adds the whole pan of frying oil to some recipes, so one samosa came out at 814 kcal and a
+# bowl of chilli paneer at 2,309. Most of that oil stays in the pan. For those recipes the oil is
+# replaced by what the food soaks up: grams of fat per 100 g of the finished dish, set by the kind
+# of dish. These are typical values for fried foods, not lab results, and the app says so.
+FRIED_MIN_FAT = 30
+NOT_FRIED = re.compile(
+    r"mayonnaise|dressing|sauce$|pickle|achaar|achar|baghar|tadka|chutney|burfi|cookie|pastry|"
+    r"cream horn|masala \(|masala$|icing|butter|oil\b", re.I)
+SOAKED_FAT = [  # first match wins
+    (r"gulab jamun", 12), (r"mal ?pua|meethi poori|sweet poori", 18), (r"ghujia|gunjia|lavang", 22),
+    (r"namak para|mathri|\bsev\b|chips|murukku|papdi|muthia|jeera", 32),
+    (r"raita", 6), (r"dahi vada|dahi bhalla", 8), (r"soup|yakhni", 6), (r"kadhi", 6),
+    (r"poori|bhatura|kachori|khasta", 21),
+    (r"uttapam|cheela|chilla|appam", 9), (r"pulao|bhel|chaat|spaghetti|burger", 9),
+    (r"curry|chilli paneer|manchurian|korma|dum aloo|chaman|sweet and sour|creamed|tomato fish|korma|nargisi", 10),
+    (r"sabzi|\(dry\)|jackfruit/|crispy okra|yam fried", 12),
+    (r"kebab|chop|fish|fillet|finger", 14),
+    (r"samosa|spring roll|bread roll|cheese ball|aigrette", 18),
+    (r".", 17),  # pakora, vada, cutlet, tikki, bonda
+]
+# Servings that are not what a person is handed: one "cookie" of 219 g, one gulab jamun of 157 g.
+PIECE_GRAMS = [(r"gulab jamun", 50), (r"cookie|biscuit", 15), (r"nargisi|kofta\)", 120)]
+BOWL_G = 150
+
+
+# INDB's tea and coffee are nearly all water (16 kcal per 100 g). A home cup is about half toned
+# milk with two teaspoons of sugar; appam is listed with more fat than a paratha.
+HOME_VALUES = {
+    "indb-ASC001": {"kcal": 50, "p": 1.7, "c": 7.9, "f": 1.5, "fib": 0, "unit": "1 cup", "unitG": 150},
+    "indb-BFP008": {"kcal": 50, "p": 1.7, "c": 7.9, "f": 1.5, "fib": 0, "unit": "1 cup", "unitG": 150},
+    "indb-BFP153": {"kcal": 200, "p": 4, "c": 33, "f": 6, "fib": 2, "unit": "1 appam", "unitG": 60},
+}
+
+
+def as_eaten(item: dict) -> None:
+    item.update(HOME_VALUES.get(item["id"], {}))
+    low = item["name"].lower()
+    if item["f"] > FRIED_MIN_FAT and not NOT_FRIED.search(low):
+        fat = next(f for pat, f in SOAKED_FAT if re.search(pat, low))
+        k = (100 - fat) / (100 - item["f"])  # everything but the oil, scaled back up to 100 g
+        dry = 100 - item["f"]
+        item["p"], item["c"], item["fib"] = (round(item[n] * k, 1) for n in ("p", "c", "fib"))
+        item["f"] = fat
+        item["kcal"] = round(4 * item["p"] + 4 * item["c"] + 9 * fat, 1)
+        if item["unit"] != "100 g":
+            g = item["unitG"] * dry / (100 - fat)
+            item["unitG"] = BOWL_G if "bowl" in item["unit"] else round(g)
+        item["fried"] = True
+    if item["unit"] != "100 g":
+        for pat, g in PIECE_GRAMS:
+            if re.search(pat, low) and item["unitG"] > g * 1.5 and "bowl" not in item["unit"]:
+                item["unitG"] = g
+        if "ice" in item["unit"] and "cream" in item["unit"]:
+            item["unitG"] = min(item["unitG"], 100)
+        # A single serving this large is the whole tin or tray: show it per 100 g instead.
+        if item["kcal"] * item["unitG"] / 100 > 700:
+            item["unit"], item["unitG"] = "100 g", 100
 
 
 def usda_foods():
@@ -239,8 +293,7 @@ def indb_foods():
             "f": round(p["fatG"], 1), "fib": round(p["fiberG"], 1),
             "unit": f"1 {unit}" if ok_serving else "100 g", "unitG": g if ok_serving else 100,
         }
-        if p["kcal"] > HIGH_KCAL and cat not in ("Sweets", "Chutneys & pickles"):
-            item["high"] = True
+        as_eaten(item)
         out.append(item)
     return out
 
@@ -249,6 +302,9 @@ def indb_foods():
 USDA_EXTRA = [
     {"id": "usda-2705740", "name": "Paneer", "cat": "Proteins", "src": "USDA",
      "kcal": 299, "p": 15.9, "c": 22.5, "f": 15.5, "fib": 0, "unit": "100 g", "unitG": 100},
+    # One part whole-milk curd to two parts water, the usual way chaas is made at home.
+    {"id": "mix-chaas", "name": "Chaas (thin buttermilk)", "cat": "Drinks", "src": "USDA",
+     "kcal": 20, "p": 1.2, "c": 1.6, "f": 1.1, "fib": 0, "unit": "1 glass", "unitG": 250},
 ]
 
 # Shown first in the app before the user types anything.

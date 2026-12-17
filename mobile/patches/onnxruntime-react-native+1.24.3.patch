@@ -1,3 +1,16 @@
+diff --git a/node_modules/onnxruntime-react-native/android/CMakeLists.txt b/node_modules/onnxruntime-react-native/android/CMakeLists.txt
+--- a/node_modules/onnxruntime-react-native/android/CMakeLists.txt
++++ b/node_modules/onnxruntime-react-native/android/CMakeLists.txt
+@@ -89,6 +89,9 @@
+ 
+ find_library(log-lib log)
+ 
++# Android 15+ phones can use 16 KB memory pages
++target_link_options(onnxruntimejsi PRIVATE "-Wl,-z,max-page-size=16384")
++
+ target_link_libraries(
+   onnxruntimejsi
+   ${onnxruntime-lib}
 diff --git a/node_modules/onnxruntime-react-native/android/build.gradle b/node_modules/onnxruntime-react-native/android/build.gradle
 --- a/node_modules/onnxruntime-react-native/android/build.gradle
 +++ b/node_modules/onnxruntime-react-native/android/build.gradle

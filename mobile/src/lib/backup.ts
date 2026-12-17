@@ -1,6 +1,7 @@
 // Backups to a folder the user picks (Downloads, Documents, an SD card...). The folder is outside
 // the app, so it survives uninstalling: install Mohitly again, tap Restore, pick the same folder.
 import { Directory, File, Paths } from 'expo-file-system';
+import { Platform } from 'react-native';
 import type { AppState } from './store';
 
 export const BACKUP_FILE = 'mohitly-backup.json';
@@ -29,7 +30,11 @@ export async function writeBackup(state: AppState, dirUri: string): Promise<Back
 
   const existing = find(dir, BACKUP_FILE);
   const file = existing instanceof File ? existing : dir.createFile(BACKUP_FILE, 'application/json');
-  file.write(json);
+  await file.write(json);
+  // Read it back: a full SD card or a folder that was moved can fail without an error.
+  const saved = find(dir, BACKUP_FILE);
+  const back = saved instanceof File ? await saved.text() : '';
+  if (back.length !== json.length) throw new Error('the copy in that folder is incomplete');
 
   let photos = 0;
   const withPhotos = state.meals.filter((m) => m.photoUri);
@@ -43,7 +48,7 @@ export async function writeBackup(state: AppState, dirUri: string): Promise<Back
       try {
         const src = new File(m.photoUri!);
         if (!src.exists) continue;
-        pdir.createFile(name, 'image/jpeg').write(src.bytesSync());
+        await pdir.createFile(name, 'image/jpeg').write(await src.bytes());
         photos++;
       } catch {
         // One unreadable photo should not stop the backup.
@@ -86,6 +91,13 @@ export async function readBackup(dirUri: string): Promise<BackupPreview> {
     vitals: state.vitals?.length ?? 0,
     labs: state.labs?.length ?? 0,
   };
+}
+
+/** Delete every meal photo the app keeps (used when erasing everything). */
+export function deleteAllPhotos() {
+  if (Platform.OS === 'web') return;
+  const d = new Directory(Paths.document, 'meal-photos');
+  if (d.exists) d.delete();
 }
 
 /** Delete a meal's photo from the app's storage (the backup folder keeps its copy). */

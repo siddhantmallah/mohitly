@@ -1,6 +1,7 @@
 import type { GlyphName } from '@/components/Glyphs';
 // Badges, points, levels and the rewards they unlock, all worked out from the saved diary.
 import type { AppState } from './store';
+import { analyze } from './sleep';
 import { computeTargets, sumMeals, todayKey } from './nutrition';
 import type { MealEntry } from './types';
 
@@ -46,7 +47,7 @@ export function stats(s: AppState) {
     waterDays: Object.values(s.waterMl).filter((ml) => ml >= s.profile.waterGoalMl).length,
     stepDays8k: health.filter((h) => (h.steps ?? 0) >= 8000).length,
     stepDays10k: health.filter((h) => (h.steps ?? 0) >= 10000).length,
-    sleepNights: health.filter((h) => (h.sleepMinutes ?? 0) >= 420).length,
+    sleepNights: Object.values(s.sleep).filter((n) => analyze(n, []).asleep >= 420).length,
     breakfasts: Object.values(byDay).filter((ms) => ms.some((m) => m.mealType === 'Breakfast')).length,
     foods: new Set(s.meals.flatMap((m) => m.items.map((i) => i.name.toLowerCase()))).size,
     weighIns: weights.length,
@@ -118,7 +119,7 @@ export function level(pts: number) {
   };
 }
 
-/** Colours for the Today ring, unlocked by level. */
+/** Colours for the main card on Today, unlocked by level. */
 export const REWARDS = [
   { id: 'lime', name: 'Lime', color: '#D6F35B', level: 1 },
   { id: 'sky', name: 'Sky', color: '#8FC1F0', level: 2 },

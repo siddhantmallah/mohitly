@@ -117,7 +117,10 @@ cd mobile
 npx eas-cli build -p android --profile preview
 ```
 
-It prints an install link to share. Building on this PC fails on Windows' 260-character path limit.
+It prints an install link to share. To build on Windows instead, copy `mobile` to a very short path such as `E:\m` first:
+the C++ build fails when paths pass 260 characters.
+
+Everything for Google Play (listing text, images, form answers, steps) is in [store/play-store.md](store/play-store.md).
 
 ## Wearables
 
@@ -134,9 +137,13 @@ A direct Huawei Health Kit link (cloud REST API) needs Huawei developer approval
 
 ## Data
 
-Everything is stored on the device (AsyncStorage). Backup & restore writes `mohitly-backup.json` and a
-`mohitly-photos` folder to a folder the user picks. Before a public launch, add consent screens for health
-data (DPDP Act in India).
+The diary is one JSON file in the app's private storage, written to a second file first and then swapped in
+(`mobile/src/lib/storage.ts`). Android's automatic cloud backup is off. Backup & restore writes `mohitly-backup.json` and a
+`mohitly-photos` folder to a folder the user picks. Privacy policy: [docs/privacy.html](docs/privacy.html), built from
+`mobile/src/data/privacy.ts` with `node scripts/privacy-page.mjs`.
+
+INDB counts all the frying oil in some recipes as eaten (one samosa came out at 814 kcal). `build_app_foods.py` replaces it
+with the oil that kind of food typically soaks up. These are estimates.
 
 `ai-server/data/INDB.xlsx` and the USDA CSVs are not in the repository; download them from their publishers
 to rebuild the food list.

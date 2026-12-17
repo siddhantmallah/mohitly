@@ -11,6 +11,7 @@ import { MadeBy } from '@/components/MadeBy';
 import { Appear } from '@/components/Motion';
 import { Card, IconButton, Label, T } from '@/components/ui';
 import { PHOTO_CREDITS } from '@/data/foodPhotos';
+import { MEDICAL_NOTE } from '@/data/privacy';
 import { C } from '@/theme/tokens';
 
 const PROMISES: [GlyphName, string, string][] = [
@@ -73,7 +74,8 @@ export default function About() {
                 <T size={12} color={C.muted}>{b}</T>
               </View>
             ))}
-            <T size={11} color={C.muted} style={{ lineHeight: 16 }}>Health guidance in the app is general information for healthy adults, not medical advice.</T>
+            <T size={11} color={C.muted} style={{ lineHeight: 16 }}>{MEDICAL_NOTE}</T>
+            <Pressable onPress={() => router.push('/privacy')} hitSlop={8} accessibilityRole="link"><T w="bold" size={13} style={{ textDecorationLine: 'underline' }}>Privacy policy</T></Pressable>
           </Card>
         </Appear>
 

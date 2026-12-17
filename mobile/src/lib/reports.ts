@@ -1,6 +1,7 @@
 // Weekly, monthly and yearly summaries of the diary and band data.
 import type { AppState } from './store';
 import { computeTargets, sumMeals, todayKey } from './nutrition';
+import { analyze } from './sleep';
 import type { MealEntry, MealType } from './types';
 
 export type Period = 'week' | 'month' | 'year';
@@ -45,7 +46,7 @@ export function summarize(s: AppState, period: Period, offset: number) {
     const ms = meals.filter((m) => m.date === key).sort((a, b) => a.at.localeCompare(b.at));
     const tot = sumMeals(ms);
     const h = s.health[key];
-    return { key, date: new Date(`${key}T12:00:00`), kcal: tot.kcal, proteinG: tot.proteinG, meals: ms, steps: h?.steps, waterMl: s.waterMl[key] ?? 0, sleepMin: h?.sleepMinutes, future: key > today };
+    return { key, date: new Date(`${key}T12:00:00`), kcal: tot.kcal, proteinG: tot.proteinG, meals: ms, steps: h?.steps, waterMl: s.waterMl[key] ?? 0, sleepMin: s.sleep[key] ? analyze(s.sleep[key], []).asleep : h?.sleepMinutes, future: key > today };
   });
   const elapsed = logs.filter((l) => !l.future);
   const logged = elapsed.filter((l) => l.meals.length);

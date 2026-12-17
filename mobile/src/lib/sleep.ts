@@ -95,7 +95,7 @@ export function analyze(n: SleepNight, recent: SleepNight[]) {
 const clamp = (x: number) => Math.max(0, Math.min(1, x));
 
 export const scoreColor = (s: number) => (s >= 85 ? '#5BE39A' : s >= 70 ? '#D6F35B' : s >= 55 ? '#F5C542' : '#FF8A65');
-export const hm = (m: number) => `${Math.floor(m / 60)}h ${String(Math.round(m % 60)).padStart(2, '0')}m`;
+export const hm = (min: number) => { const m = Math.round(min); return `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m`; };
 export const clockOf = (iso: string) => new Date(iso).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' });
 
 /** The week: averages and how much sleep is owed against the 8-hour goal. */

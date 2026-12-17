@@ -14,6 +14,8 @@ export type Profile = {
   activity: Activity;
   goal: Goal;
   waterGoalMl: number;
+  /** Daily calories learned from weigh-ins: how far real maintenance is from the formula. */
+  learnedKcal?: number;
   /** False until the user has saved their own details; goals are generic until then. */
   isSet: boolean;
 };

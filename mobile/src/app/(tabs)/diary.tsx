@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Backdrop } from '@/components/Art';
 import { CountUp } from '@/components/CountUp';
 import { Icon } from '@/components/Icon';
-import { Appear, PressScale, tick } from '@/components/Motion';
+import { Appear, PressScale, tap, tick } from '@/components/Motion';
 import { Ring } from '@/components/Ring';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
 import { Bar, Card, IconButton, PillButton, ScreenTitle, T, screenPad } from '@/components/ui';
@@ -15,18 +15,19 @@ import { searchFoods } from '@/lib/foods';
 import { FoodThumb } from '@/components/FoodThumb';
 import { Glyph, GlyphTile, MealIcon } from '@/components/Glyphs';
 import { bankDay } from '@/lib/bank';
-import { computeTargets, fmt, sumMeals, todayKey } from '@/lib/nutrition';
+import { computeTargets, fmt, loggedAt, sumItems, sumMeals, todayKey } from '@/lib/nutrition';
+import { usualMeals } from '@/lib/usuals';
 import { useNavScroll } from '@/lib/navScroll';
-import { useStore } from '@/lib/store';
+import { newId, useStore } from '@/lib/store';
 import type { MealEntry, MealType } from '@/lib/types';
 import { C } from '@/theme/tokens';
 
 /** Each meal's share of the day, its usual time and a colour. */
 const MEALS: { type: MealType; share: number; window: string; color: string; ideas: string[] }[] = [
   { type: 'Breakfast', share: 0.25, window: '7 – 10 am', color: '#FFE7A8', ideas: ['Poha', 'Idli', 'Besan chilla', 'Upma', 'Boiled egg'] },
-  { type: 'Lunch', share: 0.35, window: '12 – 3 pm', color: C.lime, ideas: ['Dal', 'Rajma', 'Chapati', 'Curd', 'Salad'] },
-  { type: 'Snacks', share: 0.1, window: '4 – 6 pm', color: '#FFD3C2', ideas: ['Roasted chana', 'Sprouts', 'Banana', 'Buttermilk', 'Makhana'] },
-  { type: 'Dinner', share: 0.3, window: '7 – 9 pm', color: C.sky, ideas: ['Moong dal', 'Paneer bhurji', 'Khichdi', 'Grilled chicken', 'Vegetable soup'] },
+  { type: 'Lunch', share: 0.35, window: '12 – 3 pm', color: C.lime, ideas: ['Dal makhani', 'Kidney bean curry', 'Chapati', 'Curd / dahi', 'Cucumber and yogurt'] },
+  { type: 'Snacks', share: 0.1, window: '4 – 6 pm', color: '#FFD3C2', ideas: ['Sprouted moong salad', 'Banana (kela)', 'Chaas', 'Almonds'] },
+  { type: 'Dinner', share: 0.3, window: '7 – 9 pm', color: C.sky, ideas: ['Washed moong dal', 'Paneer curry', 'Spinach khichri', 'Chicken curry', 'Bottle gourd soup'] },
 ];
 
 export default function Diary() {
@@ -101,7 +102,7 @@ export default function Diary() {
 
       {MEALS.map((meal, i) => (
         <Appear key={meal.type} index={i + 1}>
-          <MealCard meal={meal} entries={meals.filter((m) => m.mealType === meal.type)} target={Math.round(t.kcal * meal.share)} canAdd={offset === 0} />
+          <MealCard meal={meal} entries={meals.filter((m) => m.mealType === meal.type)} target={Math.round(t.kcal * meal.share)} date={key} />
         </Appear>
       ))}
 
@@ -123,9 +124,15 @@ export default function Diary() {
   );
 }
 
-function MealCard({ meal, entries, target, canAdd }: { meal: (typeof MEALS)[number]; entries: MealEntry[]; target: number; canAdd: boolean }) {
+function MealCard({ meal, entries, target, date }: { meal: (typeof MEALS)[number]; entries: MealEntry[]; target: number; date: string }) {
+  const { state, dispatch } = useStore();
   const sub = sumMeals(entries);
   const rows = entries.flatMap((m) => m.items.map((item, k) => ({ m, item, k })));
+  const usual = rows.length ? [] : usualMeals(state.meals, meal.type);
+  const logUsual = (items: MealEntry['items']) => {
+    tap();
+    dispatch({ type: 'addMeal', meal: { id: newId(), date, at: loggedAt(date, meal.type), mealType: meal.type, source: 'manual', items } });
+  };
   const ideas = meal.ideas.map((n) => searchFoods(n, 1)[0]).filter(Boolean).slice(0, 4);
 
   return (
@@ -171,12 +178,31 @@ function MealCard({ meal, entries, target, canAdd }: { meal: (typeof MEALS)[numb
         </Pressable>
       ))}
 
-      {canAdd && rows.length === 0 && ideas.length > 0 && (
+      {usual.length > 0 && (
+        <View style={{ paddingHorizontal: 16, gap: 8 }}>
+          <T w="bold" size={11} color={C.muted}>Your usual: tap to log</T>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
+            {usual.map((u) => (
+              <PressScale key={u.name} onPress={() => logUsual(u.items)} accessibilityRole="button" accessibilityLabel={`Log ${u.name} for ${meal.type.toLowerCase()}`}
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: 240, backgroundColor: C.bg, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 8 }}>
+                <FoodThumb name={u.items[0].name} size={28} radius={9} />
+                <View style={{ flexShrink: 1 }}>
+                  <T w="bold" size={12} numberOfLines={1}>{u.name}</T>
+                  <T w="semibold" size={11} color={C.muted}>{fmt(sumItems(u.items).kcal)} kcal · {u.times} times</T>
+                </View>
+                <Icon name="plus" size={14} />
+              </PressScale>
+            ))}
+          </ScrollView>
+        </View>
+      )}
+
+      {usual.length === 0 && rows.length === 0 && ideas.length > 0 && (
         <View style={{ paddingHorizontal: 16, gap: 8 }}>
           <T w="bold" size={11} color={C.muted}>Ideas</T>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
             {ideas.map((f) => (
-              <PressScale key={f.id} onPress={() => router.push({ pathname: '/add-food', params: { mealType: meal.type, q: f.name } })}
+              <PressScale key={f.id} onPress={() => router.push({ pathname: '/add-food', params: { mealType: meal.type, q: f.name, date } })}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.bg, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 8 }}>
                 <FoodThumb name={f.name} size={24} radius={8} />
                 <T w="bold" size={12}>{f.name}</T>
@@ -187,18 +213,16 @@ function MealCard({ meal, entries, target, canAdd }: { meal: (typeof MEALS)[numb
         </View>
       )}
 
-      {canAdd && (
-        <View style={{ flexDirection: 'row', gap: 8, padding: 16, paddingTop: 12 }}>
-          <PressScale accessibilityRole="button" onPress={() => router.push({ pathname: '/snap', params: { mealType: meal.type } })}
-            style={{ flex: 1, height: 44, borderRadius: 22, backgroundColor: C.inverse, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-            <Icon name="camera" size={18} color={C.lime} /><T w="extrabold" size={13} color="#fff">Snap</T>
-          </PressScale>
-          <PressScale accessibilityRole="button" onPress={() => router.push({ pathname: '/add-food', params: { mealType: meal.type } })}
-            style={{ flex: 1, height: 44, borderRadius: 22, backgroundColor: C.bg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-            <Icon name="search" size={18} /><T w="extrabold" size={13}>Add food</T>
-          </PressScale>
-        </View>
-      )}
+      <View style={{ flexDirection: 'row', gap: 8, padding: 16, paddingTop: 12 }}>
+        <PressScale accessibilityRole="button" onPress={() => router.push({ pathname: '/snap', params: { mealType: meal.type, date } })}
+          style={{ flex: 1, height: 44, borderRadius: 22, backgroundColor: C.inverse, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+          <Icon name="camera" size={18} color={C.lime} /><T w="extrabold" size={13} color="#fff">Snap</T>
+        </PressScale>
+        <PressScale accessibilityRole="button" onPress={() => router.push({ pathname: '/add-food', params: { mealType: meal.type, date } })}
+          style={{ flex: 1, height: 44, borderRadius: 22, backgroundColor: C.bg, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
+          <Icon name="search" size={18} /><T w="extrabold" size={13}>Add food</T>
+        </PressScale>
+      </View>
     </Card>
   );
 }

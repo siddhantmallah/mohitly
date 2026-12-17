@@ -9,7 +9,7 @@ import { PressScale, tick } from '@/components/Motion';
 import { Button, Card, IconButton, Label, T, StatusShield } from '@/components/ui';
 import { CATEGORIES, inCategory, nutrientsFor, POPULAR, searchFoods, SOURCE_NAME, type Food } from '@/lib/foods';
 import { closeModal } from '@/lib/nav';
-import { fmt, mealTypeForNow, todayKey } from '@/lib/nutrition';
+import { fmt, loggedAt, mealTypeForNow, todayKey } from '@/lib/nutrition';
 import { newId, useStore } from '@/lib/store';
 import type { FoodItem, MealType } from '@/lib/types';
 import { C, F } from '@/theme/tokens';
@@ -20,8 +20,9 @@ const frac = (n: number) => (n === 0.5 ? '½' : n === 1.5 ? '1½' : n === 2.5 ? 
 
 export default function AddFood() {
   const insets = useSafeAreaInsets();
-  const params = useLocalSearchParams<{ mealType?: MealType; q?: string }>();
-  const { dispatch } = useStore();
+  const params = useLocalSearchParams<{ mealType?: MealType; q?: string; date?: string }>();
+  const { state, dispatch } = useStore();
+  const date = params.date ?? todayKey();
   const [mealType, setMealType] = useState<MealType>(params.mealType ?? (mealTypeForNow() as MealType));
   const [query, setQuery] = useState(params.q ?? '');
   const [cat, setCat] = useState('Popular');
@@ -33,9 +34,18 @@ export default function AddFood() {
   const q = query.trim();
   const list = useMemo(() => (q ? searchFoods(q, 80) : cat === 'Popular' ? POPULAR : inCategory(cat)), [q, cat]);
   const shown = list.slice(0, limit);
+  // The newest version of each food logged, for one-tap logging again.
+  const recent = useMemo(() => {
+    const seen = new Map<string, FoodItem>();
+    for (const m of [...state.meals].sort((a, b) => b.at.localeCompare(a.at))) {
+      for (const i of m.items) if (!seen.has(i.name)) seen.set(i.name, i);
+      if (seen.size >= 6) break;
+    }
+    return [...seen.values()].slice(0, 6);
+  }, [state.meals]);
 
   const add = (item: FoodItem) => {
-    dispatch({ type: 'addMeal', meal: { id: newId(), date: todayKey(), at: new Date().toISOString(), mealType, source: 'manual', items: [item] } });
+    dispatch({ type: 'addMeal', meal: { id: newId(), date, at: loggedAt(date, mealType), mealType, source: 'manual', items: [item] } });
     closeModal();
   };
 
@@ -49,7 +59,7 @@ export default function AddFood() {
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
           <IconButton name={picked || manual ? 'back' : 'close'} label={picked || manual ? 'Back to the food list' : 'Close'}
             onPress={() => (picked ? setPicked(null) : manual ? setManual(false) : closeModal())} />
-          <View style={{ flex: 1 }}><Label>Food diary</Label><T w="extrabold" size={26}>Add food</T></View>
+          <View style={{ flex: 1 }}><Label>{date === todayKey() ? 'Food diary' : `For ${new Date(`${date}T12:00:00`).toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'short' })}`}</Label><T w="extrabold" size={26}>Add food</T></View>
         </View>
         <Segmented label="Meal" value={mealType} onChange={setMealType} options={(['Breakfast', 'Lunch', 'Snacks', 'Dinner'] as const).map((m) => ({ value: m, label: m }))} />
 
@@ -79,6 +89,25 @@ export default function AddFood() {
                   );
                 })}
               </ScrollView>
+            )}
+
+            {!q && cat === 'Popular' && recent.length > 0 && (
+              <View style={{ gap: 8 }}>
+                <T w="extrabold" size={15}>You had lately</T>
+                <Card style={{ paddingVertical: 4, paddingHorizontal: 0 }}>
+                  {recent.map((i, k) => (
+                    <Pressable key={i.name} onPress={() => add(i)} accessibilityRole="button" accessibilityLabel={`Log ${i.name}, ${fmt(i.kcal)} kilocalories`}
+                      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12, backgroundColor: pressed ? C.bg : 'transparent', borderBottomWidth: k === recent.length - 1 ? 0 : 1, borderBottomColor: C.line })}>
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <T w="bold" size={14} numberOfLines={1}>{i.name}</T>
+                        <T size={12} color={C.muted}>{Math.round(i.grams)} g, same as last time</T>
+                      </View>
+                      <T w="extrabold" size={14}>{fmt(i.kcal)} <T w="semibold" size={11} color={C.muted}>kcal</T></T>
+                      <Icon name="plus" size={16} />
+                    </Pressable>
+                  ))}
+                </Card>
+              </View>
             )}
 
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -114,7 +143,7 @@ function FoodRow({ food, last, onPress }: { food: Food; last: boolean; onPress: 
   const n = nutrientsFor(food, food.unitG);
   return (
     <Pressable accessibilityRole="button" accessibilityLabel={`${food.name}, ${food.unit}, ${n.kcal} kilocalories`} onPress={onPress}
-      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12, backgroundColor: pressed ? '#F6F7F8' : 'transparent', borderBottomWidth: last ? 0 : 1, borderBottomColor: C.line })}>
+      style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 14, paddingVertical: 12, backgroundColor: pressed ? C.bg : 'transparent', borderBottomWidth: last ? 0 : 1, borderBottomColor: C.line })}>
       <View style={{ flex: 1, gap: 2 }}>
         <T w="bold" size={14} numberOfLines={2}>{food.name}</T>
         <T size={12} color={C.muted}>{food.unit === `${food.unitG} g` ? food.unit : `${food.unit} · ${Math.round(food.unitG)} g`}</T>
@@ -179,8 +208,8 @@ function Portion({ food, servings, setServings, step, onAdd }: { food: Food; ser
             );
           })}
         </View>
-        {food.high && (
-          <T size={11} color={C.warn} style={{ lineHeight: 16 }}>This recipe counts all the frying oil as eaten, so the real number is usually a little lower.</T>
+        {food.fried && (
+          <T size={11} color={C.warn} style={{ lineHeight: 16 }}>Fried food: an estimate that counts the oil it soaks up, not the whole pan.</T>
         )}
       </Card>
       <Button title="Add to diary" icon="check" onPress={() => onAdd(n)} />
@@ -204,8 +233,9 @@ function ManualEntry({ onAdd }: { onAdd: (item: FoodItem) => void }) {
   const [protein, setProtein] = useState('');
   const [carbs, setCarbs] = useState('');
   const [fat, setFat] = useState('');
+  const num1 = num(kcal);
   const opt = (s: string) => (s.trim() === '' ? 0 : num(s));
-  const valid = name.trim().length > 0 && num(kcal) >= 0 && [grams, protein, carbs, fat].every((s) => s.trim() === '' || num(s) >= 0);
+  const valid = name.trim().length > 0 && num1 >= 0 && num1 <= 5000 && [grams, protein, carbs, fat].every((s) => s.trim() === '' || num(s) >= 0);
   return (
     <Animated.View entering={FadeInDown.duration(320)} style={{ gap: 14 }}>
       <Field label="Food" value={name} onChange={setName} placeholder="e.g. Protein bar" />

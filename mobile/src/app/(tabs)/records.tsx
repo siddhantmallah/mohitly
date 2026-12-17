@@ -1,17 +1,19 @@
 import { router, type Href } from 'expo-router';
+import { useState } from 'react';
 import { useWindowDimensions, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Backdrop } from '@/components/Art';
 import { HeartChart, Sparkline } from '@/components/Charts';
+import { ConfirmSheet } from '@/components/ConfirmSheet';
 import { CountUp } from '@/components/CountUp';
 import { Icon } from '@/components/Icon';
 import { GlyphTile, type GlyphName } from '@/components/Glyphs';
 import { Appear, PressScale } from '@/components/Motion';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
-import { Card, Label, PillButton, Row, screenPad, ScreenTitle, SectionHeader, T } from '@/components/ui';
+import { Card, IconButton, Label, PillButton, Row, screenPad, ScreenTitle, SectionHeader, T } from '@/components/ui';
 import { bmi, bmiBand } from '@/lib/body';
-import { analyze } from '@/lib/sleep';
+import { analyze, hm } from '@/lib/sleep';
 import { appName, clock, deviceTitle, timeAgo, wearableSource } from '@/lib/healthLabels';
 import { fmt, todayKey } from '@/lib/nutrition';
 import { useNavScroll } from '@/lib/navScroll';
@@ -37,13 +39,14 @@ const status = {
   steps: (n: number) => (n >= 8000 ? s(OK, 'Goal reached') : n >= 4000 ? s(MID, 'On the way') : s(BAD, 'Low so far')),
 };
 
-const hm = (m: number) => `${Math.floor(m / 60)}h ${m % 60}m`;
-
 export default function Records() {
   const insets = useSafeAreaInsets();
   const navScroll = useNavScroll();
   const { width } = useWindowDimensions();
-  const { state } = useStore();
+  const { state, dispatch } = useStore();
+  const [showAll, setShowAll] = useState(false);
+  const [doomed, setDoomed] = useState<{ kind: 'lab' | 'vital'; id: string; title: string; weight?: boolean } | null>(null);
+  const removeDoomed = () => { if (doomed) dispatch({ type: doomed.kind === 'lab' ? 'removeLab' : 'removeVital', id: doomed.id }); };
   const tileW = (width - 18 * 2 - 12) / 2;
 
   // Band data for the last 7 days, oldest first.
@@ -165,8 +168,9 @@ export default function Records() {
             <View style={{ flex: 1 }}>
               <T w="extrabold" size={13}>{l.title}</T>
               <T size={11} color={C.muted}>{[new Date(l.date).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }), l.lab].filter(Boolean).join(' · ')}</T>
-              {l.notes ? <T size={11} color={C.muted} numberOfLines={2}>{l.notes}</T> : null}
+              {l.notes ? <T size={11} color={C.muted}>{l.notes}</T> : null}
             </View>
+            <IconButton name="trash" label={`Delete ${l.title}`} size={34} tone="soft" onPress={() => setDoomed({ kind: 'lab', id: l.id, title: l.title })} />
           </Row>
         ))}
       </Card>
@@ -176,7 +180,7 @@ export default function Records() {
         {state.vitals.length === 0 ? (
           <Row last><T size={12} color={C.muted}>Readings you add appear here. Band data is on the tiles above.</T></Row>
         ) : (
-          [...state.vitals].sort((a, b) => b.at.localeCompare(a.at)).slice(0, 8).map((v, i, arr) => (
+          [...state.vitals].sort((a, b) => b.at.localeCompare(a.at)).slice(0, showAll ? undefined : 8).map((v, i, arr) => (
             <Row key={v.id} last={i === arr.length - 1}>
               <GlyphTile name={EMOJI[v.type]} size={34} tint={GLYPH_TINT[EMOJI[v.type]][0]} ink={GLYPH_TINT[EMOJI[v.type]][1]} />
               <View style={{ flex: 1 }}>
@@ -184,12 +188,20 @@ export default function Records() {
                 <T size={11} color={C.muted}>{v.source} · {timeAgo(v.at)}</T>
               </View>
               <T w="extrabold" size={14}>{v.type === 'bp' ? `${v.value}/${v.value2}` : v.value} <T w="semibold" size={11} color={C.muted}>{UNIT[v.type]}</T></T>
+              <IconButton name="trash" label={`Delete this ${LABEL[v.type].toLowerCase()} reading`} size={34} tone="soft" onPress={() => setDoomed({ kind: 'vital', id: v.id, title: `${LABEL[v.type]} ${v.type === 'bp' ? `${v.value}/${v.value2}` : v.value} ${UNIT[v.type]}`, weight: v.type === 'weight' })} />
             </Row>
           ))
         )}
       </Card>
+      {state.vitals.length > 8 && <PillButton title={showAll ? 'Show fewer' : `Show all ${state.vitals.length}`} onPress={() => setShowAll((x) => !x)} />}
       <T size={11} color={C.muted} style={{ textAlign: 'center', lineHeight: 16 }}>Status words use common adult reference ranges and are not a diagnosis.</T>
     </Animated.ScrollView>
+      <ConfirmSheet visible={!!doomed} title={doomed?.kind === 'lab' ? 'Delete this report?' : 'Delete this reading?'} subtitle={doomed?.title}
+        impacts={[
+          { icon: 'chart', text: doomed?.weight ? 'Your weight trend, BMI and calorie goal go back to the reading before it.' : 'It disappears from your records and trends.' },
+          { icon: 'close', tone: 'warn', text: 'This cannot be undone.' },
+        ]}
+        confirm="Delete" onClose={() => setDoomed(null)} onConfirm={removeDoomed} />
     </View>
   );
 }
@@ -227,6 +239,16 @@ function WeightTrend() {
   const { state } = useStore();
   const { width } = useWindowDimensions();
   const p = state.profile;
+  if (!p.isSet && !state.vitals.some((v) => v.type === 'weight')) {
+    return (
+      <PressScale onPress={() => router.push('/profile')} accessibilityRole="button"
+        style={{ backgroundColor: C.card, borderRadius: 20, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <GlyphTile name="scale" size={40} tint={GLYPH_TINT.scale[0]} ink={GLYPH_TINT.scale[1]} />
+        <T size={13} style={{ flex: 1, lineHeight: 19 }}>Add your height and weight to see your BMI and weight trend here.</T>
+        <Icon name="chevron" size={16} color={C.navIdle} />
+      </PressScale>
+    );
+  }
   const list = state.vitals.filter((v) => v.type === 'weight').sort((a, b) => a.at.localeCompare(b.at));
   const values = list.map((v) => v.value);
   const now = values.at(-1) ?? p.weightKg;

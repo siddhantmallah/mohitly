@@ -1,13 +1,27 @@
 import { Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold, useFonts } from '@expo-google-fonts/manrope';
-import { Stack } from 'expo-router';
+import { Stack, type ErrorBoundaryProps } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { Fragment, useEffect } from 'react';
-import { useColorScheme } from 'react-native';
+import { useColorScheme, View } from 'react-native';
+import { Button, T } from '@/components/ui';
 import { StoreProvider, useStore } from '@/lib/store';
 import { applyTheme, C } from '@/theme/tokens';
 
 SplashScreen.preventAutoHideAsync();
+
+/** A screen failed to draw. Saved data is untouched, so say that and offer another go. */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  useEffect(() => { SplashScreen.hideAsync(); }, []);
+  return (
+    <View style={{ flex: 1, backgroundColor: C.bg, padding: 24, justifyContent: 'center', gap: 14 }}>
+      <T w="extrabold" size={24}>Something went wrong</T>
+      <T size={14} color={C.muted} style={{ lineHeight: 21 }}>Your diary is safe. Try again, or close Mohitly and open it.</T>
+      <Button title="Try again" icon="refresh" onPress={retry} />
+      <T size={11} color={C.muted}>{error.message}</T>
+    </View>
+  );
+}
 
 export default function RootLayout() {
   const [loaded] = useFonts({ Manrope_400Regular, Manrope_500Medium, Manrope_600SemiBold, Manrope_700Bold, Manrope_800ExtraBold });
@@ -52,6 +66,8 @@ function Themed() {
         <Stack.Screen name="menu" />
         <Stack.Screen name="sugar" />
         <Stack.Screen name="portions" />
+        <Stack.Screen name="privacy" />
+        <Stack.Screen name="checkin" />
       </Stack>
     </Fragment>
   );

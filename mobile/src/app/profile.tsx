@@ -27,7 +27,7 @@ export default function Profile() {
   const p = state.profile;
   const [name, setName] = useState(p.name);
   const [sex, setSex] = useState<Sex>(p.sex);
-  const [age, setAge] = useState(p.age);
+  const [age, setAge] = useState(Math.max(18, p.age));
   const [height, setHeight] = useState(p.heightCm);
   const [weight, setWeight] = useState(p.weightKg);
   const [target, setTarget] = useState(p.targetWeightKg ?? suggestedTarget(p) ?? p.weightKg);
@@ -35,14 +35,17 @@ export default function Profile() {
   const [activity, setActivity] = useState<Activity>(p.activity);
   const [water, setWater] = useState(p.waterGoalMl / 1000);
 
-  const goal = goalFor(weight, target);
-  const draft: P = { name: name.trim(), sex, age, heightCm: height, weightKg: weight, targetWeightKg: target, activity, goal, waterGoalMl: Math.round(water * 1000), isSet: true };
+  // No plan goes below a healthy weight. What weigh-ins taught is kept unless the activity level changes.
+  const lowest = Math.min(weight, healthyRange(height).min);
+  const safeTarget = Math.max(target, lowest);
+  const goal = goalFor(weight, safeTarget);
+  const draft: P = { learnedKcal: activity === p.activity ? p.learnedKcal : undefined, name: name.trim(), sex, age, heightCm: height, weightKg: weight, targetWeightKg: safeTarget, activity, goal, waterGoalMl: Math.round(water * 1000), isSet: true };
   const t = computeTargets(draft);
   const value = bmi(weight, height);
   const band = bmiBand(value);
   const range = healthyRange(height);
   const suggestion = suggestedTarget(draft);
-  const weeks = weeksToTarget(weight, target);
+  const weeks = weeksToTarget(weight, safeTarget);
 
   const applyTarget = (v: number) => { tick(); setTarget(v); setTargetKey((k) => k + 1); };
   const save = () => { dispatch({ type: 'profile', profile: draft }); closeModal(); };
@@ -72,7 +75,7 @@ export default function Profile() {
         </Appear>
 
         <Appear index={1} style={{ gap: 10 }}>
-          <RulerPicker label="Age" value={age} min={13} max={90} unit="yrs" onChange={setAge} />
+          <RulerPicker label="Age" value={age} min={18} max={90} unit="yrs" onChange={setAge} />
           <RulerPicker label="Height" value={height} min={120} max={220} unit="cm" onChange={setHeight} hint={feetInches(height)} />
           <RulerPicker label="Weight" value={weight} min={30} max={180} step={0.5} unit="kg" onChange={setWeight} />
         </Appear>
@@ -116,6 +119,9 @@ export default function Profile() {
               <View style={{ backgroundColor: C.skyInk, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 6 }}><T w="extrabold" size={12} color={C.sky}>Use</T></View>
             </PressScale>
           )}
+          {target < lowest && (
+            <T w="semibold" size={12} color={C.warn} style={{ lineHeight: 18 }}>{kg(target)} is under a healthy weight for your height, so your plan stops at {kg(lowest)}.</T>
+          )}
           <Card tone={goal === 'maintain' ? 'white' : 'lime'} style={{ gap: 4 }}>
             {goal === 'maintain' ? (
               <>
@@ -124,9 +130,8 @@ export default function Profile() {
               </>
             ) : (
               <>
-                <T w="extrabold" size={16}>{goal === 'lose' ? 'Lose' : 'Gain'} {kg(Math.round(Math.abs(weight - target) * 10) / 10)}</T>
+                <T w="extrabold" size={16}>{goal === 'lose' ? 'Lose' : 'Gain'} {kg(Math.round(Math.abs(weight - safeTarget) * 10) / 10)}</T>
                 <T w="semibold" size={12}>At {PACE_KG_PER_WEEK[goal]} kg a week: about {weeks} weeks, around {targetDate(weeks ?? 0)}.</T>
-                {bmi(target, height) < 18.5 && <T w="bold" size={11} color={C.warn}>That target is below a healthy BMI for your height.</T>}
               </>
             )}
           </Card>
@@ -155,12 +160,13 @@ export default function Profile() {
               ))}
             </View>
             <T size={11} color="#A9AEB6" style={{ lineHeight: 16 }}>
-              Mifflin-St Jeor estimate for your activity{goal === 'lose' ? ', minus 500 kcal a day' : goal === 'gain' ? ', plus 300 kcal a day' : ''}. Protein 1.2 g per kg of body weight.
+              Mifflin-St Jeor estimate for your activity{goal === 'lose' ? ', minus 500 kcal a day' : goal === 'gain' ? ', plus 300 kcal a day' : ''}{draft.learnedKcal ? ', corrected by your check-in' : ''}. Protein 1.2 g per kg of body weight.
             </T>
           </Card>
         </Appear>
 
         <Button title="Save" icon="check" onPress={save} />
+        <T size={11} color={C.muted} style={{ lineHeight: 16 }}>For healthy adults. Ask a doctor before following a calorie plan if you are pregnant or breastfeeding, have a health condition, or have had an eating disorder.</T>
 
         <Appear index={6} style={{ gap: 10, marginTop: 8 }}>
           <T w="extrabold" size={15}>Appearance</T>
@@ -181,10 +187,11 @@ export default function Profile() {
         <Appear index={7} style={{ gap: 10, marginTop: 8 }}>
           <T w="extrabold" size={15}>Plan & insights</T>
           <LinkRow icon="spark" title="Your patterns" note="What your own data says about your sleep, food and energy" href="/insights" />
+          <LinkRow icon="scale" title="Weekly check-in" note={p.learnedKcal ? 'Your plan is tuned to your own weigh-ins' : 'Tune your calories to what your body really uses'} href="/checkin" />
           <LinkRow icon="calendar" title="Weekly calorie bank" note={state.bank.on ? `On · ${state.bank.events.length} big day${state.bank.events.length === 1 ? '' : 's'} planned` : 'Save up for weddings and festivals'} href="/bank" />
           <LinkRow icon="clock" title="Fasting" note={state.fast ? 'A fast is running' : 'Navratri, Ekadashi, Ramadan or 16:8'} href="/fasting" />
           <LinkRow icon="image" title="Food memories" note="Your week in plate photos" href="/memories" />
-          <LinkRow icon="scale" title="Future you" note="Your weight in 12 weeks, from what you really eat" href="/future" />
+          <LinkRow icon="chart" title="Future you" note="Your weight in 12 weeks, from what you really eat" href="/future" />
           <LinkRow icon="search" title="Menu helper" note="Photograph a restaurant menu for the best picks" href="/menu" />
           <LinkRow icon="drop" title="Chai & sugar" note={`Hidden sugar and caffeine · ${state.chaiSugarTsp} tsp a cup`} href="/sugar" />
           <LinkRow icon="target" title="Portion sizes" note="What a katori, roti and ladle look like" href="/portions" />
@@ -192,9 +199,10 @@ export default function Profile() {
 
         <Appear index={8} style={{ gap: 10, marginTop: 8 }}>
           <T w="extrabold" size={15}>More</T>
-          <LinkRow icon="shield" title="Backup & restore" note={state.backup.lastAt ? `Last backup ${new Date(state.backup.lastAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : 'Keep a copy before you uninstall or change phones'} href="/backup" />
+          <LinkRow icon="folder" title="Backup & restore" note={state.backup.lastAt ? `Last backup ${new Date(state.backup.lastAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}` : 'Keep a copy before you uninstall or change phones'} href="/backup" />
           <LinkRow icon="trophy" title="Achievements" note="Badges, points and rewards" href="/achievements" />
           <LinkRow icon="chart" title="Reports" note="Weekly, monthly and yearly summaries" href="/reports" />
+          <LinkRow icon="shield" title="Privacy" note="What is stored, and how to erase it" href="/privacy" />
           <LinkRow icon="heart" title="About Mohitly" note="Version, photo credits and the maker" href="/about" />
         </Appear>
 

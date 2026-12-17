@@ -2,13 +2,12 @@
   "expo": {
     "name": "Mohitly",
     "slug": "mohitly",
-    "version": "1.2.2",
+    "version": "1.3.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "mohitly",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon",
       "bundleIdentifier": "com.mohitly.app"
     },
     "android": {
@@ -28,8 +27,12 @@
         "android.permission.health.READ_SLEEP",
         "android.permission.health.READ_OXYGEN_SATURATION",
         "android.permission.health.READ_BLOOD_PRESSURE",
-        "android.permission.CAMERA",
-        "android.permission.RECORD_AUDIO"
+        "android.permission.CAMERA"
+      ],
+      "allowBackup": false,
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.SYSTEM_ALERT_WINDOW"
       ]
     },
     "web": {
@@ -52,7 +55,7 @@
           "cameraPermission": "Allow Mohitly to use the camera to photograph your meals and count calories.",
           "microphonePermission": false,
           "recordAudioAndroid": false,
-          "barcodeScannerEnabled": true
+          "barcodeScannerEnabled": false
         }
       ],
       [
@@ -81,7 +84,8 @@
       ],
       "onnxruntime-react-native",
       "expo-asset",
-      "./plugins/withPhoneArchitectures"
+      "./plugins/withPhoneArchitectures",
+      "./plugins/withPrivacyIntents"
     ],
     "experiments": {
       "typedRoutes": true,

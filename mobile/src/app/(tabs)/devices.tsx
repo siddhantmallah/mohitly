@@ -4,6 +4,7 @@ import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Backdrop } from '@/components/Art';
 import { WeekBars } from '@/components/Charts';
+import { ConfirmSheet, type Impact } from '@/components/ConfirmSheet';
 import { Icon } from '@/components/Icon';
 import { Appear, PressScale } from '@/components/Motion';
 import { Ring } from '@/components/Ring';
@@ -45,6 +46,14 @@ const BRANDS = [
   },
 ] as const;
 
+/** Shown before the system permission screen: what is read, what for, and where it goes. */
+const READS: Impact[] = [
+  { icon: 'flame', text: 'Steps and active calories, for your day and calorie budget.' },
+  { icon: 'heart', text: 'Heart rate, resting heart rate, blood oxygen and blood pressure, for Vitals and morning readiness.' },
+  { icon: 'moon', text: 'Sleep, for your sleep score.' },
+  { icon: 'shield', tone: 'good', text: 'It stays on this phone. Mohitly never writes to your health store, shares this data or uses it for ads.' },
+];
+
 export default function Devices() {
   const insets = useSafeAreaInsets();
   const navScroll = useNavScroll();
@@ -52,6 +61,7 @@ export default function Devices() {
   const { state } = useStore();
   const { platform, connected, device, syncing, error, sync, connect } = useHealthSync({ auto: true });
   const [open, setOpen] = useState<string | null>(null);
+  const [asking, setAsking] = useState(false);
   const sources = device?.sources ?? [];
   const band = wearableSource(sources);
   const today = state.health[todayKey()];
@@ -90,7 +100,7 @@ export default function Devices() {
             </View>
             {!unavailable && (
               <View style={{ flexDirection: 'row', gap: 8 }}>
-                <Button tone="lime" title={connected ? (syncing ? 'Syncing…' : 'Sync now') : `Connect ${platform.label}`} onPress={connected ? sync : connect} disabled={syncing} style={{ flex: 1 }} />
+                <Button tone="lime" title={connected ? (syncing ? 'Syncing…' : 'Sync now') : `Connect ${platform.label}`} onPress={connected ? sync : () => setAsking(true)} disabled={syncing} style={{ flex: 1 }} />
                 {connected && platform.openSettings && <Button tone="white" title="Permissions" onPress={platform.openSettings} />}
               </View>
             )}
@@ -198,6 +208,10 @@ export default function Devices() {
         Your watch app writes to {Platform.OS === 'ios' ? 'Apple Health' : 'Health Connect'} after it syncs with the watch; Mohitly reads it from there. Pull down to sync.
       </T>
     </Animated.ScrollView>
+      <ConfirmSheet visible={asking} title={`Connect ${platform.label}`} subtitle="Optional. You choose each type on the next screen and can turn it off any time."
+        heading="What Mohitly reads, and why" impacts={READS} danger={false} confirm="Continue" confirmIcon="arrow" cancel="Not now"
+        art={<View style={{ width: 64, height: 64, borderRadius: 22, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center', marginTop: 8 }}><Icon name="watch" size={30} color={C.onLime} /></View>}
+        onConfirm={connect} onClose={() => setAsking(false)} />
     </View>
   );
 }

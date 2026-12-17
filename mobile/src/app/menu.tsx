@@ -12,7 +12,7 @@ import { Appear, PressScale, tap, tick } from '@/components/Motion';
 import { Button, Card, IconButton, Label, T } from '@/components/ui';
 import { bankDay } from '@/lib/bank';
 import { menuLines, rankMenu, RESTAURANT_FACTOR, type MenuPick } from '@/lib/menu';
-import { computeTargets, fmt, mealTypeForNow, sumMeals, todayKey } from '@/lib/nutrition';
+import { computeTargets, extraBurn, fmt, mealTypeForNow, sumMeals, todayKey } from '@/lib/nutrition';
 import { newId, useStore } from '@/lib/store';
 import type { MealType } from '@/lib/types';
 import { C, F } from '@/theme/tokens';
@@ -34,7 +34,7 @@ export default function Menu() {
   const key = todayKey();
   const eaten = sumMeals(state.meals.filter((m) => m.date === key));
   const t = computeTargets(state.profile);
-  const left = { kcal: Math.max(0, bankDay(state).target + (state.health[key]?.activeKcal ?? 0) - eaten.kcal), proteinG: Math.max(0, t.proteinG - eaten.proteinG) };
+  const left = { kcal: Math.max(0, bankDay(state).target + extraBurn(state.profile, state.health[key]?.activeKcal) - eaten.kcal), proteinG: Math.max(0, t.proteinG - eaten.proteinG) };
   const result = lines ? rankMenu(lines, left) : null;
 
   const read = async (camera: boolean) => {

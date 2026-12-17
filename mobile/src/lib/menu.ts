@@ -66,7 +66,7 @@ const FOOD_CANDS: Cand[] = FOODS.flatMap((f) => {
   const piece = !CONTAINER.test(f.unit);
   const grams = f.unit === '100 g' || serving > 700 || f.unitG > 350 || (piece && f.unitG > 150) ? (piece || f.kcal > 250 ? 100 : 200) : f.unitG;
   const per100 = { kcal: f.kcal, p: f.p, c: f.c, f: f.f, fib: f.fib };
-  return [main, ...alts].map((n) => ({ name: f.name, t: uniq(tokens(n)), per100, grams, dish: false, high: !!f.high, piece })).filter((c) => c.t.length > 0);
+  return [main, ...alts].map((n) => ({ name: f.name, t: uniq(tokens(n)), per100, grams, dish: false, high: !!f.fried, piece })).filter((c) => c.t.length > 0);
 });
 
 const same = (a: string, b: string) => a === b || (a.length >= 5 && b.length >= 5 && (a.startsWith(b) || b.startsWith(a)));

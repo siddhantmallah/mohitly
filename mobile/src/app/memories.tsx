@@ -90,8 +90,8 @@ function Tile({ m, size }: { m: MealEntry; size: number }) {
       {m.photoUri ? (
         <Image source={{ uri: m.photoUri }} style={{ position: 'absolute', inset: 0 }} contentFit="cover" transition={200} />
       ) : (
-        <View style={{ position: 'absolute', inset: 0, alignItems: 'center', justifyContent: 'center' }}>
-          <FoodThumb name={m.items[0]?.name ?? ''} size={size * 0.62} radius={size * 0.2} />
+        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 38, alignItems: 'center', justifyContent: 'center' }}>
+          <FoodThumb name={m.items[0]?.name ?? ''} size={size * 0.6} radius={size * 0.18} />
         </View>
       )}
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 7, backgroundColor: m.photoUri ? 'rgba(0,0,0,0.42)' : 'transparent' }}>

@@ -6,8 +6,8 @@ export type Food = {
   id: string; name: string; cat: string; src: 'INDB' | 'USDA';
   kcal: number; p: number; c: number; f: number; fib: number;
   unit: string; unitG: number;
-  /** INDB recipes that count all frying oil as eaten; real values are often lower. */
-  high?: boolean;
+  /** Deep-fried: fat is an estimate of the oil soaked up, not the INDB figure (see build_app_foods.py). */
+  fried?: boolean;
 };
 
 export const FOODS = data.foods as Food[];

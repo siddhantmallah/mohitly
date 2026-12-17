@@ -5,9 +5,10 @@ import { useState } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CountUp } from '@/components/CountUp';
+import { Segmented } from '@/components/Field';
 import { Icon } from '@/components/Icon';
-import { Appear, PressScale } from '@/components/Motion';
-import { Bar, Card, IconButton, Label, T } from '@/components/ui';
+import { Appear, PressScale, tap, tick } from '@/components/Motion';
+import { Bar, Button, Card, IconButton, Label, T } from '@/components/ui';
 import { adviceFor, frequency, hourLabel, mealAdvice, type Advice } from '@/lib/insights';
 import { FoodThumb, photoKey } from '@/components/FoodThumb';
 import { MealIcon } from '@/components/Glyphs';
@@ -16,8 +17,9 @@ import { ConfirmSheet, type Impact } from '@/components/ConfirmSheet';
 import { Backdrop } from '@/components/Art';
 import { streak } from '@/lib/achievements';
 import { deletePhoto } from '@/lib/backup';
-import { computeTargets, fmt, sumMeals, todayKey } from '@/lib/nutrition';
-import { useStore } from '@/lib/store';
+import { computeTargets, fmt, loggedAt, mealTypeForNow, scaleItem, sumItems, sumMeals, todayKey } from '@/lib/nutrition';
+import { newId, useStore } from '@/lib/store';
+import type { FoodItem, MealEntry, MealType } from '@/lib/types';
 import { C, isDark } from '@/theme/tokens';
 
 const TONE_ = () => ({
@@ -32,6 +34,7 @@ export default function MealDetail() {
   const { state, dispatch } = useStore();
   const { width } = useWindowDimensions();
   const [confirming, setConfirming] = useState(false);
+  const [editing, setEditing] = useState(false);
   const entry = state.meals.find((m) => m.id === id);
   if (!entry) {
     return (
@@ -76,6 +79,12 @@ export default function MealDetail() {
     { icon: 'trophy', tone: 'good', text: 'Badges you have already earned stay earned.' },
     { icon: 'close', tone: 'warn', text: 'This cannot be undone.' },
   ];
+  const again = () => {
+    tap();
+    const mealType = mealTypeForNow();
+    dispatch({ type: 'addMeal', meal: { id: newId(), date: todayKey(), at: new Date().toISOString(), mealType, source: 'manual', items: entry.items } });
+    router.back();
+  };
   const remove = () => {
     dispatch({ type: 'removeMeal', id: entry.id });
     deletePhoto(entry.photoUri);
@@ -146,7 +155,16 @@ export default function MealDetail() {
             </Card>
           </Appear>
 
-          {entry.items.length > 1 && (
+          {editing ? (
+            <MealEditor entry={entry} onDone={() => setEditing(false)} />
+          ) : (
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <Button title="Edit" tone="white" style={{ flex: 1 }} onPress={() => setEditing(true)} />
+              <Button title="Log again now" tone="white" style={{ flex: 1.4 }} onPress={again} />
+            </View>
+          )}
+
+          {!editing && entry.items.length > 1 && (
             <Appear index={1}>
               <Card style={{ gap: 4 }}>
                 <Label>On the plate</Label>
@@ -223,5 +241,55 @@ export default function MealDetail() {
       <ConfirmSheet visible={confirming} title="Remove this entry?" subtitle={`${title} · ${fmt(kcal)} kcal · ${when}`}
         impacts={impacts} confirm="Remove" onConfirm={remove} onClose={() => setConfirming(false)} />
     </View>
+  );
+}
+
+const MEALS = (['Breakfast', 'Lunch', 'Snacks', 'Dinner'] as const).map((m) => ({ value: m, label: m }));
+
+const times = (i: FoodItem, n: number): FoodItem => {
+  if (n === 1) return i;
+  if (i.grams > 0) return scaleItem(i, Math.round(i.grams * n));
+  return { ...i, kcal: Math.round(i.kcal * n), proteinG: i.proteinG * n, carbsG: i.carbsG * n, fatG: i.fatG * n, fiberG: i.fiberG * n }; // typed in without a weight
+};
+
+/** Fix a logged meal: portions, foods, which meal it was and which day. */
+function MealEditor({ entry, onDone }: { entry: MealEntry; onDone: () => void }) {
+  const { dispatch } = useStore();
+  const [items, setItems] = useState(() => entry.items.map((base) => ({ base, n: 1 })));
+  const [mealType, setMealType] = useState<MealType>(entry.mealType);
+  const [date, setDate] = useState(entry.date);
+  const days = Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - i); return todayKey(d); });
+  const choices = days.includes(entry.date) ? days : [entry.date, ...days];
+  const scaled = items.map(({ base, n }) => times(base, n));
+  const step = (i: number, d: number) => { tick(); setItems((xs) => xs.map((x, k) => (k === i ? { ...x, n: Math.max(0.25, Math.min(10, x.n + d)) } : x))); };
+  const save = () => {
+    tap();
+    const at = date === entry.date ? entry.at : loggedAt(date, mealType);
+    dispatch({ type: 'updateMeal', meal: { ...entry, items: scaled, mealType, date, at } });
+    onDone();
+  };
+  return (
+    <Card style={{ gap: 16, padding: 16 }}>
+      {items.map(({ base, n }, i) => (
+        <View key={`${base.name}-${i}`} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <View style={{ flex: 1 }}>
+            <T w="bold" size={14} numberOfLines={2}>{base.name}</T>
+            <T size={12} color={C.muted}>{scaled[i].grams ? `${Math.round(scaled[i].grams)} g · ` : ''}{fmt(scaled[i].kcal)} kcal</T>
+          </View>
+          <IconButton name="minus" label={`Less ${base.name}`} size={36} tone="soft" onPress={() => step(i, -0.25)} />
+          <T w="extrabold" size={13} style={{ width: 42, textAlign: 'center' }}>{n}×</T>
+          <IconButton name="plus" label={`More ${base.name}`} size={36} tone="soft" onPress={() => step(i, 0.25)} />
+          {items.length > 1 && <IconButton name="trash" label={`Remove ${base.name}`} size={36} tone="soft" onPress={() => setItems((xs) => xs.filter((_, k) => k !== i))} />}
+        </View>
+      ))}
+      <Segmented label="Meal" value={mealType} onChange={setMealType} options={MEALS} />
+      <Segmented label="Day" value={date} onChange={setDate} options={choices.map((k) => ({
+        value: k, label: k === days[0] ? 'Today' : k === days[1] ? 'Yesterday' : new Date(`${k}T12:00:00`).toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }),
+      }))} />
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <Button title="Cancel" tone="white" style={{ flex: 1, backgroundColor: C.bg }} onPress={onDone} />
+        <Button title={`Save · ${fmt(sumItems(scaled).kcal)} kcal`} style={{ flex: 1.6 }} onPress={save} />
+      </View>
+    </Card>
   );
 }

@@ -11,7 +11,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon } from '@/components/Icon';
 import { Button, Card, Chip, IconButton, Label, Row, T } from '@/components/ui';
 import { analyzeMeal, prepareImage, warmUp, type DishOption, type MealAnalysis, type Per100g } from '@/lib/mealVision';
-import { fmt, fromPer100g, mealTypeForNow, scaleItem, sumItems, todayKey } from '@/lib/nutrition';
+import { loggedAt, fmt, fromPer100g, mealTypeForNow, scaleItem, sumItems, todayKey } from '@/lib/nutrition';
 import { newId, useStore } from '@/lib/store';
 import type { FoodItem, MealType } from '@/lib/types';
 import { closeModal } from '@/lib/nav';
@@ -32,7 +32,7 @@ type ResultItem = FoodItem & {
 };
 
 export default function Snap() {
-  const params = useLocalSearchParams<{ mealType?: MealType }>();
+  const params = useLocalSearchParams<{ mealType?: MealType; date?: string }>();
   const insets = useSafeAreaInsets();
   const [permission, requestPermission] = useCameraPermissions();
   const camera = useRef<CameraView>(null);
@@ -81,8 +81,12 @@ export default function Snap() {
   }
 
   async function capture() {
-    const photo = await camera.current?.takePictureAsync({ quality: 0.8 });
-    if (photo) run(photo.uri, photo.width, photo.height);
+    try {
+      const photo = await camera.current?.takePictureAsync({ quality: 0.8 });
+      if (photo) run(photo.uri, photo.width, photo.height);
+    } catch {
+      setPhase({ kind: 'error', message: 'The camera did not take the photo. Try again, or choose one from the gallery.' });
+    }
   }
 
   async function pick() {
@@ -92,7 +96,7 @@ export default function Snap() {
   }
 
   if (phase.kind === 'result') {
-    return <Result uri={phase.uri} analysis={phase.analysis} mealType={mealType} setMealType={setMealType} onRetake={() => setPhase({ kind: 'camera' })} />;
+    return <Result uri={phase.uri} analysis={phase.analysis} mealType={mealType} setMealType={setMealType} date={params.date} onRetake={() => setPhase({ kind: 'camera' })} />;
   }
 
   return (
@@ -162,7 +166,7 @@ export default function Snap() {
           <T size={13} color={C.muted}>{phase.message}</T>
           <View style={{ flexDirection: 'row', gap: 8 }}>
             <Button title="Try again" onPress={() => setPhase({ kind: 'camera' })} style={{ flex: 1 }} />
-            <Button tone="lime" title="Add manually" onPress={() => router.replace({ pathname: '/add-food', params: { mealType } })} />
+            <Button tone="lime" title="Add manually" onPress={() => router.replace({ pathname: '/add-food', params: { mealType, ...(params.date ? { date: params.date } : {}) } })} />
           </View>
         </View>
       )}
@@ -181,7 +185,7 @@ export default function Snap() {
   );
 }
 
-function Result({ uri, analysis, mealType, setMealType, onRetake }: { uri: string; analysis: MealAnalysis; mealType: MealType; setMealType: (m: MealType) => void; onRetake: () => void }) {
+function Result({ uri, analysis, mealType, setMealType, date = todayKey(), onRetake }: { date?: string; uri: string; analysis: MealAnalysis; mealType: MealType; setMealType: (m: MealType) => void; onRetake: () => void }) {
   const insets = useSafeAreaInsets();
   const { width: screenW } = useWindowDimensions();
   const { dispatch } = useStore();
@@ -227,7 +231,7 @@ function Result({ uri, analysis, mealType, setMealType, onRetake }: { uri: strin
     dispatch({
       type: 'addMeal',
       meal: {
-        id, date: todayKey(), at: new Date().toISOString(), mealType, source: 'snap', photoUri: keepPhoto(uri, id),
+        id, date, at: loggedAt(date, mealType), mealType, source: 'snap', photoUri: keepPhoto(uri, id),
         items: items.map(({ name, grams, kcal, proteinG, carbsG, fatG, fiberG }) => ({ name, grams, kcal, proteinG, carbsG, fatG, fiberG })),
       },
     });
@@ -339,8 +343,8 @@ function Result({ uri, analysis, mealType, setMealType, onRetake }: { uri: strin
         </Pressable>
       </ScrollView>
 
-      <View style={{ position: 'absolute', left: 18, right: 18, bottom: insets.bottom + 16, maxWidth: 484, alignSelf: 'center', width: '100%' }}>
-        <Button title={`Log ${mealType.toLowerCase()} · ${fmt(totals.kcal)} kcal`} icon="arrow" onPress={log} disabled={items.length === 0} />
+      <View style={{ position: 'absolute', left: 18, right: 18, bottom: insets.bottom + 16, alignItems: 'center' }}>
+        <Button style={{ width: '100%', maxWidth: 484 }} title={`Log ${mealType.toLowerCase()} · ${fmt(totals.kcal)} kcal`} icon="arrow" onPress={log} disabled={items.length === 0} />
       </View>
     </View>
   );

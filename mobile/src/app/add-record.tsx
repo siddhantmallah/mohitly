@@ -38,7 +38,7 @@ export default function AddRecord() {
   const [notes, setNotes] = useState('');
 
   let valid = false;
-  if (kind === 'lab') valid = title.trim().length > 1 && /^\d{4}-\d{2}-\d{2}$/.test(date);
+  if (kind === 'lab') valid = title.trim().length > 1 && /^\d{4}-\d{2}-\d{2}$/.test(date) && date <= todayKey() && todayKey(new Date(`${date}T12:00:00`)) === date;
   else {
     const [lo, hi] = RANGE[kind];
     const a = num(v1);

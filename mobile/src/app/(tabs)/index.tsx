@@ -1,4 +1,5 @@
 import { router, type Href } from 'expo-router';
+import { useState } from 'react';
 import { Pressable, useWindowDimensions, View } from 'react-native';
 import Animated, { interpolate, useAnimatedStyle, useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,15 +8,17 @@ import { Sparkline, WeekBars } from '@/components/Charts';
 import { CountUp } from '@/components/CountUp';
 import { Icon } from '@/components/Icon';
 import { Glyph, GlyphTile } from '@/components/Glyphs';
-import { Appear, PressScale, tap } from '@/components/Motion';
+import { Appear, PressScale, tap, tick } from '@/components/Motion';
+import { FoodThumb } from '@/components/FoodThumb';
 import { Ring } from '@/components/Ring';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
 import { Card, IconButton, Label, screenPad, T } from '@/components/ui';
-import { badges, level, points, stats } from '@/lib/achievements';
+import { accentColor, badges, level, points, stats } from '@/lib/achievements';
+import { checkin } from '@/lib/checkin';
 import { bmi, bmiBand } from '@/lib/body';
 import { useNow, useTicker } from '@/lib/healthLabels';
 import { analyze, clockOf, hm as sleepHm, scoreColor } from '@/lib/sleep';
-import { computeTargets, fmt, sumMeals, todayKey } from '@/lib/nutrition';
+import { computeTargets, extraBurn, fmt, loggedAt, sumMeals, todayKey } from '@/lib/nutrition';
 import { useNavScroll } from '@/lib/navScroll';
 import { bankDay } from '@/lib/bank';
 import { fastDef, fastEnd } from '@/lib/fasting';
@@ -23,7 +26,8 @@ import { future, WEEKS } from '@/lib/future';
 import { findPatterns } from '@/lib/patterns';
 import { sugarColor, sugarDay, SUGAR_IDEAL_G } from '@/lib/sugar';
 import { readiness, VERDICT_COLOR } from '@/lib/readiness';
-import { useStore } from '@/lib/store';
+import { newId, useStore } from '@/lib/store';
+import { nextMeal } from '@/lib/usuals';
 import { useHealthSync } from '@/lib/useHealthSync';
 import { C, isDark } from '@/theme/tokens';
 
@@ -52,7 +56,8 @@ export default function Today() {
   const eaten = sumMeals(state.meals.filter((m) => m.date === key));
   const water = state.waterMl[key] ?? 0;
   const burned = health?.activeKcal ?? 0;
-  const budget = t.kcal + burned;
+  const extra = extraBurn(p, burned); // only what is beyond the activity already in the plan
+  const budget = t.kcal + extra;
   const left = budget - eaten.kcal;
 
   const week = Array.from({ length: 7 }, (_, i) => {
@@ -119,7 +124,7 @@ export default function Today() {
       )}
 
       <Appear index={1}>
-        <TodayHero left={left} budget={budget} eaten={eaten} burned={burned} goal={t.kcal} targets={t}>
+        <TodayHero left={left} budget={budget} eaten={eaten} burned={burned} extra={extra} goal={t.kcal} targets={t} color={accentColor(state.accent)}>
           {(bank.cut > 0 || bank.treat > 0) && (
             <PressScale onPress={() => router.push('/bank' as Href)} accessibilityRole="button"
               style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(15,16,18,0.08)', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 10 }}>
@@ -134,6 +139,12 @@ export default function Today() {
       </Appear>
 
       {state.fast && <FastCard />}
+
+      <Appear index={2}>
+        <NextMealCard day={budget} left={left} proteinLeft={t.proteinG - eaten.proteinG} tip={coachTip(eaten, { ...t, kcal: budget }, water, p.waterGoalMl)} />
+      </Appear>
+
+      <CheckinCard now={now} />
 
       <Appear index={2}>
         <ReadinessCard />
@@ -262,45 +273,37 @@ export default function Today() {
         </Card>
       </Appear>
 
-      <Appear index={5}>
-        <PressScale scaleTo={0.98} accessibilityRole="button" accessibilityLabel="Body and weight goal" onPress={() => router.push('/profile')}
-          style={{ backgroundColor: C.card, borderRadius: 20, padding: 16, gap: 12 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Label>Body</Label>
-            <T w="extrabold" size={12}>Update ›</T>
-          </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-            <View style={{ flex: 1, gap: 6 }}>
-              <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-                <T w="extrabold" size={28}>{weightNow}<T w="bold" size={13}> kg</T></T>
-                {p.targetWeightKg && p.targetWeightKg !== weightNow ? <T w="semibold" size={12} color={C.muted}>→ {p.targetWeightKg} kg</T> : null}
-              </View>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <View style={{ backgroundColor: band.color, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 }}>
-                  <T w="extrabold" size={11} color="#fff">BMI {b.toFixed(1)}</T>
-                </View>
-                <T w="bold" size={12} color={C.muted}>{band.label}</T>
-              </View>
+      {p.isSet && (
+        <Appear index={5}>
+          <PressScale scaleTo={0.98} accessibilityRole="button" accessibilityLabel="Body and weight goal" onPress={() => router.push('/profile')}
+            style={{ backgroundColor: C.card, borderRadius: 20, padding: 16, gap: 12 }}>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+              <Label>Body</Label>
+              <T w="extrabold" size={12}>Update ›</T>
             </View>
-            {weights.length >= 2 ? (
-              <Sparkline values={weights.slice(-12)} width={130} height={56} color={C.ink} />
-            ) : (
-              <T size={11} color={C.muted} style={{ width: 130, textAlign: 'right' }}>Update your weight now and then to see the trend here.</T>
-            )}
-          </View>
-        </PressScale>
-      </Appear>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+              <View style={{ flex: 1, gap: 6 }}>
+                <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
+                  <T w="extrabold" size={28}>{weightNow}<T w="bold" size={13}> kg</T></T>
+                  {p.targetWeightKg && p.targetWeightKg !== weightNow ? <T w="semibold" size={12} color={C.muted}>→ {p.targetWeightKg} kg</T> : null}
+                </View>
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                  <View style={{ backgroundColor: band.color, borderRadius: 8, paddingHorizontal: 8, paddingVertical: 3 }}>
+                    <T w="extrabold" size={11} color="#fff">BMI {b.toFixed(1)}</T>
+                  </View>
+                  <T w="bold" size={12} color={C.muted}>{band.label}</T>
+                </View>
+              </View>
+              {weights.length >= 2 ? (
+                <Sparkline values={weights.slice(-12)} width={130} height={56} color={C.ink} />
+              ) : (
+                <T size={11} color={C.muted} style={{ width: 130, textAlign: 'right' }}>Update your weight now and then to see the trend here.</T>
+              )}
+            </View>
+          </PressScale>
+        </Appear>
+      )}
 
-      <Appear index={6}>
-        <Card tone="lime" style={{ flexDirection: 'row', gap: 12, alignItems: 'center' }}>
-          <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: C.inverse, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="spark" size={18} color={C.lime} />
-          </View>
-          <T size={12} style={{ flex: 1, lineHeight: 18 }}>
-            <T w="extrabold" size={12}>Coach · </T>{coachTip(eaten, t, water, p.waterGoalMl)}
-          </T>
-        </Card>
-      </Appear>
     </Animated.ScrollView>
     </View>
   );
@@ -312,13 +315,13 @@ const INK_SOFT = 'rgba(15,16,18,0.62)';
 const INK_TRACK = 'rgba(15,16,18,0.12)';
 
 /** The day at a glance: one solid lime card, one big number, one bar. Flat on purpose. */
-function TodayHero({ left, budget, eaten, burned, goal, targets: t, children }: {
-  left: number; budget: number; eaten: Macros; burned: number; goal: number; targets: Macros; children?: React.ReactNode;
+function TodayHero({ left, budget, eaten, burned, extra, goal, targets: t, color, children }: {
+  left: number; budget: number; eaten: Macros; burned: number; extra: number; goal: number; targets: Macros; color: string; children?: React.ReactNode;
 }) {
   const over = left < 0;
   const pct = budget ? eaten.kcal / budget : 0;
   return (
-    <View style={{ backgroundColor: C.lime, borderRadius: 28, padding: 20, gap: 18 }}>
+    <View style={{ backgroundColor: color, borderRadius: 28, padding: 20, gap: 18 }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <T w="extrabold" size={15} color={C.onLime}>Calories today</T>
         <T w="bold" size={12} color={INK_SOFT}>{Math.round(pct * 100)}% eaten</T>
@@ -339,6 +342,11 @@ function TodayHero({ left, budget, eaten, burned, goal, targets: t, children }: 
         <HeroStat label="Burned" value={burned || null} divider />
         <HeroStat label="Goal" value={goal} divider />
       </View>
+      {burned > 0 && (
+        <T w="semibold" size={12} color={INK_SOFT} style={{ marginTop: -8 }}>
+          {extra ? `${fmt(extra)} kcal of what you burned is added to today.` : 'What you burned is already part of your goal.'}
+        </T>
+      )}
 
       {children}
 
@@ -386,7 +394,80 @@ function coachTip(e: { kcal: number; proteinG: number; fiberG: number }, t: { kc
   return 'Nicely on track. Keep logging each meal to keep the numbers accurate.';
 }
 
-/** Last night at a glance; opens the Sleep screen. */
+/** The next meal today: how much room it has and a plate that fits, ready to log in one tap. */
+function NextMealCard({ day, left, proteinLeft, tip }: { day: number; left: number; proteinLeft: number; tip: string }) {
+  const { state, dispatch } = useStore();
+  const [pick, setPick] = useState(0);
+  const next = nextMeal(state, { kcal: left, proteinG: proteinLeft, day });
+  if (!next) {
+    return (
+      <Card style={{ flexDirection: 'row', gap: 12, alignItems: 'center', padding: 16 }}>
+        <Icon name="food" size={20} color={C.muted} />
+        <T size={13} style={{ flex: 1, lineHeight: 19 }}>{tip}</T>
+      </Card>
+    );
+  }
+  const o = next.options[pick % next.options.length];
+  const log = () => {
+    tap();
+    const date = todayKey();
+    dispatch({ type: 'addMeal', meal: { id: newId(), date, at: loggedAt(date, next.type), mealType: next.type, source: 'manual', items: o.items } });
+    setPick(0);
+  };
+  return (
+    <Card style={{ gap: 14, padding: 16 }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+        <T w="extrabold" size={15}>Next: {next.type.toLowerCase()}</T>
+        <T w="semibold" size={12} color={C.muted}>room for {fmt(next.budget)} kcal</T>
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
+        <FoodThumb name={o.items[0].name} size={52} radius={16} />
+        <View style={{ flex: 1, gap: 2 }}>
+          <T w="bold" size={14} numberOfLines={2}>{o.name}</T>
+          <T w="semibold" size={12} color={C.muted}>{fmt(o.kcal)} kcal · {Math.round(o.proteinG)} g protein{o.usual ? ` · you had it ${o.times} times` : ''}</T>
+        </View>
+      </View>
+      <View style={{ flexDirection: 'row', gap: 8 }}>
+        <PressScale onPress={log} accessibilityRole="button" accessibilityLabel={`Log ${o.name} for ${next.type.toLowerCase()}`}
+          style={{ flex: 1, height: 44, borderRadius: 22, backgroundColor: C.inverse, alignItems: 'center', justifyContent: 'center' }}>
+          <T w="extrabold" size={13} color="#fff">Log this</T>
+        </PressScale>
+        {next.options.length > 1 && (
+          <PressScale onPress={() => { tick(); setPick((n) => n + 1); }} accessibilityRole="button"
+            style={{ flex: 1, height: 44, borderRadius: 22, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' }}>
+            <T w="extrabold" size={13}>Something else</T>
+          </PressScale>
+        )}
+      </View>
+    </Card>
+  );
+}
+
+/** Once a week: step on the scale, or see that the plan needs moving. Hidden the rest of the time. */
+function CheckinCard({ now }: { now: number }) {
+  const { state } = useStore();
+  if (!state.profile.isSet) return null;
+  const c = checkin(state, new Date(now));
+  const weighDue = !c.lastWeighIn || now - Date.parse(c.lastWeighIn) > 7 * 86400000;
+  const change = c.result?.learned != null && (!state.checkinAt || now - Date.parse(state.checkinAt) > 7 * 86400000) ? c.result : null;
+  if (!weighDue && !change) return null;
+  return (
+    <Appear index={2}>
+      <PressScale onPress={() => (change ? router.push('/checkin' as Href) : router.push({ pathname: '/add-record', params: { kind: 'weight' } }))} accessibilityRole="button"
+        style={{ backgroundColor: C.card, borderRadius: 20, padding: 14, flexDirection: 'row', alignItems: 'center', gap: 14 }}>
+        <GlyphTile name="scale" size={44} tint="#E9EDF2" ink="#3C4652" />
+        <View style={{ flex: 1, gap: 2 }}>
+          <T w="extrabold" size={15}>{change ? 'Your plan can be more accurate' : 'Weekly weigh-in'}</T>
+          <T size={12} color={C.muted} style={{ lineHeight: 17 }}>
+            {change ? `Your last ${c.spanDays} days suggest you use about ${fmt(change.realMaintenance)} kcal a day, not ${fmt(change.planMaintenance)}.` : 'Same time of day, before eating. A few of these let Mohitly tune your calories to you.'}
+          </T>
+        </View>
+        <Icon name="chevron" size={16} color={C.navIdle} />
+      </PressScale>
+    </Appear>
+  );
+}
+
 /** The fast in progress, counting down. */
 function FastCard() {
   const { state } = useStore();
@@ -434,7 +515,7 @@ function ReadinessCard() {
       <View style={{ flex: 1, gap: 2 }}>
         <Label>Morning readiness</Label>
         <T w="extrabold" size={18}>{r ? r.title : Object.keys(state.sleep).length ? 'Waiting for last night' : 'Not enough data yet'}</T>
-        <T w="semibold" size={11} color={C.muted} numberOfLines={1}>{r ? top?.detail ?? r.advice : Object.keys(state.sleep).length ? 'Last night has not synced yet: open your band’s app' : 'Wear your band to bed for a daily score'}</T>
+        <T w="semibold" size={11} color={C.muted} numberOfLines={2}>{r ? top?.detail ?? r.advice : Object.keys(state.sleep).length ? 'Last night has not synced yet: open your band’s app' : 'Wear your band to bed for a daily score'}</T>
       </View>
       <Icon name="chevron" size={16} color={C.navIdle} />
     </PressScale>
@@ -531,7 +612,7 @@ function SleepCard() {
       <View style={{ flex: 1, gap: 2 }}>
         <Label color={soft}>{!n ? 'Sleep' : n.date === todayKey() ? 'Last night' : `Sleep · ${nightOf(n.date)}`}</Label>
         <T w="extrabold" size={18} color={ink}>{a ? `${sleepHm(a.asleep)} · ${a.label}` : 'Track your sleep'}</T>
-        <T w="semibold" size={11} color={soft} numberOfLines={1}>
+        <T w="semibold" size={11} color={soft} numberOfLines={2}>
           {n ? `${clockOf(n.start)} → ${clockOf(n.end)} · ${n.source === 'band' ? 'from your band' : n.source === 'phone' ? 'estimated from phone' : 'logged by you'}` : 'From your band or your phone, with a quality score'}
         </T>
       </View>

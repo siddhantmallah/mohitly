@@ -12,8 +12,8 @@ import { C } from '@/theme/tokens';
 
 export type Impact = { icon: IconName; text: string; tone?: 'warn' | 'muted' | 'good' };
 
-export function ConfirmSheet({ visible, title, subtitle, impacts, confirm, cancel = 'Keep it', onConfirm, onClose, art, confirmIcon = 'trash', danger = true }: {
-  visible: boolean; title: string; subtitle?: string; impacts: Impact[]; confirm: string; cancel?: string; confirmIcon?: IconName; danger?: boolean;
+export function ConfirmSheet({ visible, title, subtitle, impacts, confirm, cancel = 'Keep it', onConfirm, onClose, art, confirmIcon = 'trash', danger = true, heading = 'What this changes' }: {
+  visible: boolean; title: string; subtitle?: string; impacts: Impact[]; confirm: string; cancel?: string; confirmIcon?: IconName; danger?: boolean; heading?: string;
   onConfirm: () => void; onClose: () => void; art?: React.ReactNode;
 }) {
   const insets = useSafeAreaInsets();
@@ -50,7 +50,7 @@ export function ConfirmSheet({ visible, title, subtitle, impacts, confirm, cance
           {subtitle ? <T size={13} color={C.muted} style={{ textAlign: 'center', lineHeight: 19 }}>{subtitle}</T> : null}
         </View>
         <View style={{ backgroundColor: C.bg, borderRadius: 20, padding: 14, gap: 12 }}>
-          <T w="extrabold" size={12} color={C.muted}>WHAT THIS CHANGES</T>
+          <T w="extrabold" size={12} color={C.muted}>{heading}</T>
           {impacts.map((im, i) => {
             const fg = im.tone === 'warn' ? C.warn : im.tone === 'good' ? C.good : C.ink;
             return (
