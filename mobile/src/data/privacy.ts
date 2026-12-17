@@ -46,6 +46,7 @@ export const PRIVACY: { title: string; body: string[] }[] = [
     body: [
       'Versions of Mohitly that show ads use Google AdMob. Ads appear only on the food diary, Today and the weekly report, not on health screens, and Mohitly Pro removes them.',
       'Mohitly asks Google only for ads that are not based on a profile of you, and does not use the phone’s advertising ID. No meal, health or profile detail is passed on. To show ads, count them and prevent fraud, Google’s library itself collects the phone’s IP address (which gives a rough location), taps and views, technical diagnostics and an ID for the app on this phone.',
+      'In the European Economic Area, the UK and Switzerland, a message asks for your agreement before any ad is shown. You can change your answer later under Profile, Ad choices.',
     ],
   },
   {

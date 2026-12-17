@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { Image, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useAdChoices } from '@/components/AdSlot';
 import { Icon, type IconName } from '@/components/Icon';
 import { Segmented } from '@/components/Field';
 import { MadeBy } from '@/components/MadeBy';
@@ -35,6 +36,7 @@ export default function Profile() {
   }, [spot, insets.top]);
   const p = state.profile;
   const pro = locked(state);
+  const adChoices = useAdChoices();
   const save = () => { f.save(); setSaved(true); closeModal(); };
 
   return (
@@ -111,6 +113,7 @@ export default function Profile() {
           <LinkRow icon="chart" title="Reports" note="Weekly, monthly and yearly summaries" href="/reports" />
           <LinkRow icon="info" title="Take the tour again" note="A minute on where everything is" onPress={() => { dispatch({ type: 'tourDone', done: false }); router.dismissTo('/'); }} />
           <LinkRow icon="shield" title="Privacy" note="What is stored, and how to erase it" href="/privacy" />
+          {adChoices && <LinkRow icon="info" title="Ad choices" note="Change what you agreed to for ads" onPress={adChoices} />}
           <LinkRow icon="heart" title="About Mohitly" note="Version, photo credits and the maker" href="/about" />
         </Section>
 

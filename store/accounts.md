@@ -1,9 +1,17 @@
 # Accounts Mohitly needs
 
-Google sign-in, ads and Mohitly Pro are finished in the app but off. Each turns on when you create something with Google and
-fill in one value. Firebase is **not** needed.
+**Status, 17 December 2026**
 
-Do these yourself, signed in to your own Google account. None of the values below is a password, and all of them end up inside
+| Feature | State |
+|---|---|
+| Google sign-in | Set up and switched on in the code. Status **Testing**: only listed test users can sign in |
+| Ads | App, banner and European consent message made, and switched on in the code. AdMob limits ads until the app is in a store and reviewed |
+| Play Console | Private draft of Mohitly exists. Store forms, a signed build and 12 testers for 14 days still to do |
+| Mohitly Pro | Not set up. Every Pro feature stays free |
+
+Nobody has these changes until the next release is built. Firebase is **not** needed. The steps below are kept for reference.
+
+None of the values below is a password, and all of them end up inside
 the app, so they may be in this public repository. Never put a client **secret**, a service account file or a signing key here.
 
 | Feature | What you create | Where it goes |
@@ -54,7 +62,8 @@ Before launch:
 2. Put the app ID (it has a `~`) in `mobile/app.json` under `react-native-google-mobile-ads`, in place of Google's sample ID
    `ca-app-pub-3940256099942544~3347511713`. **The app must not be released with the sample ID.**
 3. Put the ad unit ID (it has a `/`) in `AD_BANNER_UNIT`.
-4. **Privacy & messaging**: create the European consent message. The app already shows it where it is required.
+4. **Privacy & messaging**: create and publish the European consent message for Mohitly, with **Do not consent** on for every
+   country. The app shows it where it is required, and then offers **Profile, Ad choices** to change the answer.
 5. Never tap your own ads. To check them, use the demo build, which shows Google's sample ads.
 
 ## 3. Mohitly Pro

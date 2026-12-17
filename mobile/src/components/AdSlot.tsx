@@ -25,6 +25,26 @@ function startAds(): Promise<Lib | null> {
   return started;
 }
 
+/** Opens the form to change an earlier ad choice. Null where the law gives no such choice, or without ads. */
+export function useAdChoices(): (() => void) | null {
+  const { state } = useStore();
+  const [lib, setLib] = useState<Lib | null>(null);
+  const on = ADS && !DEMO && state.tourDone && !state.pro.active;
+  useEffect(() => {
+    if (!on) return;
+    let gone = false;
+    (async () => {
+      await startAds();
+      // eslint-disable-next-line @typescript-eslint/no-require-imports -- loaded only when ads are used
+      const l = require('react-native-google-mobile-ads') as Lib;
+      const info = await l.AdsConsent.getConsentInfo();
+      if (!gone && info.privacyOptionsRequirementStatus === l.AdsConsentPrivacyOptionsRequirementStatus.REQUIRED) setLib(l);
+    })().catch(() => {});
+    return () => { gone = true; };
+  }, [on]);
+  return on && lib ? () => { lib.AdsConsent.showPrivacyOptionsForm().catch(() => {}); } : null;
+}
+
 export function AdSlot() {
   const { state } = useStore();
   const { width } = useWindowDimensions();

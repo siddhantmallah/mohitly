@@ -74,8 +74,9 @@ ai-server/   Python tools that build the app's food list and its on-phone food m
 
 The app works fully offline, with no server of its own. Everything is stored on the phone.
 
-Google sign-in (the diary is copied to the person's own Google Drive), ads and Mohitly Pro are built in but switched off until
-their IDs are filled in: see [store/accounts.md](store/accounts.md). To try them with a pretend account, pretend purchases and
+Google sign-in (the diary is copied to the person's own Google Drive) and ads are switched on in the code and arrive with the
+next release; sign-in is still limited to test users. Mohitly Pro is built in but switched off, so everything is free. Details:
+[store/accounts.md](store/accounts.md). To try them with a pretend account, pretend purchases and
 Google's sample ads, build with `npx eas-cli build -p android --profile demo`, or set `EXPO_PUBLIC_DEMO=1`.
 
 ## Run it (development)

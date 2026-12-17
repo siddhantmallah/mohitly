@@ -6,10 +6,10 @@
 export const DEMO = process.env.EXPO_PUBLIC_DEMO === '1';
 
 /** OAuth client ID of type "Web application" from Google Cloud. Turns on Google sign-in. */
-export const GOOGLE_WEB_CLIENT_ID = '';
+export const GOOGLE_WEB_CLIENT_ID: string = '251737152757-i4a62uo33r2u7c1ac13k8gtvb0nahu2d.apps.googleusercontent.com';
 
 /** AdMob banner unit ID (ca-app-pub-.../...). Turns on ads. The app ID goes in app.json. */
-export const AD_BANNER_UNIT = '';
+export const AD_BANNER_UNIT: string = 'ca-app-pub-2309671102557521/5090417719';
 
 /** Turns on Mohitly Pro: locks the Pro features and sells the subscriptions below. Only switch it on
  *  when both exist in Play Console, or people would meet locks they cannot open. */
