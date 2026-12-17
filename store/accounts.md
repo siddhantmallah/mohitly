@@ -14,17 +14,35 @@ the app, so they may be in this public repository. Never put a client **secret**
 
 ## 1. Google sign-in
 
-1. Open https://console.cloud.google.com and create a project called Mohitly.
-2. **APIs & Services, Library**: turn on **Google Drive API**.
-3. **Google Auth Platform** (the consent screen): app name Mohitly, your support email, audience **External**. Under **Data
-   access** add the scope `https://www.googleapis.com/auth/drive.appdata`. Link the privacy policy: https://siddhantmallah.github.io/mohitly/privacy.html
-4. **Clients**: create
-   - one of type **Web application** (no addresses needed). Copy its client ID into `GOOGLE_WEB_CLIENT_ID`. Leave the secret.
-   - one of type **Android** for the GitHub version: package `com.mohitly.app`, and the SHA-1 of the Expo signing key
-     (`npx eas-cli credentials -p android`, then look for SHA1 Fingerprint).
-   - one of type **Android** for the Play version: same package, SHA-1 from Play Console, **App integrity, App signing key**.
-     Not needed if both are signed with the same key.
-5. While the project is in **Testing**, only the test users you list can sign in. Press **Publish app** before release.
+Menu names are from Google's guides, read on 17 December 2026.
+
+1. https://console.cloud.google.com : create a project called Mohitly and select it.
+2. **APIs & Services, Library, Google Drive API, Enable**.
+3. **Google Auth Platform, Branding, Get started**: app name Mohitly, your support email, audience **External**, your contact
+   email, accept the policy, **Create**.
+4. **Data Access, Add or remove scopes**: add `https://www.googleapis.com/auth/drive.appdata`, then **Save**. Google lists it as
+   non-sensitive.
+5. **Audience, Test users**: add your own Google address.
+6. **Clients, Create client**, once for each row:
+
+   | Type | Name | Values |
+   |---|---|---|
+   | Web application | Mohitly web | No addresses. Its client ID goes into `GOOGLE_WEB_CLIENT_ID`. Leave the secret |
+   | Android | Mohitly release | Package `com.mohitly.app`, SHA-1 `E2:E1:81:E8:33:E0:A3:52:9D:94:3A:76:4B:EA:31:5C:75:91:2D:43` |
+   | Android | Mohitly test | Package `com.mohitly.app`, SHA-1 `5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25` |
+
+   The release SHA-1 is read from the published Mohitly.apk. The test one is the public debug key that local test builds use:
+   **delete that client before launch**.
+
+Before launch:
+
+- Play Store version: if Play signs the app with its own key, add one more Android client with the SHA-1 from Play Console,
+  **App integrity, App signing key**.
+- While the status is **Testing**, only listed test users (up to 100) can sign in, and each sign-in lasts 7 days. Change it with
+  **Audience, Publish app**.
+- Under **Branding**, Google requires a home page and a privacy policy for a published app. The policy is
+  https://siddhantmallah.github.io/mohitly/privacy.html . The home page must be on the same site, describe the app and link the
+  policy; it does not exist yet. Showing the app's name and logo at sign-in also needs Google to verify the site is yours.
 
 "Developer error" or code 10 on the phone means the package name or SHA-1 does not match.
 
