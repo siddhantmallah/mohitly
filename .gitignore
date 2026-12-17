@@ -40,3 +40,7 @@ npm-debug.*
 
 # Expo starter's licence (Copyright Expo); this project has not chosen a licence yet
 mobile/LICENSE
+
+# Signed builds for Google Play
+/release/
+*.aab

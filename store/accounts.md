@@ -6,7 +6,7 @@
 |---|---|
 | Google sign-in | Set up and switched on in the code. Status **Testing**: only listed test users can sign in |
 | Ads | App, banner and European consent message made, and switched on in the code. AdMob limits ads until the app is in a store and reviewed |
-| Play Console | Private draft of Mohitly exists. Store forms, a signed build and 12 testers for 14 days still to do |
+| Play Console | Private draft of Mohitly exists. Store forms saved and a signed build made. Upload and 12 testers for 14 days still to do |
 | Mohitly Pro | Not set up. Every Pro feature stays free |
 
 Nobody has these changes until the next release is built. Firebase is **not** needed. The steps below are kept for reference.

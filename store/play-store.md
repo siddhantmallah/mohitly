@@ -211,6 +211,18 @@ never used for ads, and no ad is shown on a health screen.
   - Write to the corresponding author (Aswathy Vijayakumar, address in the paper), copying Lindsay Jaacks. Two other apps asked on
     GitHub in August and November 2026 and had no reply there by 17 December 2026.
 
+## The signed version for Play
+
+`release/mohitly-1.4.0-10400.aab`, built on this PC on 17 December 2026 (not in git). Version 1.4.0, version code 10400; every upload
+needs a higher code. Download about 127 MB, 64-bit ARM phones only, Android 8 and up.
+
+- Signed with a new **upload key** made for Play, kept outside the repository. SHA-1
+  `63:9D:22:FC:BB:EF:DC:66:E8:87:1B:6C:68:9B:AF:10:B6:93:CF:97`. Expo has a different key, so Play will refuse a build from Expo
+  unless Expo is given this one.
+- The first upload asks about Play App Signing: let Google make the app signing key. Then copy that key's SHA-1 from **App integrity**
+  into a new Android client in Google Cloud ([accounts.md](accounts.md)). Until then, Google sign-in fails in the copy from Play.
+- Play may ask new questions once it sees the bundle, for example about Health Connect data.
+
 ## Question for Play support
 
 > I have a personal developer account and want to publish Mohitly (com.mohitly.app), a calorie counter and food diary for adults.
