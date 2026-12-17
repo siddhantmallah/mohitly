@@ -204,6 +204,12 @@ never used for ads, and no ad is shown on a health screen.
 
 - **Food data licence.** Most dishes come from the Indian Nutrient Databank (INDB). Its repository has no licence, so ask
   the authors for written permission to use it in an app. The USDA foods are public domain.
+  - For us: the [paper](https://pmc.ncbi.nlm.nih.gov/articles/PMC11277795/) (CC BY 4.0) says the databank "can be used by researchers,
+    the government, and the private and third sectors". It does not give the data file a licence or mention apps.
+  - Still open: the figures are calculated from ICMR-NIN's Indian Food Composition Tables, which must be requested from NIN. Ask the
+    authors whether NIN's permission is needed too. Some ingredients come from the UK's CoFID tables: check what credit those need.
+  - Write to the corresponding author (Aswathy Vijayakumar, address in the paper), copying Lindsay Jaacks. Two other apps asked on
+    GitHub in August and November 2026 and had no reply there by 17 December 2026.
 
 ## Question for Play support
 
