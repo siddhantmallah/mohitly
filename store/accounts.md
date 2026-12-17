@@ -6,7 +6,7 @@
 |---|---|
 | Google sign-in | Set up and switched on in the code. Status **Testing**: only listed test users can sign in |
 | Ads | App, banner and European consent message made, and switched on in the code. AdMob limits ads until the app is in a store and reviewed |
-| Play Console | Private draft of Mohitly exists. Store forms saved and a signed build made. Upload and 12 testers for 14 days still to do |
+| Play Console | Private draft of Mohitly exists. Store forms saved and a signed build made. Uploaded to a private internal test. 12 testers for 14 days still to do |
 | Mohitly Pro | Not set up. Every Pro feature stays free |
 
 Nobody has these changes until the next release is built. Firebase is **not** needed. The steps below are kept for reference.
@@ -44,8 +44,11 @@ Menu names are from Google's guides, read on 17 December 2026.
 
 Before launch:
 
-- Play Store version: if Play signs the app with its own key, add one more Android client with the SHA-1 from Play Console,
-  **App integrity, App signing key**.
+- Play Store version: Play signs new apps with its own set of keys, so add one Android client for each (**Protected with Play, App
+  signing** in Play Console). Not added yet:
+  - Android 17 and up, classical key: `F2:E4:88:9A:CA:DB:91:BB:95:E1:D4:CB:8E:94:5D:49:98:5C:2E:39`
+  - Android 17 and up, post-quantum key: `1A:72:CD:9A:56:A3:33:2B:DB:F4:7D:C3:CD:3B:B5:89:1C:A5:12:74`
+  - The third key, which Google's help page says is for Android 16 and below: `80:30:57:C7:CD:AA:4D:27:BB:BD:D5:51:C4:89:DB:67:21:7B:5F:D1`
 - While the status is **Testing**, only listed test users (up to 100) can sign in, and each sign-in lasts 7 days. Change it with
   **Audience, Publish app**.
 - Under **Branding**, Google requires these for a published app:

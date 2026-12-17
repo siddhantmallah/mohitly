@@ -211,6 +211,38 @@ never used for ads, and no ad is shown on a health screen.
   - Write to the corresponding author (Aswathy Vijayakumar, address in the paper), copying Lindsay Jaacks. Two other apps asked on
     GitHub in August and November 2026 and had no reply there by 17 December 2026.
 
+### Health data permissions (asked after the upload, not filled in yet)
+
+One answer for each reading Mohitly takes from Health Connect. Read only; connecting is optional.
+
+**READ_ACTIVE_CALORIES_BURNED**
+
+Shows calories burned today next to calories eaten. If someone burns clearly more than their daily plan already assumes, Mohitly raises that day's calorie budget to match. The data stays on the phone, plus the person's own Google Drive if they choose to sign in. It is never used for ads, sold or sent to the developer.
+
+**READ_STEPS**
+
+Shows today's steps against a daily goal, the week's steps, and averages in weekly, monthly and yearly reports. Steps also feed the body report and the morning readiness score. The data stays on the phone, plus the person's own Google Drive if they choose to sign in. It is never used for ads, sold or sent to the developer.
+
+**READ_SLEEP**
+
+Shows last night's sleep, its stages and a sleep score, with the week's nights side by side. Sleep is also part of the morning readiness score. The data stays on the phone, plus the person's own Google Drive if they choose to sign in. It is never used for ads, sold or sent to the developer.
+
+**READ_BLOOD_PRESSURE**
+
+Shows the latest blood pressure reading with its history and a standard reference range, so people don't have to type it in. It is also listed in the body report. Mohitly does not diagnose and tells people to see a doctor about high readings. The data stays on the phone, plus the person's own Google Drive if they choose to sign in. It is never used for ads, sold or sent to the developer.
+
+**READ_HEART_RATE**
+
+Shows today's average heart rate and heart rate during sleep, which is part of the sleep details and the morning readiness score. The data stays on the phone, plus the person's own Google Drive if they choose to sign in. It is never used for ads, sold or sent to the developer.
+
+**READ_OXYGEN_SATURATION**
+
+Shows the latest blood oxygen reading, and the overnight average in the sleep details, with a note when it is low. The data stays on the phone, plus the person's own Google Drive if they choose to sign in. It is never used for ads, sold or sent to the developer.
+
+**READ_RESTING_HEART_RATE**
+
+Shows resting heart rate and compares it with the person's own usual level. A clear rise lowers the morning readiness score and suggests an easier day. The data stays on the phone, plus the person's own Google Drive if they choose to sign in. It is never used for ads, sold or sent to the developer.
+
 ## The signed version for Play
 
 `release/mohitly-1.4.0-10400.aab`, built on this PC on 17 December 2026 (not in git). Version 1.4.0, version code 10400; every upload
@@ -219,9 +251,11 @@ needs a higher code. Download about 127 MB, 64-bit ARM phones only, Android 8 an
 - Signed with a new **upload key** made for Play, kept outside the repository. SHA-1
   `63:9D:22:FC:BB:EF:DC:66:E8:87:1B:6C:68:9B:AF:10:B6:93:CF:97`. Expo has a different key, so Play will refuse a build from Expo
   unless Expo is given this one.
-- The first upload asks about Play App Signing: let Google make the app signing key. Then copy that key's SHA-1 from **App integrity**
-  into a new Android client in Google Cloud ([accounts.md](accounts.md)). Until then, Google sign-in fails in the copy from Play.
-- Play may ask new questions once it sees the bundle, for example about Health Connect data.
+- Uploaded on 17 December 2026 to **internal testing**, with the owner as the only tester. Join link, for listed testers only:
+  https://play.google.com/apps/internaltest/4700922550170783566
+- Google made the app signing keys. Each SHA-1 needs its own Android client in Google Cloud ([accounts.md](accounts.md)), or sign-in
+  fails in the copy from Play. **Not added yet.**
+- The upload added a page to the health form, answered above.
 
 ## Question for Play support
 
