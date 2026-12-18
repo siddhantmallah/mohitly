@@ -56,7 +56,7 @@ function Themed() {
   return (
     <Fragment key={theme}>
       <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
-      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg }, animation: 'slide_from_right' }}
+      <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: C.bg }, animation: 'slide_from_right', freezeOnBlur: true }}
         screenLayout={({ children, route }) => <>{children}{!TO_THE_TOP.includes(route.name) && <TopCover />}</>}>
         <Stack.Screen name="(tabs)" options={{ animation: 'fade' }} />
         <Stack.Screen name="welcome" options={{ animation: 'fade', gestureEnabled: false }} />

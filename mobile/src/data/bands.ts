@@ -48,8 +48,13 @@ export const BANDS: Band[] = [
   },
   {
     id: 'huawei', name: 'Huawei', devices: 'Huawei Health app: Watch GT, Watch Fit, Band',
-    packages: ['com.huawei.health'],
-    android: ['Huawei Health does not write to Health Connect. If yours shows it under Me, then Settings, turn it on; otherwise add readings yourself in Vitals.'],
+    packages: ['com.huawei.health', 'nl.appyhapps.healthsync'],
+    android: [
+      'Huawei Health sends little or nothing to Health Connect on most phones, so Mohitly may not see your watch even when it is paired.',
+      'First look in Huawei Health under Me, then Settings, for Health Connect or Data sharing. If it is there, turn it on and allow every type.',
+      'If it is not there, the Health Sync app from the Play Store can copy Huawei Health into Health Connect. It is made by another company and is paid after a free trial.',
+      'An older Huawei Watch 2 runs Wear OS: its steps reach Health Connect through Google Fit.',
+    ],
     ios: ['In Huawei Health: Me, then Privacy management, then Data sharing, then Apple Health.'],
   },
 ];

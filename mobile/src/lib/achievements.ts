@@ -3,6 +3,7 @@ import type { GlyphName } from '@/components/Glyphs';
 import type { AppState } from './store';
 import { analyze } from './sleep';
 import { computeTargets, sumMeals, todayKey } from './nutrition';
+import { progress } from './quests';
 import type { MealEntry } from './types';
 
 const dayBefore = (k: string) => { const d = new Date(`${k}T12:00:00`); d.setDate(d.getDate() - 1); return todayKey(d); };
@@ -27,7 +28,17 @@ function bestStreak(meals: MealEntry[]) {
   return best;
 }
 
+const statsCache = new WeakMap<AppState, ReturnType<typeof work>>();
+
+/** Worked out once per version of the diary, however many cards ask. */
 export function stats(s: AppState) {
+  let v = statsCache.get(s);
+  if (!v) { v = work(s); statsCache.set(s, v); }
+  return v;
+}
+
+function work(s: AppState) {
+  const pr = progress(s);
   const t = computeTargets(s.profile);
   const byDay: Record<string, MealEntry[]> = {};
   for (const m of s.meals) (byDay[m.date] ??= []).push(m);
@@ -40,7 +51,10 @@ export function stats(s: AppState) {
     meals: s.meals.length,
     snaps: s.meals.filter((m) => m.source === 'snap').length,
     daysLogged: dayTotals.length,
-    streak: streak(s.meals),
+    streak: pr.streak,
+    shields: pr.shields,
+    questXp: pr.xp,
+    perfectDays: pr.perfectDays,
     bestStreak: bestStreak(s.meals),
     onTarget: dayTotals.filter((d) => d.kcal >= t.kcal * 0.85 && d.kcal <= t.kcal * 1.1).length,
     proteinDays: dayTotals.filter((d) => d.proteinG >= t.proteinG).length,
@@ -57,7 +71,7 @@ export function stats(s: AppState) {
     towardGoal: Math.max(0, Math.round(towardGoal * 10) / 10),
   };
 }
-export type Stats = ReturnType<typeof stats>;
+export type Stats = ReturnType<typeof work>;
 
 export type Tier = 'bronze' | 'silver' | 'gold' | 'lime';
 type Def = { id: string; title: string; how: string; glyph: GlyphName; tier: Tier; points: number; goal: number; stat: keyof Stats; group: string };
@@ -100,12 +114,13 @@ export function badges(st: Stats): Badge[] {
 /** Points: earned badges plus a little for every healthy day. */
 export function points(st: Stats, list = badges(st)) {
   return list.filter((b) => b.earned).reduce((a, b) => a + b.points, 0)
-    + st.meals * 2 + st.onTarget * 10 + st.waterDays * 5 + st.stepDays8k * 5 + st.sleepNights * 5;
+    + st.meals * 2 + st.onTarget * 10 + st.questXp;
 }
 
 const LEVELS = [
   { min: 0, name: 'Sprout' }, { min: 150, name: 'Seedling' }, { min: 400, name: 'Sapling' }, { min: 800, name: 'Explorer' },
   { min: 1400, name: 'Achiever' }, { min: 2200, name: 'Pro' }, { min: 3200, name: 'Champion' }, { min: 4500, name: 'Legend' },
+  { min: 6500, name: 'Hero' }, { min: 9000, name: 'Master' }, { min: 12000, name: 'Grandmaster' }, { min: 16000, name: 'Mythic' },
 ];
 
 export function level(pts: number) {

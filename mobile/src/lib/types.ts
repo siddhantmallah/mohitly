@@ -105,6 +105,8 @@ export type DeviceState = {
   types?: HealthTypeStatus[];
   /** Apps whose data is not used, e.g. the one for a watch the user no longer wears. */
   ignored?: string[];
+  /** The brand the user says they wear (an id from data/bands). Its watch is used as soon as it sends data. */
+  preferred?: string;
 };
 
 export type HealthSnapshot = {

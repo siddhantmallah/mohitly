@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { BANDS } from '@/data/bands';
 import type { DeviceState, HealthSource } from './types';
 
 /** Apps that write to Health Connect / Apple Health, by Android package id. */
@@ -7,6 +8,8 @@ export const APPS: Record<string, { app: string; brand: string; kind: 'watch' | 
   'com.huami.midong': { app: 'Zepp Life', brand: 'Amazfit / Mi Band', kind: 'watch' },
   'com.xiaomi.wearable': { app: 'Mi Fitness', brand: 'Xiaomi', kind: 'watch' },
   'com.huawei.health': { app: 'Huawei Health', brand: 'Huawei', kind: 'watch' },
+  // Copies Huawei Health (and others) into Health Connect, for watches whose own app doesn't.
+  'nl.appyhapps.healthsync': { app: 'Health Sync', brand: 'Huawei', kind: 'watch' },
   'com.sec.android.app.shealth': { app: 'Samsung Health', brand: 'Samsung Galaxy', kind: 'watch' },
   'com.google.android.apps.fitness': { app: 'Google Fit', brand: 'Google', kind: 'phone' },
   'com.fitbit.FitbitMobile': { app: 'Google Health', brand: 'Fitbit / Pixel Watch', kind: 'watch' },
@@ -44,10 +47,18 @@ const newest = <X extends { lastAt?: string }>(xs: X[]) => [...xs].sort((a, b) =
 /** Apps that stand for a watch or band: known watch apps, or ones whose records name a non-phone device. */
 export const isWearable = (s: HealthSource) => APPS[s.pkg]?.kind === 'watch' || s.devices.some((d) => d.type && d.type !== 2);
 
-/** The watch in use: of those not switched off, the one that sent data last. */
-export function wearableSource(d?: Pick<DeviceState, 'sources' | 'ignored'>) {
-  return newest((d?.sources ?? []).filter((s) => isWearable(s) && !d?.ignored?.includes(s.pkg)))[0] ?? null;
+/** The watch in use: the brand the person chose if its app has sent data, otherwise of those not
+ *  switched off, the one that sent data last. */
+export function wearableSource(d?: Pick<DeviceState, 'sources' | 'ignored' | 'preferred'>) {
+  const on = newest((d?.sources ?? []).filter((s) => isWearable(s) && !d?.ignored?.includes(s.pkg)));
+  const brand = bandById(d?.preferred);
+  return (brand && on.find((s) => brand.packages.includes(s.pkg))) || on[0] || null;
 }
+
+export const bandById = (id?: string) => BANDS.find((b) => b.id === id);
+
+/** The brand a watch app belongs to, if we know it. */
+export const bandOf = (pkg: string) => BANDS.find((b) => b.packages.includes(pkg));
 
 /** The device behind a source. A new watch paired in the same app takes over as soon as it sends data. */
 export const deviceOf = (s: HealthSource) => newest(s.devices.filter((d) => d.type !== 2))[0] ?? s.devices[0];

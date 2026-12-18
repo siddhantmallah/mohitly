@@ -1,10 +1,12 @@
-// Level, points, badges and the colour rewards they unlock.
+// Level, XP, badges and the colour rewards they unlock.
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Medal } from '@/components/Art';
+import { Gem, Spin } from '@/components/Depth';
+import { gemColor } from '@/components/QuestCard';
 import { CountUp } from '@/components/CountUp';
 import { Icon } from '@/components/Icon';
 import { Appear, PressScale, tick } from '@/components/Motion';
@@ -44,13 +46,13 @@ export default function Achievements() {
         <Appear index={0}>
           <Card tone="ink" style={{ padding: 18, gap: 14 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-              <Medal glyph="medal" tier="lime" size={84} />
+              <Spin spin={lv.n}><Gem color={gemColor(lv.n)} size={84} /></Spin>
               <View style={{ flex: 1, gap: 2 }}>
                 <T w="bold" size={12} color="#A9AEB6">Level {lv.n}</T>
                 <T w="extrabold" size={26} color="#fff">{lv.name}</T>
                 <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 4 }}>
                   <CountUp w="extrabold" size={18} color={C.lime} value={pts} format={fmt} />
-                  <T w="bold" size={12} color="#A9AEB6">points</T>
+                  <T w="bold" size={12} color="#A9AEB6">XP</T>
                 </View>
               </View>
             </View>
@@ -59,7 +61,7 @@ export default function Achievements() {
                 <Animated.View style={[{ height: 10, borderRadius: 5, backgroundColor: C.lime }, barStyle]} />
               </View>
               <T w="semibold" size={11} color="#A9AEB6">
-                {lv.next ? `${fmt(lv.next - pts)} points to ${lv.nextName}` : 'Top level reached. Legend!'}
+                {lv.next ? `${fmt(lv.next - pts)} XP to ${lv.nextName}` : 'Top level reached!'}
               </T>
             </View>
             <View style={{ flexDirection: 'row' }}>
@@ -115,14 +117,14 @@ export default function Achievements() {
                     style={{ width: cell, alignItems: 'center', gap: 4, paddingVertical: 6, borderRadius: 16, backgroundColor: picked?.id === b.id ? C.bg : 'transparent' }}>
                     <Medal glyph={b.glyph} tier={b.tier} size={64} locked={!b.earned} progress={b.progress} />
                     <T w="extrabold" size={11} style={{ textAlign: 'center' }} numberOfLines={2}>{b.title}</T>
-                    <T w="semibold" size={10} color={b.earned ? C.good : C.muted}>{b.earned ? `+${b.points} pts` : `${fmtv(b.value)}/${b.goal}`}</T>
+                    <T w="semibold" size={10} color={b.earned ? C.good : C.muted}>{b.earned ? `+${b.points} XP` : `${fmtv(b.value)}/${b.goal}`}</T>
                   </PressScale>
                 ))}
               </View>
               {picked && picked.group === g && (
                 <View style={{ backgroundColor: picked.earned ? '#E3F5EA' : C.bg, borderRadius: 14, padding: 12, gap: 2 }}>
                   <T w="extrabold" size={13}>{picked.title}</T>
-                  <T size={12} color={C.muted}>{picked.how}. {picked.earned ? `Earned, worth ${picked.points} points.` : `${fmtv(picked.value)} of ${picked.goal} so far. Worth ${picked.points} points.`}</T>
+                  <T size={12} color={C.muted}>{picked.how}. {picked.earned ? `Earned, worth ${picked.points} XP.` : `${fmtv(picked.value)} of ${picked.goal} so far. Worth ${picked.points} points.`}</T>
                 </View>
               )}
             </Card>
@@ -130,9 +132,9 @@ export default function Achievements() {
         ))}
 
         <Card tone="lime" style={{ gap: 6 }}>
-          <T w="extrabold" size={14}>How points work</T>
+          <T w="extrabold" size={14}>How XP works</T>
           <T size={12} style={{ lineHeight: 18 }}>
-            Badges give their points once. You also earn 2 for every meal logged, 10 for each day on your calorie target, and 5 for each day you reach your water goal, 8,000 steps or 7 hours of sleep.
+            Each day has three quests on Today, worth 10 to 15 XP each, and all three earn 30 more: a perfect day. A perfect day also gives a streak shield, which covers one missed day; you can hold two. Badges give their XP once, and you also earn 2 for every meal logged and 10 for each day on your calorie target.
           </T>
         </Card>
       </ScrollView>

@@ -46,7 +46,7 @@ export function Celebration() {
             {fresh.length > 1 ? `${top.how}, plus ${fresh.slice(0, -1).map((b) => b.title).join(', ')}.` : `${top.how}.`}
           </T>
           <View style={{ backgroundColor: C.lime, borderRadius: 14, paddingHorizontal: 14, paddingVertical: 6 }}>
-            <T color={C.onLime} w="extrabold" size={15}>+{pts} points</T>
+            <T color={C.onLime} w="extrabold" size={15}>+{pts} XP</T>
           </View>
           <View style={{ flexDirection: 'row', gap: 10, alignSelf: 'stretch', marginTop: 6 }}>
             <PressScale onPress={() => done(true)} style={{ flex: 1, height: 50, borderRadius: 25, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' }}>

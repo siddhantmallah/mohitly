@@ -75,11 +75,12 @@ export function useHealthSync({ auto = false }: { auto?: boolean } = {}) {
   }, [dispatch, sync]);
 
   /** Use only the given watch: the other watch apps are left out and the last week is read again.
-   *  The phone's own step counter stays. With null, every app counts again. */
-  const setWatch = useCallback(async (others: string[]) => {
+   *  The phone's own step counter stays. With an empty list, every app counts again. `preferred` is the
+   *  brand the person wears, which wins as soon as its app sends data. */
+  const setWatch = useCallback(async (others: string[], preferred?: string) => {
     if (healthPlatform.id === 'none') return;
     if (running) await running;
-    dispatch({ type: 'bandChanged', id: healthPlatform.id, ignored: others });
+    dispatch({ type: 'bandChanged', id: healthPlatform.id, ignored: others, preferred });
     await sync(others);
   }, [dispatch, sync]);
 

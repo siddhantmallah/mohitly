@@ -1,7 +1,8 @@
-// Water on Today: the card itself fills up, with a surface that sloshes when a glass goes in.
+// Water on Today: the card itself fills up, with a surface that sloshes when a glass goes in and then
+// settles. Nothing moves while you only look at it, so scrolling Today stays smooth.
 import { useEffect, useState } from 'react';
 import { View } from 'react-native';
-import Animated, { cancelAnimation, Easing, useAnimatedProps, useReducedMotion, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from 'react-native-reanimated';
+import Animated, { cancelAnimation, Easing, useAnimatedProps, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { C, isDark } from '@/theme/tokens';
 import { Icon } from './Icon';
@@ -16,14 +17,13 @@ export function WaterCard({ ml, goalMl, glassMl, onAdd }: { ml: number; goalMl: 
   const still = useReducedMotion();
   const level = useSharedValue(0), t = useSharedValue(0), slosh = useSharedValue(1);
   const pct = Math.min(1, goalMl ? ml / goalMl : 0);
-  const moving = !still && pct > 0 && pct < 1;
-  useEffect(() => { level.set(still ? pct : withSpring(pct, { damping: 11, stiffness: 60 })); }, [pct, level, still]);
   useEffect(() => {
-    if (!moving) return;
-    t.set(0);
-    t.set(withRepeat(withTiming(1, { duration: 3200, easing: Easing.linear }), -1));
+    level.set(still ? pct : withSpring(pct, { damping: 11, stiffness: 60 }));
+    if (still || pct <= 0 || pct >= 1) return;
+    // A few gentle rolls that slow to a stop.
+    t.set(withTiming(t.get() + 1.4, { duration: 4200, easing: Easing.out(Easing.quad) }));
     return () => cancelAnimation(t);
-  }, [moving, t]);
+  }, [pct, level, still, t]);
   const add = (n: number) => { tap(); slosh.set(withSequence(withTiming(3.2, { duration: 120 }), withTiming(1, { duration: 1400 }))); onAdd(n); };
   const { w, h } = box;
   const wave = useAnimatedProps(() => {

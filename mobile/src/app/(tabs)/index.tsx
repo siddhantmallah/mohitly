@@ -14,12 +14,13 @@ import { Sparkline, WeekBars } from '@/components/Charts';
 import { CountUp } from '@/components/CountUp';
 import { Icon } from '@/components/Icon';
 import { Glyph, GlyphTile } from '@/components/Glyphs';
+import { BadgeTile, QuestCard } from '@/components/QuestCard';
 import { Appear, Fill, PressScale, tap, tick } from '@/components/Motion';
 import { FoodThumb } from '@/components/FoodThumb';
 import { Ring } from '@/components/Ring';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
 import { Card, IconButton, Label, screenPad, T } from '@/components/ui';
-import { accentColor, badges, level, points, stats } from '@/lib/achievements';
+import { accentColor } from '@/lib/achievements';
 import { checkin } from '@/lib/checkin';
 import { bmi, bmiBand } from '@/lib/body';
 import { useNow, useTicker } from '@/lib/healthLabels';
@@ -45,12 +46,6 @@ export default function Today() {
   const insets = useSafeAreaInsets();
   const { state, dispatch } = useStore();
   const now = useNow();
-  const st = stats(state);
-  const list = badges(st);
-  const pts = points(st, list);
-  const lv = level(pts);
-  const amber = isDark() ? '#F2C14E' : '#7A5A00';
-  const amberStrong = isDark() ? '#FFE3A0' : '#3D2D00';
   const backupDue = !state.cloud.account && state.meals.length >= 3 && (!state.backup.lastAt || now - Date.parse(state.backup.lastAt) > 7 * 86400000);
   const { today: health, connected, sync, syncing } = useHealthSync({ auto: true });
   const p = state.profile;
@@ -156,30 +151,19 @@ export default function Today() {
         <ReadinessCard />
       </Appear>
 
+      <Appear index={2}>
+        <QuestCard />
+      </Appear>
+
       <Appear index={2} style={{ flexDirection: 'row', gap: 12 }}>
-        <PressScale onPress={() => router.push('/achievements' as Href)} accessibilityRole="button" accessibilityLabel={`Achievements. Level ${lv.n}, ${lv.name}, ${pts} points`}
-          style={{ flex: 1, backgroundColor: isDark() ? C.card : '#FFE7A8', borderRadius: 20, padding: 14, gap: 8 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Label color={amber}>Level {lv.n}</Label>
-            <Icon name="trophy" size={18} color={amber} />
-          </View>
-          <T w="extrabold" size={18} color={amberStrong}>{lv.name}</T>
-          <View style={{ height: 6, borderRadius: 3, backgroundColor: isDark() ? 'rgba(255,214,102,0.18)' : 'rgba(122,90,0,0.18)', overflow: 'hidden' }}>
-            <View style={{ width: `${lv.progress * 100}%`, height: 6, backgroundColor: amber }} />
-          </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <T w="bold" size={11} color={amber}>{fmt(pts)} pts ·</T>
-            <Glyph name="flame" size={13} color={amber} />
-            <T w="bold" size={11} color={amber}>{st.streak} day{st.streak === 1 ? '' : 's'}</T>
-          </View>
-        </PressScale>
+        <BadgeTile />
         <PressScale onPress={() => router.push('/reports' as Href)} accessibilityRole="button" accessibilityLabel="Reports: week, month and year"
           style={{ flex: 1, backgroundColor: C.card, borderRadius: 20, padding: 14, gap: 8 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <Label>Reports</Label>
             <Glyph name="bars" size={22} />
           </View>
-          <T w="extrabold" size={18}>{list.filter((b) => b.earned).length} badges</T>
+          <T w="extrabold" size={18}>Your trends</T>
           <View style={{ flexDirection: 'row', gap: 4 }}>
             {['W', 'M', 'Y'].map((x) => (
               <View key={x} style={{ flex: 1, height: 22, borderRadius: 8, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' }}>

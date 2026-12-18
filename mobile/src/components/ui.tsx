@@ -3,6 +3,7 @@ import { Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp,
 import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, F, isDark, R, S } from '@/theme/tokens';
+import { shade, Slab } from './Depth';
 import { Fg } from './Fg';
 import { Icon, type IconName } from './Icon';
 import { Fill, PressScale } from './Motion';
@@ -47,14 +48,16 @@ export function IconButton({ name, label, onPress, tone = 'white', size = 44 }: 
 export function Button({ title, onPress, tone = 'ink', disabled, icon, style }: { title: string; onPress?: PressableProps['onPress']; tone?: 'ink' | 'lime' | 'white'; disabled?: boolean; icon?: IconName; style?: StyleProp<ViewStyle> }) {
   const bg = { ink: C.inverse, lime: C.lime, white: C.card }[tone];
   const fg = tone === 'ink' ? '#fff' : tone === 'lime' ? C.onLime : C.ink;
+  // A white button on a white card only needs a faint edge; dark ones a deeper one.
+  const lip = tone === 'white' ? shade(bg, isDark() ? -0.45 : -0.13) : shade(bg, isDark() && tone === 'ink' ? -0.45 : -0.3);
   return (
-    <PressScale haptic={false} scaleTo={0.94} accessibilityRole="button" accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress}
-      style={[styles.button, { backgroundColor: bg, opacity: disabled ? 0.4 : 1 }, style]}>
+    <Slab color={bg} lip={lip} radius={26} depth={5} accessibilityRole="button" accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress}
+      style={[{ opacity: disabled ? 0.4 : 1 }, style]} faceStyle={styles.button}>
       <T w="extrabold" size={15} color={fg}>{title}</T>
       {icon && (
         <View style={[styles.buttonIcon, { backgroundColor: C.lime }]}><Icon name={icon} size={16} color={C.onLime} /></View>
       )}
-    </PressScale>
+    </Slab>
   );
 }
 

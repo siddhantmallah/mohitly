@@ -124,7 +124,7 @@ type Action =
   | { type: 'merge'; diary: Partial<Diary> }
   | { type: 'signedOut' }
   | { type: 'mealPhoto'; id: string; uri: string }
-  | { type: 'bandChanged'; id: DeviceId; ignored: string[] }
+  | { type: 'bandChanged'; id: DeviceId; ignored: string[]; preferred?: string }
   | { type: 'bandDisconnected'; id: DeviceId; forget: boolean };
 
 /** Days older than this keep their totals but not the minute-by-minute heart rate, to keep the diary small. */
@@ -196,10 +196,12 @@ function reducer(s: State, a: Action): State {
       const from = dayKeyAgo(6);
       const health = Object.fromEntries(Object.entries(s.health).filter(([k]) => k < from));
       const sleep = Object.fromEntries(Object.entries(s.sleep).filter(([k, n]) => k < from || n.source !== 'band'));
-      return { ...s, health, sleep, devices: { ...s.devices, [a.id]: { ...s.devices[a.id], connected: true, ignored: a.ignored } } };
+      return { ...s, health, sleep, devices: { ...s.devices, [a.id]: { ...s.devices[a.id], connected: true, ignored: a.ignored, preferred: a.preferred } } };
     }
     case 'bandDisconnected': {
-      const devices = { ...s.devices, [a.id]: { connected: false } };
+      // Which watch the user wears is kept, so connecting again doesn't bring back the old one.
+      const was = s.devices[a.id];
+      const devices = { ...s.devices, [a.id]: { connected: false, ignored: was?.ignored, preferred: was?.preferred } };
       if (!a.forget) return { ...s, devices };
       return { ...s, devices, health: {}, sleep: Object.fromEntries(Object.entries(s.sleep).filter(([, n]) => n.source === 'manual')) };
     }

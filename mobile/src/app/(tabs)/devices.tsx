@@ -11,7 +11,7 @@ import { TAB_BAR_SPACE } from '@/components/TabBar';
 import { Button, Card, Label, Row, screenPad, ScreenTitle, SectionHeader, T } from '@/components/ui';
 import { WatchSheet } from '@/components/WatchSheet';
 import { BANDS } from '@/data/bands';
-import { APPS, appName, clock, DEVICE_TYPE, deviceOf, deviceTitle, timeAgo, TYPE_LABEL, wearableSource } from '@/lib/healthLabels';
+import { APPS, appName, bandById, clock, DEVICE_TYPE, deviceOf, deviceTitle, timeAgo, TYPE_LABEL, wearableSource } from '@/lib/healthLabels';
 import { fmt, todayKey } from '@/lib/nutrition';
 import { useNavScroll } from '@/lib/navScroll';
 import { useStore } from '@/lib/store';
@@ -37,9 +37,15 @@ export default function Devices() {
   const [changing, setChanging] = useState(false);
   const list = useAnimatedRef<Animated.ScrollView>();
   const brandsY = useRef(0);
-  const toBrands = () => { const y = brandsY.current - insets.top - 12; runOnUI(() => { scrollTo(list, 0, y, true); })(); };
+  const toBrands = (brand?: string) => {
+    if (brand) setOpen(brand);
+    const y = brandsY.current - insets.top - 12;
+    runOnUI(() => { scrollTo(list, 0, y, true); })();
+  };
   const sources = device?.sources ?? [];
   const band = wearableSource(device);
+  const wanted = bandById(device?.preferred);
+  const off = (device?.ignored ?? []).map(appName);
   const today = state.health[todayKey()];
   const week = Array.from({ length: 7 }, (_, i) => {
     const d = new Date(); d.setDate(d.getDate() - (6 - i));
@@ -65,9 +71,10 @@ export default function Devices() {
                 <Icon name="watch" color={C.onLime} size={26} />
               </View>
               <View style={{ flex: 1 }}>
-                <T w="extrabold" size={18} color="#fff">{connected ? 'No watch data yet' : 'Connect your band'}</T>
+                <T w="extrabold" size={18} color="#fff">{connected ? (wanted ? `Waiting for your ${wanted.name} watch` : 'No watch data yet') : 'Connect your band'}</T>
                 <T size={12} color="#C9CDD2" style={{ lineHeight: 17 }}>
                   {unavailable ? 'Band data needs the installed Mohitly app on Android or iPhone.'
+                    : connected && wanted ? `Nothing from ${wanted.name} has reached ${platform.label} yet.${off.length ? ` ${off.join(', ')} is switched off, so it won’t come back.` : ''} The steps for ${wanted.name} are below.`
                     : connected ? `${platform.label} is linked, but no watch app has sent data in the last 7 days. Follow the steps for your brand below.`
                     : `Mohitly reads your band through ${platform.label}.`}
                 </T>

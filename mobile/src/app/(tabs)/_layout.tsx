@@ -1,10 +1,10 @@
 import { Redirect, type Href } from 'expo-router';
 import { Tabs } from 'expo-router/js-tabs';
-import { BlurTargetView } from 'expo-blur';
 import { useEffect, useRef, type ComponentRef } from 'react';
 import { AppState, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Celebration } from '@/components/Celebration';
+import { GlassStage } from '@/components/Glass';
 import { TabBar } from '@/components/TabBar';
 import { Tour } from '@/components/Tour';
 import { useProCheck } from '@/lib/billing';
@@ -32,14 +32,15 @@ export default function TabsLayout() {
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
       {/* The screens are the blur source for the glass tab bar, which sits outside them. */}
-      <BlurTargetView ref={blurTarget} style={{ flex: 1, backgroundColor: C.bg }}>
-        <Tabs screenOptions={{ headerShown: false, animation: 'shift', sceneStyle: { backgroundColor: C.bg } }} tabBar={() => null}>
+      <GlassStage ref={blurTarget} style={{ flex: 1, backgroundColor: C.bg }}>
+        {/* Hidden tabs are frozen: a change on one screen no longer redraws all four. */}
+        <Tabs screenOptions={{ headerShown: false, animation: 'shift', freezeOnBlur: true, sceneStyle: { backgroundColor: C.bg } }} tabBar={() => null}>
           <Tabs.Screen name="index" />
           <Tabs.Screen name="diary" />
           <Tabs.Screen name="records" />
           <Tabs.Screen name="devices" />
         </Tabs>
-      </BlurTargetView>
+      </GlassStage>
       <TabBar blurTarget={blurTarget} />
       {/* Keeps scrolled content from running under the status bar. */}
       <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top, backgroundColor: `${C.bg}F0` }} />

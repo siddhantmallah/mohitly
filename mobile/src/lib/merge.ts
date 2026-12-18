@@ -16,6 +16,18 @@ export const isEmpty = (s: Pick<AppState, 'meals' | 'vitals' | 'labs' | 'profile
 
 /** Both diaries together. Entries are matched by id; the same entry on both sides keeps this phone's
  *  version, and anything deleted on either side stays deleted. */
+/** This phone's connections stay its own, but which watch the person wears comes along from the copy
+ *  when this phone hasn't been told yet (after reinstalling, say). */
+function watchChoices(mine: AppState['devices'], other: Partial<Diary>['devices']): AppState['devices'] {
+  const out = { ...mine };
+  for (const [id, o] of Object.entries(other ?? {}) as [keyof AppState['devices'], AppState['devices'][keyof AppState['devices']]][]) {
+    const m = out[id];
+    if (!o || m?.ignored || m?.preferred || (!o.ignored?.length && !o.preferred)) continue;
+    out[id] = { ...(m ?? { connected: false }), ignored: o.ignored, preferred: o.preferred };
+  }
+  return out;
+}
+
 export function mergeDiaries(mine: AppState, other: Partial<Diary>): AppState {
   const gone = [...new Set([...(other.gone ?? []), ...mine.gone])].slice(-3000);
   const dead = new Set(gone);
@@ -43,5 +55,6 @@ export function mergeDiaries(mine: AppState, other: Partial<Diary>): AppState {
     fast: mine.fast ?? other.fast ?? null,
     badgesSeen: [...new Set([...(other.badgesSeen ?? []), ...mine.badgesSeen])],
     onboarded: mine.onboarded || !!other.onboarded,
+    devices: watchChoices(mine.devices, other.devices),
   };
 }
