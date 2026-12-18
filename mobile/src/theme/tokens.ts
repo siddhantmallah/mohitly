@@ -72,11 +72,11 @@ export function pair(tint: string, ink: string): { bg: string; fg: string } {
 export const R = { card: 20, pill: 999, tile: 12, sheet: 28 } as const;
 
 export const F = {
-  regular: 'Manrope_400Regular',
-  medium: 'Manrope_500Medium',
-  semibold: 'Manrope_600SemiBold',
-  bold: 'Manrope_700Bold',
-  extrabold: 'Manrope_800ExtraBold',
+  regular: 'Figtree_400Regular',
+  medium: 'Figtree_500Medium',
+  semibold: 'Figtree_600SemiBold',
+  bold: 'Figtree_700Bold',
+  extrabold: 'Figtree_800ExtraBold',
 } as const;
 
 export const S = { screenX: 18, gap: 12 } as const;

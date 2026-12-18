@@ -152,7 +152,7 @@ export function HeartChart({ samples, resting, width, height = 150, dark = true 
       {grid.map((g) => (
         <G key={g}>
           <Line x1={left} x2={left + pw} y1={Y(g)} y2={Y(g)} stroke={gridC} strokeOpacity={0.08} />
-          <SvgText fontFamily={F.semibold} x={left - 6} y={Y(g) + 3.5} fontSize={9.5} fill={ink} textAnchor="end">{g}</SvgText>
+          <SvgText fontFamily={F.semibold} x={left - 6} y={Y(g) + 3.5} fontSize={10.5} fill={ink} textAnchor="end">{g}</SvgText>
         </G>
       ))}
       <Path d={area} fill={`url(#${id})`} />
@@ -162,15 +162,15 @@ export function HeartChart({ samples, resting, width, height = 150, dark = true 
           {/* The dashed line stops short of its label, so nothing runs through the text. */}
           <Line x1={left + 74} x2={left + pw} y1={Y(resting)} y2={Y(resting)} stroke="#8FC1F0" strokeWidth={1.2} strokeDasharray={[4, 4]} />
           <Rect x={left + 2} y={Y(resting) - 9} width={68} height={18} rx={9} fill={dark ? '#1C2733' : '#E6F0FA'} stroke="#8FC1F0" strokeOpacity={0.5} strokeWidth={1} />
-          <SvgText x={left + 36} y={Y(resting) + 3.5} fontSize={9.5} fontFamily={F.bold} fill="#8FC1F0" textAnchor="middle">{`resting ${resting}`}</SvgText>
+          <SvgText x={left + 36} y={Y(resting) + 3.5} fontSize={10.5} fontFamily={F.bold} fill="#8FC1F0" textAnchor="middle">{`resting ${resting}`}</SvgText>
         </G>
       ) : null}
       <Circle cx={pts[peakI].x} cy={pts[peakI].y} r={3.5} fill="#FF6B4A" stroke={dark ? C.ink : '#fff'} strokeWidth={2} />
-      <SvgText x={Math.min(Math.max(pts[peakI].x, left + 16), left + pw - 16)} y={pts[peakI].y - 8} fontSize={9.5} fontFamily={F.bold} fill="#FF8A65" textAnchor="middle">{`${Math.round(vals[peakI])}`}</SvgText>
+      <SvgText x={Math.min(Math.max(pts[peakI].x, left + 16), left + pw - 16)} y={pts[peakI].y - 8} fontSize={10.5} fontFamily={F.bold} fill="#FF8A65" textAnchor="middle">{`${Math.round(vals[peakI])}`}</SvgText>
       <Circle cx={pts[pts.length - 1].x} cy={pts[pts.length - 1].y} r={7} fill="#fff" fillOpacity={0.18} />
       <Circle cx={pts[pts.length - 1].x} cy={pts[pts.length - 1].y} r={3.5} fill="#fff" />
       {ticks.map((t) => (
-        <SvgText fontFamily={F.semibold} key={t} x={X(t)} y={height - 5} fontSize={9.5} fill={ink} textAnchor="middle">{fmt(t)}</SvgText>
+        <SvgText fontFamily={F.semibold} key={t} x={X(t)} y={height - 5} fontSize={10.5} fill={ink} textAnchor="middle">{fmt(t)}</SvgText>
       ))}
     </Svg>
   );

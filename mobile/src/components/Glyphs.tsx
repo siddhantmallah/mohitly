@@ -189,7 +189,7 @@ export function GlyphTile({ name, size = 40, tint, ink }: { name: GlyphName; siz
   const c = pair(tint, ink);
   return (
     <View style={{ width: size, height: size, borderRadius: size * 0.32, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
-      <Glyph name={name} size={size * 0.58} color={c.fg} />
+      <Glyph name={name} size={size * 0.5} color={c.fg} />
     </View>
   );
 }

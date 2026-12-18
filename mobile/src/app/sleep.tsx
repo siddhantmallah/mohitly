@@ -335,7 +335,7 @@ function Hypnogram({ night, width }: { night: SleepNight; width: number }) {
       {rows.map((r, i) => (
         <G key={r}>
           <Rect x={gutter} y={top + i * rh + 1} width={plotW} height={rh - 2} rx={6} fill="#ffffff" fillOpacity={i % 2 ? 0.025 : 0.05} />
-          <SvgText x={0} y={cy(i) + 3.5} fontSize={10} fontFamily={F.bold} fill={STAGE_META[r].color}>{STAGE_META[r].label}</SvgText>
+          <SvgText x={0} y={cy(i) + 3.5} fontSize={11} fontFamily={F.bold} fill={STAGE_META[r].color}>{STAGE_META[r].label}</SvgText>
         </G>
       ))}
       {ticks.map((t) => <Line key={t} x1={x(t)} x2={x(t)} y1={top} y2={top + rows.length * rh} stroke="#ffffff" strokeOpacity={0.08} />)}
@@ -343,9 +343,9 @@ function Hypnogram({ night, width }: { night: SleepNight; width: number }) {
       {segs.map((sg, i) => (
         <Rect key={i} x={sg.x1} y={cy(sg.r) - 8} width={Math.max(2, sg.x2 - sg.x1)} height={16} rx={Math.min(5, (sg.x2 - sg.x1) / 2)} fill={`url(#hg-${rows[sg.r]})`} />
       ))}
-      <SvgText x={gutter} y={h - 4} fontSize={10} fontFamily={F.bold} fill="#fff">{fmtH(a)}</SvgText>
-      {ticks.map((t) => <SvgText fontFamily={F.semibold} key={t} x={x(t)} y={h - 4} fontSize={9.5} fill="#7D87B5" textAnchor="middle">{fmtH(t)}</SvgText>)}
-      <SvgText x={width} y={h - 4} fontSize={10} fontFamily={F.bold} fill="#fff" textAnchor="end">{fmtH(b)}</SvgText>
+      <SvgText x={gutter} y={h - 4} fontSize={11} fontFamily={F.bold} fill="#fff">{fmtH(a)}</SvgText>
+      {ticks.map((t) => <SvgText fontFamily={F.semibold} key={t} x={x(t)} y={h - 4} fontSize={10.5} fill="#7D87B5" textAnchor="middle">{fmtH(t)}</SvgText>)}
+      <SvgText x={width} y={h - 4} fontSize={11} fontFamily={F.bold} fill="#fff" textAnchor="end">{fmtH(b)}</SvgText>
     </Svg>
   );
 }

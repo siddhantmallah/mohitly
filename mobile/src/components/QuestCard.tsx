@@ -92,7 +92,7 @@ function QuestRow({ q }: { q: Quest }) {
   return (
     <View accessible accessibilityLabel={`${q.title}. ${q.done ? 'Done' : progress}. ${q.xp} XP`} style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}>
       <Tile color={tileBg} radius={14} depth={4} style={{ width: 44, height: 46 }}>
-        <Glyph name={q.glyph} size={22} color={isDark() ? bg : '#0F1012'} />
+        <Glyph name={q.glyph} size={20} color={isDark() ? bg : '#0F1012'} />
       </Tile>
       <View style={{ flex: 1, gap: 6 }}>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }}>

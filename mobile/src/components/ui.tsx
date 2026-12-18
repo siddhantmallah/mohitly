@@ -12,10 +12,21 @@ type Weight = keyof typeof F;
 
 export { OnLime, OnSurface, useFg } from './Fg';
 
+/** The type scale. Screens ask for the sizes they always have; small text is drawn larger than asked so
+ *  it holds its own next to icons, and the step shrinks as text grows, so headings stay as they were. */
+export function typeSize(size: number) {
+  if (size <= 9) return 11;
+  if (size < 18) return Math.max(12, size + 1.5 - (size - 10) * 0.14);
+  return size * 1.03;
+}
+
 export function T({ w = 'medium', size = 14, color, style, ...rest }: TextProps & { w?: Weight; size?: number; color?: string }) {
   const fg = useContext(Fg);
   color ??= fg ?? C.ink;
-  return <Text {...rest} style={[{ fontFamily: F[w], fontSize: size, color, letterSpacing: size >= 24 ? -0.6 : 0 }, style]} />;
+  const px = typeSize(size);
+  // A fixed line height set for the old size grows with the text, so lines don't crowd.
+  const lh = (StyleSheet.flatten(style) as TextStyle | undefined)?.lineHeight;
+  return <Text {...rest} style={[{ fontFamily: F[w], fontSize: px, color, letterSpacing: size >= 24 ? -0.7 : size >= 18 ? -0.3 : 0 }, style, lh != null && { lineHeight: lh * (px / size) }]} />;
 }
 
 export function Card({ style, tone = 'white', children }: { style?: StyleProp<ViewStyle>; tone?: 'white' | 'lime' | 'ink' | 'sky'; children: ReactNode }) {

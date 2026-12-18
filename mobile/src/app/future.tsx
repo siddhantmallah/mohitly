@@ -146,11 +146,11 @@ function FutureChart({ f, width }: { f: Future; width: number }) {
       {grid.map((g) => (
         <G key={g}>
           <Line x1={left} x2={left + pw} y1={Y(g)} y2={Y(g)} stroke={C.ink} strokeOpacity={0.08} />
-          <SvgText x={left - 6} y={Y(g) + 3.5} fontSize={9.5} fontFamily={F.semibold} fill={C.muted} textAnchor="end">{Number.isInteger(g) ? g : g.toFixed(1)}</SvgText>
+          <SvgText x={left - 6} y={Y(g) + 3.5} fontSize={10.5} fontFamily={F.semibold} fill={C.muted} textAnchor="end">{Number.isInteger(g) ? g : g.toFixed(1)}</SvgText>
         </G>
       ))}
       {[0, 4, 8, 12].map((w) => (
-        <SvgText key={w} x={X(w)} y={height - 5} fontSize={9.5} fontFamily={F.semibold} fill={C.muted} textAnchor="middle">{w === 0 ? 'Now' : `${w} wk`}</SvgText>
+        <SvgText key={w} x={X(w)} y={height - 5} fontSize={10.5} fontFamily={F.semibold} fill={C.muted} textAnchor="middle">{w === 0 ? 'Now' : `${w} wk`}</SvgText>
       ))}
       {(['plan', 'best', 'current'] as const).map((k) => {
         const path = f[k];

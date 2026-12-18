@@ -21,7 +21,7 @@ import { SIGN_IN } from '@/config';
 import { FOOD_PHOTOS } from '@/data/foodPhotos';
 import { gooPath } from '@/lib/goo';
 import { fmt } from '@/lib/nutrition';
-import { LIGHT_C as C } from '@/theme/tokens';
+import { F, LIGHT_C as C } from '@/theme/tokens';
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 type Page = { title: string; body: string; bg: string; fg: string; sub: string; goo: string; art: (on: boolean) => React.ReactNode };
@@ -80,7 +80,7 @@ export default function Welcome() {
 
       {!last && (
         <Pressable onPress={finish} hitSlop={12} accessibilityRole="button" accessibilityLabel="Skip the introduction" style={{ position: 'absolute', top: insets.top + 8, right: 18, padding: 8 }}>
-          <Animated.Text style={[{ fontFamily: 'Manrope_700Bold', fontSize: 14 }, fg]}>Skip</Animated.Text>
+          <Animated.Text style={[{ fontFamily: F.bold, fontSize: 15 }, fg]}>Skip</Animated.Text>
         </Pressable>
       )}
 
