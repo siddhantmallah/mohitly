@@ -133,9 +133,9 @@ function Macro({ label, v, max, color, delay }: { label: string; v: number; max:
 }
 
 /** Carbs, protein and fat on one lime card. */
-export function MacroCard({ carbs, protein, fat, t }: { carbs: number; protein: number; fat: number; t: { carbsG: number; proteinG: number; fatG: number } }) {
+export function MacroCard({ carbs, protein, fat, t, color = C.lime }: { carbs: number; protein: number; fat: number; t: { carbsG: number; proteinG: number; fatG: number }; color?: string }) {
   return (
-    <View style={{ backgroundColor: C.lime, borderRadius: 20, padding: 16, flexDirection: 'row', gap: 14 }}>
+    <View style={{ backgroundColor: color, borderRadius: 20, padding: 16, flexDirection: 'row', gap: 14 }}>
       <Macro label="Carbs" v={carbs} max={t.carbsG} color={C.carbs} delay={400} />
       <Macro label="Protein" v={protein} max={t.proteinG} color={C.protein} delay={480} />
       <Macro label="Fat" v={fat} max={t.fatG} color={C.fat} delay={560} />

@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import { router, type Href } from 'expo-router';
+import { router, useLocalSearchParams, type Href } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -37,6 +37,10 @@ export default function Diary() {
   const navScroll = useNavScroll();
   const { state } = useStore();
   const [offset, setOffset] = useState(0); // days back from today
+  // Arriving from Today's Food card always shows today, whichever day was open here before.
+  const { today: jump } = useLocalSearchParams<{ today?: string }>();
+  const [seenJump, setSeenJump] = useState(jump);
+  if (jump !== seenJump) { setSeenJump(jump); setOffset(0); }
   // The same budget Today shows: the plan for the day plus what a watch says was burned beyond it.
   const target = (k: string) => bankDay(state, k).target + extraBurn(state.profile, state.health[k]?.activeKcal);
 
@@ -188,7 +192,7 @@ function MealCard({ meal, entries, target, date }: { meal: (typeof MEALS)[number
           <T w="bold" size={11} color={C.muted}>Your usual: tap to log</T>
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8 }}>
             {usual.map((u) => (
-              <PressScale key={u.name} onPress={() => logUsual(u.items)} accessibilityRole="button" accessibilityLabel={`Log ${u.name} for ${meal.type.toLowerCase()}`}
+              <PressScale key={u.name} haptic={false} onPress={() => logUsual(u.items)} accessibilityRole="button" accessibilityLabel={`Log ${u.name} for ${meal.type.toLowerCase()}`}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: 240, backgroundColor: C.bg, borderRadius: 16, paddingHorizontal: 12, paddingVertical: 8 }}>
                 <FoodThumb name={u.items[0].name} size={28} radius={9} />
                 <View style={{ flexShrink: 1 }}>

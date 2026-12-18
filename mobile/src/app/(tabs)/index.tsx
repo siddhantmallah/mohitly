@@ -20,7 +20,7 @@ import { FoodThumb } from '@/components/FoodThumb';
 import { Ring } from '@/components/Ring';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
 import { Card, Label, T } from '@/components/ui';
-import { stats } from '@/lib/achievements';
+import { accentColor, stats } from '@/lib/achievements';
 import { checkin } from '@/lib/checkin';
 import { bmi, bmiBand } from '@/lib/body';
 import { useNow, useTicker } from '@/lib/healthLabels';
@@ -120,12 +120,12 @@ export default function Today() {
             </T>
           )}
           <View style={{ flexDirection: 'row', gap: 12, paddingHorizontal: 20, marginTop: 20 }}>
-            <FoodCard kcal={eaten.kcal} dish={latest?.items[0]?.name} uri={latest?.photoUri} onPress={() => router.navigate('/diary')} />
+            <FoodCard kcal={eaten.kcal} dish={latest?.items[0]?.name} uri={latest?.photoUri} onPress={() => router.navigate({ pathname: '/diary', params: { today: String(Date.now()) } })} />
             <WaterCard ml={water} goalMl={p.waterGoalMl} onAdd={() => { tick(); dispatch({ type: 'water', date: key, deltaMl: GLASS_ML }); }}
               onRemove={() => { tick(); dispatch({ type: 'water', date: key, deltaMl: -GLASS_ML }); }} />
           </View>
           <View style={{ paddingHorizontal: 20, marginTop: 12, gap: 12 }}>
-            <MacroCard carbs={eaten.carbsG} protein={eaten.proteinG} fat={eaten.fatG} t={t} />
+            <MacroCard carbs={eaten.carbsG} protein={eaten.proteinG} fat={eaten.fatG} t={t} color={accentColor(state.accent)} />
             {(bank.cut > 0 || bank.treat > 0) && (
               <PressScale onPress={() => router.push('/bank' as Href)} accessibilityRole="button"
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: C.groundCard, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12 }}>
@@ -315,12 +315,12 @@ function NextMealCard({ day, left, proteinLeft, tip }: { day: number; left: numb
         </View>
       </View>
       <View style={{ flexDirection: 'row', gap: 8 }}>
-        <PressScale onPress={log} accessibilityRole="button" accessibilityLabel={`Log ${o.name} for ${next.type.toLowerCase()}`}
+        <PressScale haptic={false} onPress={log} accessibilityRole="button" accessibilityLabel={`Log ${o.name} for ${next.type.toLowerCase()}`}
           style={{ flex: 1, height: 44, borderRadius: 22, backgroundColor: C.inverse, alignItems: 'center', justifyContent: 'center' }}>
           <T w="extrabold" size={13} color="#fff">Log this</T>
         </PressScale>
         {next.options.length > 1 && (
-          <PressScale onPress={() => { tick(); setPick((n) => n + 1); }} accessibilityRole="button"
+          <PressScale haptic={false} onPress={() => { tick(); setPick((n) => n + 1); }} accessibilityRole="button"
             style={{ flex: 1, height: 44, borderRadius: 22, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' }}>
             <T w="extrabold" size={13}>Something else</T>
           </PressScale>

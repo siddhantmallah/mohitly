@@ -54,6 +54,7 @@ export function mergeDiaries(mine: AppState, other: Partial<Diary>): AppState {
     bank: { on: mine.bank.on || !!other.bank?.on, events: byId(mine.bank.events, other.bank?.events).sort((a, b) => a.date.localeCompare(b.date)) },
     fast: mine.fast ?? other.fast ?? null,
     badgesSeen: [...new Set([...(other.badgesSeen ?? []), ...mine.badgesSeen])],
+    goalLog: mine.goalLog?.length ? mine.goalLog : other.goalLog ?? [],
     onboarded: mine.onboarded || !!other.onboarded,
     devices: watchChoices(mine.devices, other.devices),
   };

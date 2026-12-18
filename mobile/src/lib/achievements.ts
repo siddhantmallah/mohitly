@@ -3,7 +3,7 @@ import type { GlyphName } from '@/components/Glyphs';
 import type { AppState } from './store';
 import { analyze } from './sleep';
 import { computeTargets, sumMeals, todayKey } from './nutrition';
-import { progress } from './quests';
+import { goalsOn, progress } from './quests';
 import type { MealEntry } from './types';
 
 const dayBefore = (k: string) => { const d = new Date(`${k}T12:00:00`); d.setDate(d.getDate() - 1); return todayKey(d); };
@@ -57,8 +57,8 @@ function work(s: AppState) {
     perfectDays: pr.perfectDays,
     bestStreak: bestStreak(s.meals),
     onTarget: dayTotals.filter((d) => d.kcal >= t.kcal * 0.85 && d.kcal <= t.kcal * 1.1).length,
-    proteinDays: dayTotals.filter((d) => d.proteinG >= t.proteinG).length,
-    waterDays: Object.values(s.waterMl).filter((ml) => ml >= s.profile.waterGoalMl).length,
+    proteinDays: dayTotals.filter((d) => d.proteinG >= goalsOn(s, d.date).proteinG).length,
+    waterDays: Object.entries(s.waterMl).filter(([date, ml]) => ml >= goalsOn(s, date).waterGoalMl).length,
     stepDays8k: health.filter((h) => (h.steps ?? 0) >= 8000).length,
     stepDays10k: health.filter((h) => (h.steps ?? 0) >= 10000).length,
     sleepNights: Object.values(s.sleep).filter((n) => analyze(n, []).asleep >= 420).length,

@@ -5,7 +5,7 @@ import { goalFor } from './body';
 import { diaryOf, mergeDiaries, type Diary } from './merge';
 import { DEFAULT_REMINDERS, type ReminderPrefs } from './reminders';
 import { loadState, saveState, setAside } from './storage';
-import { todayKey } from './nutrition';
+import { computeTargets, todayKey } from './nutrition';
 import type { DeviceId, DeviceState, HealthSnapshot, LabReport, MealEntry, Profile, SleepNight, VitalEntry } from './types';
 
 type State = {
@@ -22,6 +22,8 @@ type State = {
   backup: { dirUri?: string; lastAt?: string; auto: boolean };
   /** Badges the user has already been shown, so each one is celebrated once. */
   badgesSeen: string[];
+  /** The water and protein goals over time, so a past day is judged by the goal it had. Empty until a goal first changes. */
+  goalLog: { from: string; waterGoalMl: number; proteinG: number }[];
   /** Colour picked from the rewards unlocked by levelling up. */
   accent: string;
   /** Nights of sleep by the date of the morning they ended. */
@@ -71,6 +73,7 @@ const initial: State = {
   onboarded: false,
   backup: { auto: true },
   badgesSeen: [],
+  goalLog: [],
   accent: 'lime',
   sleep: {},
   appUse: [],
@@ -155,7 +158,14 @@ function reducer(s: State, a: Action): State {
       const vitals = changed
         ? [...s.vitals, { id: newId(), type: 'weight' as const, value: a.profile.weightKg, at: new Date().toISOString(), source: 'Profile' }]
         : s.vitals;
-      return { ...s, profile: a.profile, vitals };
+      // When the water or protein goal changes, note the old goal for the days before today and the
+      // new one from today on, so quests and badges for past days don't change after the fact.
+      const was = { waterGoalMl: s.profile.waterGoalMl, proteinG: computeTargets(s.profile).proteinG };
+      const now = { waterGoalMl: a.profile.waterGoalMl, proteinG: computeTargets(a.profile).proteinG };
+      const moved = was.waterGoalMl !== now.waterGoalMl || Math.round(was.proteinG) !== Math.round(now.proteinG);
+      const log = s.goalLog ?? [];
+      const goalLog = !moved ? log : [...(log.length ? log : [{ from: '', ...was }]).filter((g) => g.from !== todayKey()), { from: todayKey(), ...now }];
+      return { ...s, profile: a.profile, vitals, goalLog };
     }
     case 'addMeal': return { ...s, meals: [...s.meals, a.meal] };
     case 'updateMeal': return { ...s, meals: s.meals.map((m) => (m.id === a.meal.id ? a.meal : m)) };

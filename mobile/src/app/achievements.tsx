@@ -84,7 +84,7 @@ export default function Achievements() {
               <Icon name="gift" size={18} />
               <T w="extrabold" size={15} style={{ flex: 1 }}>Rewards: card colours</T>
             </View>
-            <T size={12} color={C.muted}>Each level unlocks a new colour for the main card on Today.</T>
+            <T size={12} color={C.muted}>Each level unlocks a new colour for the carbs, protein and fat card on Today.</T>
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
               {REWARDS.map((r) => {
                 const unlocked = lv.n >= r.level;

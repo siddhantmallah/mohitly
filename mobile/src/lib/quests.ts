@@ -27,11 +27,19 @@ function mealsByDay(meals: MealEntry[]) {
 /** A steady number for a date, so the same day always gets the same quests. */
 const seed = (k: string) => [...k].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
 
-type QuestData = Pick<AppState, 'meals' | 'waterMl' | 'health' | 'profile' | 'devices'>;
+type QuestData = Pick<AppState, 'meals' | 'waterMl' | 'health' | 'profile' | 'devices'> & Partial<Pick<AppState, 'goalLog'>>;
+
+/** The water and protein goals a day had: the last noted goal that started on or before it, or
+ *  today's goals when none has ever changed. */
+export function goalsOn(s: Pick<AppState, 'profile'> & Partial<Pick<AppState, 'goalLog'>>, date: string) {
+  let hit: { waterGoalMl: number; proteinG: number } | undefined;
+  for (const g of s.goalLog ?? []) if (g.from <= date) hit = g;
+  return hit ?? { waterGoalMl: s.profile.waterGoalMl, proteinG: computeTargets(s.profile).proteinG };
+}
 
 export function questsFor(s: QuestData, date = todayKey()): Quest[] {
   const meals = mealsByDay(s.meals).get(date) ?? [];
-  const t = computeTargets(s.profile);
+  const t = goalsOn(s, date);
   const eaten = sumMeals(meals);
   const water = s.waterMl[date] ?? 0;
   const steps = s.health[date]?.steps;
@@ -53,7 +61,7 @@ export function questsFor(s: QuestData, date = todayKey()): Quest[] {
   // 3. Water, or steps on days with a watch.
   const body = band && (n >> 2) % 2
     ? q('steps', `Walk ${STEPS.toLocaleString('en-IN')} steps`, 'steps', 15, steps ?? 0, STEPS, 'steps')
-    : q('water', `Drink ${(s.profile.waterGoalMl / 1000).toString().replace(/\.0$/, '')} L water`, 'drop', 10, water, s.profile.waterGoalMl, 'ml');
+    : q('water', `Drink ${(t.waterGoalMl / 1000).toString().replace(/\.0$/, '')} L water`, 'drop', 10, water, t.waterGoalMl, 'ml');
   return [one, food, body];
 }
 
@@ -70,11 +78,12 @@ export type Progress = { xp: number; perfectDays: number; streak: number; shield
 
 const progressCache = new WeakMap<object, Progress>();
 const lastDay = new WeakMap<Progress, string>();
+const NO_LOG: object = [];
 
 /** Every day from the first meal to today, scored once per diary. A missed day uses a shield if there
  *  is one; today never breaks the streak, since the day isn't over. */
 export function progress(s: QuestData, today = todayKey()): Progress {
-  const keys = [s.meals, s.waterMl, s.health, s.profile, s.devices] as object[];
+  const keys = [s.meals, s.waterMl, s.health, s.profile, s.devices, s.goalLog ?? NO_LOG] as object[];
   const hit = progressCache.get(s.meals);
   if (hit && keys.every((k) => progressCache.get(k) === hit) && lastDay.get(hit) === today) return hit;
   const days = mealsByDay(s.meals);
