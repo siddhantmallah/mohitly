@@ -252,6 +252,8 @@ needs a higher code. Download about 127 MB, 64-bit ARM phones only, Android 8 an
   unless Expo is given this one.
 - Uploaded on 17 December 2026 to **internal testing**, with the owner as the only tester. Join link, for listed testers only:
   https://play.google.com/apps/internaltest/4700922550170783566
+- Version 1.5.0 (code 10500, `release/mohitly-1.5.0-10500.aab`) replaced it on **internal testing** on 18 December 2026: the new
+  look, the speed fixes, the live dial and the new icon. Still the owner as the only tester.
 - Google made the app signing keys. Each SHA-1 needs its own Android client in Google Cloud ([accounts.md](accounts.md)), or sign-in
   fails in the copy from Play. Added on 17 December 2026; the owner reports that sign-in works in the Play copy.
 - The upload added a page to the health form, answered above.
