@@ -28,7 +28,9 @@ Website: https://siddhantmallah.github.io/mohitly/
    **Allow from this source**, then go back and tap **Install**.
 3. If Google Play Protect says the app is unknown, tap **More details** and then **Install anyway**.
 
-Already have Mohitly? Install the new file over it the same way. Your diary, records and settings are kept.
+**Updating from 1.2.2 or older?** Android will refuse to install 1.5.0 over it, because the app is now signed with a new key.
+Uninstall the old Mohitly first, then install the new file. Uninstalling erases the diary kept on the phone, so note down
+anything you want to keep. From 1.5.0 on, new versions install over the old one and your diary, records and settings are kept.
 
 Needs Android 8 or later on a 64-bit phone (almost every phone from 2018 on). There is no iPhone version yet.
 

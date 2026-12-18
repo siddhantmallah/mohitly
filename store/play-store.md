@@ -254,6 +254,9 @@ needs a higher code. Download about 127 MB, 64-bit ARM phones only, Android 8 an
   https://play.google.com/apps/internaltest/4700922550170783566
 - Version 1.5.0 (code 10500, `release/mohitly-1.5.0-10500.aab`) replaced it on **internal testing** on 18 December 2026: the new
   look, the speed fixes, the live dial and the new icon. Still the owner as the only tester.
+- The **GitHub download** (`Mohitly.apk`, release v1.5.0, 18 December 2026) is now also built on this PC and signed with the upload
+  key, 64-bit ARM only. Up to 1.2.2 it was built and signed by Expo, so 1.2.2 can't be updated in place: it must be uninstalled first.
+  Keep signing the GitHub APK with the upload key from now on, or the same break happens again.
 - Google made the app signing keys. Each SHA-1 needs its own Android client in Google Cloud ([accounts.md](accounts.md)), or sign-in
   fails in the copy from Play. Added on 17 December 2026; the owner reports that sign-in works in the Play copy.
 - The upload added a page to the health form, answered above.
