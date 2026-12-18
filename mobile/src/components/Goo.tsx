@@ -16,7 +16,7 @@ export function Goo({ width, height, drops, color, cycle = 16000, reach = 1.55, 
   const still = useReducedMotion();
   const t = useSharedValue(0);
   useEffect(() => {
-    if (!still) t.set(withRepeat(withTiming(1, { duration: cycle, easing: Easing.linear }), -1, false));
+    if (!still) t.set(withRepeat(withTiming(1, { duration: cycle, easing: Easing.linear }), 3, false));
   }, [t, cycle, still]);
   // Plain numbers only: this list is copied to the UI thread.
   const flat = drops.flatMap((o) => [o.x, o.y, o.r, o.dx ?? 0, o.dy ?? 0, o.turns ?? 1, o.phase ?? 0]);

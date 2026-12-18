@@ -105,8 +105,8 @@ function Liquid({ x, width, height, index, color }: { x: SharedValue<number>; wi
   const grow = useSharedValue(still ? 1 : 0);
   useEffect(() => {
     if (still) return;
-    t.set(withRepeat(withTiming(1, { duration: 7000, easing: Easing.linear }), -1));
-    grow.set(withDelay(80, withSpring(1, { damping: 11, stiffness: 70 })));
+    t.set(withRepeat(withTiming(1, { duration: 7000, easing: Easing.linear }), 2));
+    grow.set(withDelay(80, withSpring(1, { mass: 1, damping: 11, stiffness: 70 })));
   }, [t, grow, still]);
   const n = SHAPES.length / PAGES.length, pages = PAGES.length;
   const size = Math.min(width, height);
@@ -180,7 +180,7 @@ function Pop({ on, delay = 0, style, from = 0.2, children }: { on: boolean; dela
 function Bob({ delay = 0, range = 7, children }: { delay?: number; range?: number; children: React.ReactNode }) {
   const still = useReducedMotion();
   const v = useSharedValue(0);
-  useEffect(() => { if (!still) v.set(withDelay(delay, withRepeat(withTiming(1, { duration: 2300, easing: Easing.inOut(Easing.sin) }), -1, true))); }, [v, delay, still]);
+  useEffect(() => { if (!still) v.set(withDelay(delay, withRepeat(withTiming(1, { duration: 2300, easing: Easing.inOut(Easing.sin) }), 4, true))); }, [v, delay, still]);
   const a = useAnimatedStyle(() => ({ transform: [{ translateY: (v.value - 0.5) * range * 2 }, { rotate: `${(v.value - 0.5) * 4}deg` }] }));
   return <Animated.View style={a}>{children}</Animated.View>;
 }
@@ -210,7 +210,7 @@ function Tag({ label, dark }: { label: string; dark?: boolean }) {
 
 function SnapArt({ on }: { on: boolean }) {
   const scan = useSharedValue(0);
-  useEffect(() => { scan.set(on ? withDelay(350, withRepeat(withSequence(withTiming(1, { duration: 1500, easing: Easing.inOut(Easing.quad) }), withTiming(0, { duration: 1500, easing: Easing.inOut(Easing.quad) })), -1)) : 0); }, [scan, on]);
+  useEffect(() => { scan.set(on ? withDelay(350, withRepeat(withSequence(withTiming(1, { duration: 1500, easing: Easing.inOut(Easing.quad) }), withTiming(0, { duration: 1500, easing: Easing.inOut(Easing.quad) })), 2)) : 0); }, [scan, on]);
   const line = useAnimatedStyle(() => ({ transform: [{ translateY: scan.value * 206 }] }));
   const corner = { position: 'absolute' as const, width: 34, height: 34, borderColor: '#fff' };
   return (

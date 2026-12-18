@@ -85,7 +85,7 @@ export default function Setup() {
 
 function Bounce({ children }: { children: React.ReactNode }) {
   const v = useSharedValue(0);
-  useEffect(() => { v.set(withDelay(120, withSpring(1, { damping: 8, stiffness: 140 }))); }, [v]);
+  useEffect(() => { v.set(withDelay(120, withSpring(1, { mass: 1, damping: 8, stiffness: 140 }))); }, [v]);
   const a = useAnimatedStyle(() => ({ transform: [{ scale: 0.5 + v.value * 0.5 }, { rotate: `${(1 - v.value) * -14}deg` }] }));
   return <Animated.View style={[{ alignSelf: 'flex-start' }, a]}>{children}</Animated.View>;
 }

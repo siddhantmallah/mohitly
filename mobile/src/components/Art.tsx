@@ -6,11 +6,11 @@ import Svg, { Circle, Defs, G, LinearGradient, Path, Stop } from 'react-native-s
 import { C } from '@/theme/tokens';
 import { Glyph, type GlyphName } from './Glyphs';
 
-/** 0 → 1 → 0 forever, eased. */
+/** 0 → 1 → 0 twice, eased, then still: art moves as it arrives, not forever. */
 function useLoop(duration: number, delay = 0) {
   const v = useSharedValue(0);
   useEffect(() => {
-    v.set(withDelay(delay, withRepeat(withTiming(1, { duration, easing: Easing.inOut(Easing.sin) }), -1, true)));
+    v.set(withDelay(delay, withRepeat(withTiming(1, { duration, easing: Easing.inOut(Easing.sin) }), 4, true)));
   }, [v, duration, delay]);
   return v;
 }
@@ -19,7 +19,7 @@ function useLoop(duration: number, delay = 0) {
 export function TrashArt({ size = 120 }: { size?: number }) {
   const t = useSharedValue(0);
   useEffect(() => {
-    t.set(withRepeat(withSequence(withTiming(1, { duration: 420, easing: Easing.out(Easing.cubic) }), withDelay(900, withTiming(0, { duration: 380 })), withTiming(0, { duration: 700 })), -1, false));
+    t.set(withRepeat(withSequence(withTiming(1, { duration: 420, easing: Easing.out(Easing.cubic) }), withDelay(900, withTiming(0, { duration: 380 })), withTiming(0, { duration: 700 })), 2, false));
   }, [t]);
   const lid = useAnimatedStyle(() => ({ transform: [{ translateY: -10 * t.value }, { rotate: `${-16 * t.value}deg` }] }));
   return (

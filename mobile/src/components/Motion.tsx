@@ -14,19 +14,19 @@ export function Appear({ index = 0, children, style }: { index?: number; childre
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-/** A pressable that squashes like jelly: it spreads sideways as it is pushed down and wobbles back. */
+/** A pressable that gives a little under your finger and settles back without wobbling. */
 export function PressScale({ style, children, haptic = true, scaleTo = 0.97, onPress, ...rest }: Omit<PressableProps, 'style' | 'children'> & {
   style?: StyleProp<ViewStyle>; children: React.ReactNode; haptic?: boolean; scaleTo?: number;
 }) {
   const still = useReducedMotion();
   const p = useSharedValue(0); // 0 at rest, 1 fully pressed
   const give = 1 - Math.max(scaleTo, 0.9);
-  const anim = useAnimatedStyle(() => ({ transform: [{ scaleX: 1 - give * 0.5 * p.value }, { scaleY: 1 - give * 1.25 * p.value }] }));
+  const anim = useAnimatedStyle(() => ({ transform: [{ scale: 1 - give * p.value }] }));
   return (
     <AnimatedPressable
       {...rest}
-      onPressIn={(e) => { p.set(withTiming(1, { duration: 90 })); rest.onPressIn?.(e); }}
-      onPressOut={(e) => { p.set(still ? withTiming(0, { duration: 120 }) : withSpring(0, { damping: 9, stiffness: 320, mass: 0.7 })); rest.onPressOut?.(e); }}
+      onPressIn={(e) => { p.set(withTiming(1, { duration: 70 })); rest.onPressIn?.(e); }}
+      onPressOut={(e) => { p.set(still ? withTiming(0, { duration: 120 }) : withSpring(0, { damping: 20, stiffness: 380, mass: 0.6 })); rest.onPressOut?.(e); }}
       onPress={(e) => { if (haptic) tap(); onPress?.(e); }}
       style={[style, anim]}>
       {children}

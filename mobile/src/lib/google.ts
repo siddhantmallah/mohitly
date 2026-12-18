@@ -47,6 +47,8 @@ export async function signIn(): Promise<Account | null> {
     const code = (e as { code?: string }).code;
     if (code === lib!.statusCodes.IN_PROGRESS) return null;
     if (code === lib!.statusCodes.PLAY_SERVICES_NOT_AVAILABLE) throw new CloudError('other', 'This phone has no Google Play services, so Google sign-in is not available.');
+    // Code 10: Google does not know this copy of the app (its package name and signing key are not registered).
+    if (code === '10' || /DEVELOPER_ERROR/.test(String(e))) throw new CloudError('other', 'Google sign-in is not set up for this copy of Mohitly yet.');
     throw isOffline(e) ? new CloudError('offline', 'No internet connection.') : new CloudError('other', 'Google sign-in did not work. Please try again.');
   }
 }

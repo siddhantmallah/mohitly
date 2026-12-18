@@ -14,7 +14,7 @@ import { FoodThumb, photoKey } from '@/components/FoodThumb';
 import { MealIcon } from '@/components/Glyphs';
 import { FOOD_PHOTOS } from '@/data/foodPhotos';
 import { ConfirmSheet, type Impact } from '@/components/ConfirmSheet';
-import { streak } from '@/lib/achievements';
+import { progress } from '@/lib/quests';
 import { deletePhoto } from '@/lib/backup';
 import { computeTargets, fmt, loggedAt, mealTypeForNow, scaleItem, sumItems, sumMeals, todayKey } from '@/lib/nutrition';
 import { newId, useStore } from '@/lib/store';
@@ -60,8 +60,9 @@ export default function MealDetail() {
   const dayMeals = state.meals.filter((m) => m.date === entry.date);
   const dayKcal = sumMeals(dayMeals).kcal;
   const others = state.meals.filter((m) => m.id !== entry.id);
-  const streakNow = streak(state.meals);
-  const streakAfter = streak(others);
+  // The same streak Today and You show, shields included.
+  const streakNow = progress(state).streak;
+  const streakAfter = progress({ ...state, meals: others }).streak;
   const lastOfDay = dayMeals.length === 1;
   const weekKeys = new Set(Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setDate(d.getDate() - i); return todayKey(d); }));
   const weekAvg = (ms: typeof state.meals) => {

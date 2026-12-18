@@ -105,7 +105,7 @@ export default function Login() {
 function Welcomed({ r, onDone }: { r: SignedIn; onDone: () => void }) {
   const { state } = useStore();
   const v = useSharedValue(0);
-  useEffect(() => { v.set(withSpring(1, { damping: 8, stiffness: 130 })); }, [v]);
+  useEffect(() => { v.set(withSpring(1, { mass: 1, damping: 8, stiffness: 130 })); }, [v]);
   const pop = useAnimatedStyle(() => ({ transform: [{ scale: v.value }] }));
   const days = new Set(state.meals.map((m) => m.date)).size;
   return (
@@ -145,8 +145,8 @@ function PageCard({ p, i }: { p: Page; i: number }) {
   const inn = useSharedValue(still ? 1 : 0), drift = useSharedValue(0);
   useEffect(() => {
     if (still) return;
-    inn.set(withDelay(180 + i * 140, withSpring(1, { damping: 13, stiffness: 90 })));
-    drift.set(withDelay(1200 + i * 500, withRepeat(withTiming(1, { duration: 3200 + i * 400, easing: Easing.inOut(Easing.sin) }), -1, true)));
+    inn.set(withDelay(180 + i * 140, withSpring(1, { mass: 1, damping: 13, stiffness: 90 })));
+    drift.set(withDelay(1200 + i * 500, withRepeat(withTiming(1, { duration: 3200 + i * 400, easing: Easing.inOut(Easing.sin) }), 2, true)));
   }, [still, i, inn, drift]);
   const st = useAnimatedStyle(() => ({
     opacity: inn.value,

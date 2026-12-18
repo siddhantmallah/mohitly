@@ -38,9 +38,9 @@ export function Sheet({ visible, onClose, ref, children }: { visible: boolean; o
     onPanResponderMove: (_, g) => { y.set(g.dy > 0 ? g.dy : g.dy / 6); },
     onPanResponderRelease: (_, g) => {
       if (g.dy > 110 || g.vy > 0.9) latest.current();
-      else y.set(withSpring(0, { damping: 20, stiffness: 240 }));
+      else y.set(withSpring(0, { mass: 1, damping: 20, stiffness: 240 }));
     },
-    onPanResponderTerminate: () => { y.set(withSpring(0, { damping: 20, stiffness: 240 })); },
+    onPanResponderTerminate: () => { y.set(withSpring(0, { mass: 1, damping: 20, stiffness: 240 })); },
   }), [y]);
 
   const sheet = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }] }));

@@ -3,7 +3,6 @@ import { Pressable, StyleSheet, Text, View, type PressableProps, type StyleProp,
 import Animated, { interpolateColor, useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { C, F, isDark, R, S } from '@/theme/tokens';
-import { shade, Slab } from './Depth';
 import { Fg } from './Fg';
 import { Icon, type IconName } from './Icon';
 import { Fill, PressScale } from './Motion';
@@ -12,21 +11,32 @@ type Weight = keyof typeof F;
 
 export { OnLime, OnSurface, useFg } from './Fg';
 
-/** The type scale. Screens ask for the sizes they always have; small text is drawn larger than asked so
- *  it holds its own next to icons, and the step shrinks as text grows, so headings stay as they were. */
+/** The type scale. Screens ask for whatever size they like; it is snapped to a small set of roles
+ *  (caption 13, body 15, headline 17, then 20, 24, 28, 34, 44 and the big display sizes), so text
+ *  sizes stay consistent from screen to screen and nothing is smaller than 12. */
 export function typeSize(size: number) {
-  if (size <= 9) return 11;
-  if (size < 18) return Math.max(12, size + 1.5 - (size - 10) * 0.14);
-  return size * 1.03;
+  if (size <= 10) return 12;
+  if (size <= 12) return 13;
+  if (size <= 14) return 15;
+  if (size <= 18) return 17;
+  if (size <= 21) return 20;
+  if (size <= 25) return 24;
+  if (size <= 30) return 28;
+  if (size <= 38) return 34;
+  if (size <= 50) return 44;
+  return size;
 }
 
 export function T({ w = 'medium', size = 14, color, style, ...rest }: TextProps & { w?: Weight; size?: number; color?: string }) {
   const fg = useContext(Fg);
   color ??= fg ?? C.ink;
   const px = typeSize(size);
+  // ExtraBold is kept for big numbers and titles; smaller text is Bold, so headings stand out.
+  const weight: Weight = w === 'extrabold' && px < 20 ? 'bold' : w;
+  const track = px >= 28 ? -0.8 : px >= 20 ? -0.5 : px >= 17 ? -0.3 : 0;
   // A fixed line height set for the old size grows with the text, so lines don't crowd.
   const lh = (StyleSheet.flatten(style) as TextStyle | undefined)?.lineHeight;
-  return <Text {...rest} style={[{ fontFamily: F[w], fontSize: px, color, letterSpacing: size >= 24 ? -0.7 : size >= 18 ? -0.3 : 0 }, style, lh != null && { lineHeight: lh * (px / size) }]} />;
+  return <Text {...rest} style={[{ fontFamily: F[weight], fontSize: px, color, letterSpacing: track, fontVariant: ['tabular-nums'] }, style, lh != null && { lineHeight: lh * (px / size) }]} />;
 }
 
 export function Card({ style, tone = 'white', children }: { style?: StyleProp<ViewStyle>; tone?: 'white' | 'lime' | 'ink' | 'sky'; children: ReactNode }) {
@@ -57,18 +67,14 @@ export function IconButton({ name, label, onPress, tone = 'white', size = 44 }: 
 }
 
 export function Button({ title, onPress, tone = 'ink', disabled, icon, style }: { title: string; onPress?: PressableProps['onPress']; tone?: 'ink' | 'lime' | 'white'; disabled?: boolean; icon?: IconName; style?: StyleProp<ViewStyle> }) {
-  const bg = { ink: C.inverse, lime: C.lime, white: C.card }[tone];
-  const fg = tone === 'ink' ? '#fff' : tone === 'lime' ? C.onLime : C.ink;
-  // A white button on a white card only needs a faint edge; dark ones a deeper one.
-  const lip = tone === 'white' ? shade(bg, isDark() ? -0.45 : -0.13) : shade(bg, isDark() && tone === 'ink' ? -0.45 : -0.3);
+  const bg = { ink: C.inverse, lime: C.lime, white: C.tile }[tone];
+  const fg = tone === 'ink' ? '#FFFFFF' : tone === 'lime' ? C.onLime : C.inverse;
   return (
-    <Slab color={bg} lip={lip} radius={26} depth={5} accessibilityRole="button" accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress}
-      style={[{ opacity: disabled ? 0.4 : 1 }, style]} faceStyle={styles.button}>
-      <T w="extrabold" size={15} color={fg}>{title}</T>
-      {icon && (
-        <View style={[styles.buttonIcon, { backgroundColor: C.lime }]}><Icon name={icon} size={16} color={C.onLime} /></View>
-      )}
-    </Slab>
+    <PressScale accessibilityRole="button" accessibilityState={{ disabled: !!disabled }} disabled={disabled} onPress={onPress}
+      style={[styles.button, { backgroundColor: bg, opacity: disabled ? 0.4 : 1 }, style]}>
+      <T w="bold" size={16} color={fg}>{title}</T>
+      {icon && <Icon name={icon} size={18} color={fg} />}
+    </PressScale>
   );
 }
 
@@ -120,7 +126,6 @@ const styles = StyleSheet.create({
   card: { borderRadius: R.card, padding: 14 },
   darkEdge: { borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
   button: { height: 52, borderRadius: 26, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 20 },
-  buttonIcon: { width: 28, height: 28, borderRadius: 14, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' },
 });
 
 export const screenPad = { paddingHorizontal: S.screenX, gap: S.gap } as const;

@@ -4,6 +4,8 @@ import { useStore } from './store';
 /** 0 = tab bar open, 1 = tucked into the small pill. Shared by every tab screen and the bar. */
 export const navCollapse = makeMutable(0);
 const target = makeMutable(0);
+/** How far the current tab screen is scrolled, so the strip behind the status bar can fade in. */
+export const pageScroll = makeMutable(0);
 
 const ease = { damping: 20, stiffness: 190, mass: 0.8 };
 
@@ -24,6 +26,7 @@ export function useNavScroll(y?: SharedValue<number>) {
   return useAnimatedScrollHandler((e) => {
     const cur = e.contentOffset.y;
     if (y) y.set(cur);
+    pageScroll.set(cur);
     const d = cur - last.get();
     last.set(cur);
     if (pinned || cur < 60) setNavOpen(true);

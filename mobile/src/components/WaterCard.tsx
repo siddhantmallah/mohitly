@@ -18,7 +18,7 @@ export function WaterCard({ ml, goalMl, glassMl, onAdd }: { ml: number; goalMl: 
   const level = useSharedValue(0), t = useSharedValue(0), slosh = useSharedValue(1);
   const pct = Math.min(1, goalMl ? ml / goalMl : 0);
   useEffect(() => {
-    level.set(still ? pct : withSpring(pct, { damping: 11, stiffness: 60 }));
+    level.set(still ? pct : withSpring(pct, { mass: 1, damping: 11, stiffness: 60 }));
     if (still || pct <= 0 || pct >= 1) return;
     // A few gentle rolls that slow to a stop.
     t.set(withTiming(t.get() + 1.4, { duration: 4200, easing: Easing.out(Easing.quad) }));

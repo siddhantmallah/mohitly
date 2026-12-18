@@ -44,3 +44,4 @@ mobile/LICENSE
 # Signed builds for Google Play
 /release/
 *.aab
+.preview/

@@ -44,7 +44,7 @@ export function Spin({ spin = 0, delay = 0, children, style }: { spin?: number; 
     if (still) return;
     const id = setTimeout(() => {
       a.set(withSequence(withTiming(0, { duration: 0 }), withTiming(360, { duration: 900, easing: Easing.out(Easing.cubic) })));
-      s.set(withSequence(withTiming(1.12, { duration: 420 }), withSpring(1, { damping: 8, stiffness: 160 })));
+      s.set(withSequence(withTiming(1.12, { duration: 420 }), withSpring(1, { mass: 1, damping: 8, stiffness: 160 })));
     }, delay);
     return () => clearTimeout(id);
   }, [spin, delay, still, a, s]);

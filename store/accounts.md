@@ -38,9 +38,12 @@ Menu names are from Google's guides, read on 17 December 2026.
    | Web application | Mohitly web | No addresses. Its client ID goes into `GOOGLE_WEB_CLIENT_ID`. Leave the secret |
    | Android | Mohitly release | Package `com.mohitly.app`, SHA-1 `E2:E1:81:E8:33:E0:A3:52:9D:94:3A:76:4B:EA:31:5C:75:91:2D:43` |
    | Android | Mohitly test | Package `com.mohitly.app`, SHA-1 `5E:8F:16:06:2E:A3:CD:2C:4A:0D:54:78:76:BA:A6:F3:8C:AB:F6:25` |
+   | Android | Mohitly test copy | Package `com.mohitly.app.dev`, SHA-1 `63:9D:22:FC:BB:EF:DC:66:E8:87:1B:6C:68:9B:AF:10:B6:93:CF:97` |
 
    The release SHA-1 is read from the published Mohitly.apk. The test one is the public debug key that local test builds use:
    **delete that client before launch**.
+   "Mohitly test copy" (added 18 Dec 2026) is for the "Mohitly Test" app built on this PC with `dev.sh`: it has its own
+   package name and is signed with the upload key, so neither of the other two Android clients matches it.
 
 Before launch:
 

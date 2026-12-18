@@ -8,8 +8,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import { ActivityIndicator, Platform, Pressable, ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
+import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
+import { FoodThumb } from '@/components/FoodThumb';
 import { Icon } from '@/components/Icon';
-import { Button, Card, Chip, IconButton, Label, Row, T } from '@/components/ui';
+import { Lu } from '@/components/Lucide';
+import { Button, Card, IconButton, Label, Row, T } from '@/components/ui';
 import { analyzeMeal, prepareImage, warmUp, type DishOption, type MealAnalysis, type Per100g } from '@/lib/mealVision';
 import { loggedAt, fmt, fromPer100g, mealTypeForNow, scaleItem, sumItems, todayKey } from '@/lib/nutrition';
 import { newId, useStore } from '@/lib/store';
@@ -198,7 +202,7 @@ function Result({ uri, analysis, mealType, setMealType, date = todayKey(), onRet
   );
   const totals = useMemo(() => sumItems(items), [items]);
 
-  const imgW = Math.min(screenW, 520) - 36;
+  const imgW = Math.min(screenW, 520);
   const scale = imgW / analysis.image.width;
   const imgH = analysis.image.height * scale;
 
@@ -238,47 +242,76 @@ function Result({ uri, analysis, mealType, setMealType, date = todayKey(), onRet
     closeModal();
   };
 
+  const [pastPhoto, setPastPhoto] = useState(false);
+  const MACROS = [
+    { l: 'Carbs', v: totals.carbsG, c: C.carbs },
+    { l: 'Protein', v: totals.proteinG, c: C.protein },
+    { l: 'Fat', v: totals.fatG, c: C.fat },
+  ];
   return (
     <View style={{ flex: 1, backgroundColor: C.bg }}>
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 18, paddingTop: insets.top + 10, paddingBottom: 120, gap: 12, alignSelf: 'center', width: '100%', maxWidth: 520 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <IconButton name="back" label="Retake photo" onPress={onRetake} />
-          <T w="extrabold" size={16}>Snap & Count</T>
-          <View style={{ backgroundColor: C.lime, paddingHorizontal: 10, paddingVertical: 7, borderRadius: 20 }}>
-            <T color={C.onLime} w="extrabold" size={11}>{items.length} {items.length === 1 ? 'item' : 'items'}</T>
-          </View>
-        </View>
-
-        <View style={{ width: imgW, height: imgH, borderRadius: 24, overflow: 'hidden', backgroundColor: '#2B2E33' }}>
+      {/* Light clock over the photo; dark once the light sheet slides under it. */}
+      <StatusBar style={pastPhoto ? 'dark' : 'light'} />
+      <ScrollView scrollEventThrottle={32} onScroll={(e) => { const past = e.nativeEvent.contentOffset.y > Math.max(imgH, 260) - insets.top - 28; if (past !== pastPhoto) setPastPhoto(past); }}
+        contentContainerStyle={{ paddingBottom: 110 + insets.bottom, alignSelf: 'center', width: '100%', maxWidth: 520 }}>
+        <View style={{ width: imgW, height: Math.max(imgH, 260), backgroundColor: '#0B1F18', justifyContent: 'center' }}>
           <Image source={{ uri }} style={{ width: imgW, height: imgH }} contentFit="fill" accessibilityLabel="Your meal photo" />
           {items.map((x, i) => {
             const box = analysis.items[x.boxIdx].box;
+            const top = (Math.max(imgH, 260) - imgH) / 2;
+            const boxTop = top + box.y * scale, boxH = box.height * scale;
+            // Keep the label clear of the clock and the buttons when a box reaches the top of the photo.
+            const clear = insets.top + 62 - boxTop;
+            const labelTop = clear > 8 && clear < boxH - 36 ? clear : 8;
             return (
-              <View key={x.boxIdx} pointerEvents="none" style={{ position: 'absolute', left: box.x * scale, top: box.y * scale, width: box.width * scale, height: box.height * scale, borderWidth: 2, borderColor: i === 0 ? C.orange : C.lime, borderRadius: 12 }}>
-                <View style={{ position: 'absolute', top: 4, left: 4, backgroundColor: 'rgba(15,16,18,.8)', borderRadius: 8, paddingHorizontal: 6, paddingVertical: 3 }}>
-                  <T w="bold" size={10} color="#fff" numberOfLines={1}>{x.name}{x.confidence < 1 ? ` · ${Math.round(x.confidence * 100)}%` : ''}</T>
+              <View key={x.boxIdx} pointerEvents="none" style={{ position: 'absolute', left: box.x * scale, top: top + box.y * scale, width: box.width * scale, height: box.height * scale, borderWidth: 2, borderColor: 'rgba(255,255,255,0.75)', borderRadius: 18 }}>
+                <View style={{ position: 'absolute', top: labelTop, left: 8, flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: '#FFFFFF', borderRadius: 14, paddingHorizontal: 9, paddingVertical: 5, maxWidth: Math.max(90, box.width * scale - 16) }}>
+                  <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: i === 0 ? C.orange : C.inverse }} />
+                  <T w="bold" size={11} color="#10231C" numberOfLines={1}>{x.name}{x.confidence < 1 ? ` · ${Math.round(x.confidence * 100)}%` : ''}</T>
                 </View>
               </View>
             );
           })}
+          <Svg pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, height: insets.top + 90 }}>
+            <Defs>
+              <LinearGradient id="scrim" x1="0" y1="0" x2="0" y2="1">
+                <Stop offset="0" stopColor="#000" stopOpacity={0.55} />
+                <Stop offset="1" stopColor="#000" stopOpacity={0} />
+              </LinearGradient>
+            </Defs>
+            <Rect width="100%" height="100%" fill="url(#scrim)" />
+          </Svg>
+          <View style={{ position: 'absolute', top: insets.top + 8, left: 16, right: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+            <Pressable accessibilityRole="button" accessibilityLabel="Retake photo" onPress={onRetake} hitSlop={6}
+              style={{ width: 42, height: 42, borderRadius: 21, backgroundColor: 'rgba(0,0,0,0.38)', alignItems: 'center', justifyContent: 'center' }}>
+              <Lu name="ChevronLeft" size={22} color="#FFFFFF" stroke={2.4} />
+            </Pressable>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: C.lime, paddingHorizontal: 12, height: 34, borderRadius: 17 }}>
+              <Lu name="ScanLine" size={15} color={C.onLime} stroke={2.5} />
+              <T color={C.onLime} w="extrabold" size={12}>{items.length} {items.length === 1 ? 'item' : 'items'} found</T>
+            </View>
+          </View>
         </View>
 
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <View>
-            <Label>{mealType} total</Label>
-            <T w="extrabold" size={34}>{fmt(totals.kcal)} <T w="extrabold" size={14}>kcal</T></T>
-          </View>
-          <View style={{ flexDirection: 'row', gap: 4 }}>
-            <Chip tone="lime">P {Math.round(totals.proteinG)}</Chip>
-            <Chip>C {Math.round(totals.carbsG)}</Chip>
-            <Chip>F {Math.round(totals.fatG)}</Chip>
-          </View>
+        <View style={{ marginTop: -28, backgroundColor: C.bg, borderTopLeftRadius: 32, borderTopRightRadius: 32, paddingHorizontal: 18, paddingTop: 12, gap: 14 }}>
+        <View style={{ alignSelf: 'center', width: 40, height: 5, borderRadius: 3, backgroundColor: C.line }} />
+        <View>
+          <Label>{mealType} total</Label>
+          <T w="extrabold" size={44} style={{ letterSpacing: -2 }}>{fmt(totals.kcal)}<T w="bold" size={16} color={C.muted}> kcal</T></T>
+        </View>
+        <View style={{ flexDirection: 'row', gap: 8 }}>
+          {MACROS.map((m) => (
+            <View key={m.l} style={{ flex: 1, borderRadius: 18, padding: 12, backgroundColor: `${m.c}1F`, gap: 2 }}>
+              <T w="bold" size={12} color={m.c}>{m.l}</T>
+              <T w="extrabold" size={21}>{Math.round(m.v)}<T w="bold" size={12} color={C.muted}> g</T></T>
+            </View>
+          ))}
         </View>
 
         <View style={{ flexDirection: 'row', gap: 6 }}>
           {MEAL_TYPES.map((m) => (
             <Pressable key={m} accessibilityRole="button" accessibilityState={{ selected: m === mealType }} onPress={() => setMealType(m)}
-              style={{ flex: 1, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: m === mealType ? C.inverse : C.card }}>
+              style={{ flex: 1, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center', backgroundColor: m === mealType ? C.inverse : C.card }}>
               <T w="bold" size={12} color={m === mealType ? '#fff' : C.ink}>{m}</T>
             </Pressable>
           ))}
@@ -287,7 +320,7 @@ function Result({ uri, analysis, mealType, setMealType, date = todayKey(), onRet
         <Card style={{ paddingVertical: 4 }}>
           {items.map((x, i) => (
             <Row key={x.boxIdx} last={i === items.length - 1} style={{ paddingVertical: 8, alignItems: 'flex-start' }}>
-              <View style={{ width: 10, height: 10, borderRadius: 3, marginTop: 5, backgroundColor: i === 0 ? C.orange : C.lime, borderWidth: 1, borderColor: i === 0 ? C.orange : C.limeEdge }} />
+              <FoodThumb name={x.name} size={44} radius={22} />
               <View style={{ flex: 1, gap: 2 }}>
                 <T w="extrabold" size={14}>{x.name}</T>
                 <T size={11} color={C.muted}>{x.label} · {Math.round(x.grams)} g · P {Math.round(x.proteinG)} C {Math.round(x.carbsG)} F {Math.round(x.fatG)}</T>
@@ -341,10 +374,15 @@ function Result({ uri, analysis, mealType, setMealType, date = todayKey(), onRet
           <Icon name="info" size={14} color={C.muted} />
           <T w="bold" size={12} color={C.muted} style={{ textDecorationLine: 'underline' }}>How big is a katori?</T>
         </Pressable>
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+          <Lu name="Lock" size={13} color={C.muted} />
+          <T w="semibold" size={11} color={C.muted}>Counted on your phone, with no upload to count it.</T>
+        </View>
+        </View>
       </ScrollView>
 
-      <View style={{ position: 'absolute', left: 18, right: 18, bottom: insets.bottom + 16, alignItems: 'center' }}>
-        <Button style={{ width: '100%', maxWidth: 484 }} title={`Log ${mealType.toLowerCase()} · ${fmt(totals.kcal)} kcal`} icon="arrow" onPress={log} disabled={items.length === 0} />
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: 20, paddingTop: 12, paddingBottom: insets.bottom + 12, alignItems: 'center', backgroundColor: C.bg, borderTopWidth: 1, borderTopColor: C.line }}>
+        <Button style={{ width: '100%', maxWidth: 484 }} title={`Add to ${mealType.toLowerCase()} · ${fmt(totals.kcal)} kcal`} icon="arrow" onPress={log} disabled={items.length === 0} />
       </View>
     </View>
   );

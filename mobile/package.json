@@ -4,6 +4,7 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/figtree": "^0.4.1",
+    "@expo-google-fonts/plus-jakarta-sans": "^0.4.2",
     "@expo/ui": "~58.1.1",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-google-signin/google-signin": "^17.0.0",
@@ -32,6 +33,7 @@
     "expo-text-extractor": "^2.0.0",
     "expo-web-browser": "~58.1.0",
     "jpeg-js": "^0.4.4",
+    "lucide-react-native": "^1.94.0",
     "onnxruntime-react-native": "^1.24.3",
     "react": "19.3.0",
     "react-dom": "19.3.0",

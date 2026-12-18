@@ -23,7 +23,7 @@ export function Celebration() {
   useEffect(() => {
     if (!show) return;
     if (Platform.OS !== 'web') Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {});
-    pop.set(withSpring(1, { damping: 9, stiffness: 120 }));
+    pop.set(withSpring(1, { mass: 1, damping: 9, stiffness: 120 }));
   }, [show, pop]);
   const medal = useAnimatedStyle(() => ({ transform: [{ scale: pop.value }] }));
 

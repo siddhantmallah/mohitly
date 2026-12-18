@@ -6,21 +6,21 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AdSlot } from '@/components/AdSlot';
 import { ProTag } from '@/components/ProGate';
 import { onTourStart, tourSpot } from '@/components/Tour';
-import { WaterCard } from '@/components/WaterCard';
+import { Dial, FlameFlicker, FoodCard, GreenButton, Ground, MacroCard, ON_GREEN_SOFT, WaterCard } from '@/components/GreenHero';
+import { Lu } from '@/components/Lucide';
 import { SIGN_IN } from '@/config';
 import { assess } from '@/lib/assess';
 import { locked } from '@/lib/pro';
-import { Sparkline, WeekBars } from '@/components/Charts';
-import { CountUp } from '@/components/CountUp';
+import { Sparkline } from '@/components/Charts';
 import { Icon } from '@/components/Icon';
 import { Glyph, GlyphTile } from '@/components/Glyphs';
-import { BadgeTile, QuestCard } from '@/components/QuestCard';
-import { Appear, Fill, PressScale, tap, tick } from '@/components/Motion';
+import { QuestCard } from '@/components/QuestCard';
+import { Appear, PressScale, tap, tick } from '@/components/Motion';
 import { FoodThumb } from '@/components/FoodThumb';
 import { Ring } from '@/components/Ring';
 import { TAB_BAR_SPACE } from '@/components/TabBar';
-import { Card, IconButton, Label, screenPad, T } from '@/components/ui';
-import { accentColor } from '@/lib/achievements';
+import { Card, Label, T } from '@/components/ui';
+import { stats } from '@/lib/achievements';
 import { checkin } from '@/lib/checkin';
 import { bmi, bmiBand } from '@/lib/body';
 import { useNow, useTicker } from '@/lib/healthLabels';
@@ -38,7 +38,6 @@ import { nextMeal } from '@/lib/usuals';
 import { useHealthSync } from '@/lib/useHealthSync';
 import { C, isDark } from '@/theme/tokens';
 
-const DAY = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
 const STEP_GOAL = 8000;
 const GLASS_ML = 250;
 
@@ -59,14 +58,6 @@ export default function Today() {
   const budget = t.kcal + extra;
   const left = budget - eaten.kcal;
 
-  const week = Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(); d.setDate(d.getDate() - (6 - i));
-    const k = todayKey(d);
-    return { key: k, label: DAY[d.getDay()], value: sumMeals(state.meals.filter((m) => m.date === k)).kcal, today: i === 6 };
-  });
-  const logged = week.filter((w) => w.value > 0);
-  const avg = logged.length ? logged.reduce((s, w) => s + w.value, 0) / logged.length : 0;
-
   const weights = state.vitals.filter((v) => v.type === 'weight').sort((a, b) => a.at.localeCompare(b.at)).map((v) => v.value);
   const weightNow = weights.at(-1) ?? p.weightKg;
   const b = bmi(weightNow, p.heightCm);
@@ -82,62 +73,93 @@ export default function Today() {
   const y = useSharedValue(0);
   const onScroll = useNavScroll(y);
   const page = useRef<Animated.ScrollView>(null);
-  useEffect(() => { onTourStart(() => page.current?.scrollTo({ y: 0, animated: false })); return () => onTourStart(null); }, []);
+  useEffect(() => { onTourStart((y) => page.current?.scrollTo({ y, animated: true })); return () => onTourStart(null); }, []);
   const header = useAnimatedStyle(() => ({
     opacity: interpolate(y.value, [0, 90], [1, 0], 'clamp'),
-    transform: [{ translateY: interpolate(y.value, [-120, 0, 120], [30, 0, 40], 'clamp') }, { scale: interpolate(y.value, [0, 120], [1, 0.94], 'clamp') }],
+    transform: [{ translateY: interpolate(y.value, [-120, 0, 120], [30, 0, 40], 'clamp') }],
   }));
 
-  return (
-    <View style={{ flex: 1, backgroundColor: C.bg }}>
-    <Animated.ScrollView ref={page} onScroll={onScroll} scrollEventThrottle={16} style={{ flex: 1 }} contentContainerStyle={[screenPad, { paddingTop: insets.top + 12, paddingBottom: TAB_BAR_SPACE + insets.bottom }]}>
-      <Animated.View style={[{ flexDirection: 'row', alignItems: 'center', gap: 12 }, header]}>
-        <View ref={tourSpot('profile')} collapsable={false}>
-          <PressScale accessibilityRole="button" accessibilityLabel="Profile and goals" onPress={() => router.push('/profile')}
-            style={{ width: 46, height: 46, borderRadius: 23, backgroundColor: C.inverse, alignItems: 'center', justifyContent: 'center' }}>
-            <T w="extrabold" size={17} color={C.lime}>{initial}</T>
-          </PressScale>
-        </View>
-        <View style={{ flex: 1 }}>
-          <T w="semibold" size={12} color={C.muted}>{hello}{p.name ? ',' : ''}</T>
-          <T w="extrabold" size={18} numberOfLines={1}>{p.name || 'Welcome'}</T>
-        </View>
-        {connected && <IconButton name="refresh" label={syncing ? 'Syncing wearables' : 'Sync wearables'} onPress={sync} />}
-        <View style={{ backgroundColor: C.card, borderRadius: 22, paddingHorizontal: 14, height: 44, justifyContent: 'center' }}>
-          <T w="bold" size={12}>{dateLabel}</T>
-        </View>
-      </Animated.View>
+  const todays = state.meals.filter((m) => m.date === key).sort((a, b) => a.at.localeCompare(b.at));
+  const latest = todays.at(-1);
+  const streak = stats(state).streak;
 
+  return (
+    <View style={{ flex: 1, backgroundColor: C.ground }}>
+    <Animated.ScrollView ref={page} onScroll={onScroll} scrollEventThrottle={16} style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }}>
+      <View style={{ paddingTop: insets.top + 8, paddingBottom: 22 }}>
+        <Ground />
+        <Animated.View style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 20 }, header]}>
+          <View ref={tourSpot('profile')} collapsable={false}>
+            <PressScale accessibilityRole="button" accessibilityLabel="Profile and goals" onPress={() => router.push('/profile')}
+              style={{ width: 44, height: 44, borderRadius: 22, backgroundColor: C.lime, alignItems: 'center', justifyContent: 'center' }}>
+              <T w="extrabold" size={17} color={C.onLime}>{initial}</T>
+            </PressScale>
+          </View>
+          <View style={{ flex: 1 }}>
+            <T w="semibold" size={13} color={ON_GREEN_SOFT}>{hello}{p.name ? ',' : ''}</T>
+            <T w="extrabold" size={20} color="#FFFFFF" numberOfLines={1}>{p.name || dateLabel}</T>
+          </View>
+          {connected && (
+            <GreenButton label={syncing ? 'Syncing wearables' : 'Sync wearables'} onPress={sync}>
+              <Lu name="RefreshCw" size={20} color="#FFFFFF" />
+            </GreenButton>
+          )}
+          <GreenButton label={`${streak} day streak`} onPress={() => router.navigate('/you' as Href)}>
+            <FlameFlicker />
+            <T w="extrabold" size={15} color="#FFFFFF">{streak}</T>
+          </GreenButton>
+        </Animated.View>
+
+        <View style={{ marginTop: 14 }}>
+          <View ref={tourSpot('hero')} collapsable={false}>
+            <Dial left={left} budget={budget} eaten={eaten.kcal} burned={burned} />
+          </View>
+          {burned > 0 && (
+            <T w="semibold" size={12} color={ON_GREEN_SOFT} style={{ textAlign: 'center', marginTop: -2, paddingHorizontal: 30 }}>
+              {extra ? `${fmt(burned)} kcal burned, ${fmt(extra)} added to today` : `${fmt(burned)} kcal burned, already part of your goal`}
+            </T>
+          )}
+          <View style={{ flexDirection: 'row', gap: 12, paddingHorizontal: 20, marginTop: 20 }}>
+            <FoodCard kcal={eaten.kcal} dish={latest?.items[0]?.name} uri={latest?.photoUri} onPress={() => router.navigate('/diary')} />
+            <WaterCard ml={water} goalMl={p.waterGoalMl} onAdd={() => { tick(); dispatch({ type: 'water', date: key, deltaMl: GLASS_ML }); }}
+              onRemove={() => { tick(); dispatch({ type: 'water', date: key, deltaMl: -GLASS_ML }); }} />
+          </View>
+          <View style={{ paddingHorizontal: 20, marginTop: 12, gap: 12 }}>
+            <MacroCard carbs={eaten.carbsG} protein={eaten.proteinG} fat={eaten.fatG} t={t} />
+            {(bank.cut > 0 || bank.treat > 0) && (
+              <PressScale onPress={() => router.push('/bank' as Href)} accessibilityRole="button"
+                style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: C.groundCard, borderRadius: 12, paddingHorizontal: 14, paddingVertical: 12 }}>
+                <Lu name="PiggyBank" size={18} color="#FFFFFF" />
+                <T w="bold" size={12} color="#FFFFFF" style={{ flex: 1 }} numberOfLines={1}>
+                  {bank.today ? `${bank.today.name}: +${fmt(bank.treat)} kcal today` : `Saving ${fmt(bank.cut)} kcal for ${bank.plans[0]?.event.name ?? 'a big day'}`}
+                </T>
+                <Lu name="ChevronRight" size={16} color="#FFFFFF" />
+              </PressScale>
+            )}
+          </View>
+        </View>
+      </View>
+
+      <View style={{ flexGrow: 1, backgroundColor: C.bg, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 20, paddingTop: 20, paddingBottom: TAB_BAR_SPACE + insets.bottom, gap: 12 }}>
       {!p.isSet && (
         <Appear index={0}>
           <PressScale onPress={() => router.push('/setup' as Href)} accessibilityRole="button"
             style={{ backgroundColor: C.card, borderRadius: 20, padding: 16, flexDirection: 'row', alignItems: 'center', gap: 12 }}>
-            <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: C.inverse, alignItems: 'center', justifyContent: 'center' }}>
-              <Icon name="target" size={20} color={C.lime} />
+            <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: '#ECEAFF', alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="target" size={20} color="#5B4BE0" />
             </View>
             <View style={{ flex: 1 }}>
-              <T w="extrabold" size={14}>Make the plan yours</T>
-              <T size={12} color={C.muted} style={{ lineHeight: 17 }}>These numbers are for an average adult until you add your age, height and weight.</T>
+              <T w="bold" size={17}>Personalise your plan</T>
+              <T size={13} color={C.muted}>Add age, height and weight</T>
             </View>
             <Icon color={C.navIdle} name="chevron" size={18} />
           </PressScale>
         </Appear>
       )}
 
-      <View ref={tourSpot('hero')} collapsable={false}><Appear index={1}>
-        <TodayHero left={left} budget={budget} eaten={eaten} burned={burned} extra={extra} goal={t.kcal} targets={t} color={accentColor(state.accent)}>
-          {(bank.cut > 0 || bank.treat > 0) && (
-            <PressScale onPress={() => router.push('/bank' as Href)} accessibilityRole="button"
-              style={{ flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(15,16,18,0.08)', borderRadius: 14, paddingHorizontal: 12, paddingVertical: 10 }}>
-              <Glyph name="piggy" size={18} color={C.onLime} />
-              <T w="bold" size={12} color={C.onLime} style={{ flex: 1 }} numberOfLines={1}>
-                {bank.today ? `${bank.today.name}: +${fmt(bank.treat)} kcal today` : `Saving ${fmt(bank.cut)} kcal for ${bank.plans[0]?.event.name ?? 'a big day'}`}
-              </T>
-              <Icon name="chevron" size={14} color={C.onLime} />
-            </PressScale>
-          )}
-        </TodayHero>
-      </Appear></View>
+      <Appear index={1}>
+        <QuestCard />
+      </Appear>
 
       {state.fast && <FastCard />}
 
@@ -149,30 +171,6 @@ export default function Today() {
 
       <Appear index={2}>
         <ReadinessCard />
-      </Appear>
-
-      <Appear index={2}>
-        <QuestCard />
-      </Appear>
-
-      <Appear index={2} style={{ flexDirection: 'row', gap: 12 }}>
-        <BadgeTile />
-        <PressScale onPress={() => router.push('/reports' as Href)} accessibilityRole="button" accessibilityLabel="Reports: week, month and year"
-          style={{ flex: 1, backgroundColor: C.card, borderRadius: 20, padding: 14, gap: 8 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-            <Label>Reports</Label>
-            <Glyph name="bars" size={22} />
-          </View>
-          <T w="extrabold" size={18}>Your trends</T>
-          <View style={{ flexDirection: 'row', gap: 4 }}>
-            {['W', 'M', 'Y'].map((x) => (
-              <View key={x} style={{ flex: 1, height: 22, borderRadius: 8, backgroundColor: C.bg, alignItems: 'center', justifyContent: 'center' }}>
-                <T w="extrabold" size={10}>{x}</T>
-              </View>
-            ))}
-          </View>
-          <T w="bold" size={11} color={C.muted}>Week · Month · Year</T>
-        </PressScale>
       </Appear>
 
       <Appear index={2}>
@@ -195,22 +193,6 @@ export default function Today() {
         </Appear>
       )}
 
-      <Appear index={3}>
-        <PressScale scaleTo={0.98} onPress={() => router.push('/reports' as Href)} style={{ backgroundColor: C.card, borderRadius: 20, padding: 16, gap: 12 }}>
-          <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
-            <View>
-              <Label>This week</Label>
-              <T w="extrabold" size={20}>{avg ? `${fmt(avg)} kcal` : 'No meals yet'}<T w="semibold" size={12} color={C.muted}>{avg ? '  daily average' : ''}</T></T>
-            </View>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-              <View style={{ width: 14, borderTopWidth: 1.5, borderStyle: 'dashed', borderColor: '#AEB3BA' }} />
-              <T w="semibold" size={11} color={C.muted}>goal</T>
-            </View>
-          </View>
-          <WeekBars days={week} goal={t.kcal} />
-        </PressScale>
-      </Appear>
-
       <PatternsCard />
 
       <Appear index={3} style={{ flexDirection: 'row', gap: 12 }}>
@@ -219,8 +201,6 @@ export default function Today() {
       </Appear>
 
       <Appear index={4} style={{ flexDirection: 'row', gap: 12 }}>
-        <WaterCard ml={water} goalMl={p.waterGoalMl} glassMl={GLASS_ML} onAdd={(ml) => dispatch({ type: 'water', date: key, deltaMl: ml })} />
-
         <Card style={{ flex: 1, gap: 10 }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
             <Label>Steps</Label>
@@ -283,76 +263,8 @@ export default function Today() {
       )}
 
       <AdSlot />
+      </View>
     </Animated.ScrollView>
-    </View>
-  );
-}
-
-type Macros = { kcal: number; proteinG: number; carbsG: number; fatG: number; fiberG: number };
-
-const INK_SOFT = 'rgba(15,16,18,0.62)';
-const INK_TRACK = 'rgba(15,16,18,0.12)';
-
-/** The day at a glance: one solid lime card, one big number, one bar. Flat on purpose. */
-function TodayHero({ left, budget, eaten, burned, extra, goal, targets: t, color, children }: {
-  left: number; budget: number; eaten: Macros; burned: number; extra: number; goal: number; targets: Macros; color: string; children?: React.ReactNode;
-}) {
-  const over = left < 0;
-  const pct = budget ? eaten.kcal / budget : 0;
-  return (
-    <View style={{ backgroundColor: color, borderRadius: 28, padding: 20, gap: 18 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <T w="extrabold" size={15} color={C.onLime}>Calories today</T>
-        <T w="bold" size={12} color={INK_SOFT}>{Math.round(pct * 100)}% eaten</T>
-      </View>
-
-      <View style={{ gap: 12 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 8 }}>
-          <CountUp w="extrabold" size={60} color={C.onLime} value={Math.abs(left)} format={fmt} style={{ letterSpacing: -2.5, lineHeight: 64 }} />
-          <T w="bold" size={16} color={over ? '#B4300A' : C.onLime}>{over ? 'kcal over' : 'kcal left'}</T>
-        </View>
-        <Fill pct={pct} height={10} color={over ? '#B4300A' : C.onLime} track={INK_TRACK} delay={200} />
-      </View>
-
-      <View style={{ flexDirection: 'row' }}>
-        <HeroStat label="Eaten" value={eaten.kcal} />
-        <HeroStat label="Burned" value={burned || null} divider />
-        <HeroStat label="Goal" value={goal} divider />
-      </View>
-      {burned > 0 && (
-        <T w="semibold" size={12} color={INK_SOFT} style={{ marginTop: -8 }}>
-          {extra ? `${fmt(extra)} kcal of what you burned is added to today.` : 'What you burned is already part of your goal.'}
-        </T>
-      )}
-
-      {children}
-
-      <View style={{ flexDirection: 'row', gap: 14, borderTopWidth: 1, borderTopColor: 'rgba(15,16,18,0.14)', paddingTop: 16 }}>
-        <MacroBar label="Protein" v={eaten.proteinG} max={t.proteinG} />
-        <MacroBar label="Carbs" v={eaten.carbsG} max={t.carbsG} />
-        <MacroBar label="Fat" v={eaten.fatG} max={t.fatG} />
-        <MacroBar label="Fibre" v={eaten.fiberG} max={t.fiberG} />
-      </View>
-    </View>
-  );
-}
-
-function HeroStat({ label, value, divider }: { label: string; value: number | null; divider?: boolean }) {
-  return (
-    <View style={{ flex: 1, gap: 2, paddingLeft: divider ? 14 : 0, borderLeftWidth: divider ? 1 : 0, borderLeftColor: 'rgba(15,16,18,0.14)' }}>
-      <T w="semibold" size={12} color={INK_SOFT}>{label}</T>
-      {value === null ? <T w="extrabold" size={20} color={C.onLime}>—</T> : <CountUp w="extrabold" size={20} color={C.onLime} value={value} format={fmt} />}
-    </View>
-  );
-}
-
-function MacroBar({ label, v, max }: { label: string; v: number; max: number }) {
-  const pct = max ? Math.min(1, v / max) : 0;
-  return (
-    <View style={{ flex: 1, gap: 6 }} accessible accessibilityLabel={`${label} ${Math.round(v)} of ${max} grams`}>
-      <T w="semibold" size={11} color={INK_SOFT}>{label}</T>
-      <T w="extrabold" size={14} color={C.onLime}>{Math.round(v)}<T w="semibold" size={11} color={INK_SOFT}> / {max} g</T></T>
-      <Fill pct={pct} height={4} color={C.onLime} track={INK_TRACK} delay={300} />
     </View>
   );
 }

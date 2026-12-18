@@ -35,13 +35,15 @@ export function questsFor(s: QuestData, date = todayKey()): Quest[] {
   const eaten = sumMeals(meals);
   const water = s.waterMl[date] ?? 0;
   const steps = s.health[date]?.steps;
-  const band = steps != null || Object.values(s.devices).some((d) => d?.connected);
+  // A watch connected now only changes today's quests; past days keep the ones they had.
+  const band = steps != null || (date === todayKey() && Object.values(s.devices).some((d) => d?.connected));
   const n = seed(date);
   const q = (id: string, title: string, glyph: GlyphName, xp: number, value: number, goal: number, unit: string): Quest =>
     ({ id, title, glyph, xp, value: Math.min(value, goal), goal, unit, done: value >= goal });
 
   // 1. The habit everything else rests on.
-  const one = q('log3', 'Log 3 meals', 'diary', 10, meals.length, 3, 'meals');
+  // Meals, not foods: three foods added to lunch are still one meal.
+  const one = q('log3', 'Log 3 meals', 'diary', 10, new Set(meals.map((m) => m.mealType)).size, 3, 'meals');
   // 2. Something about what's on the plate, taking turns by day.
   const food = [
     q('protein', `Eat ${Math.round(t.proteinG)} g protein`, 'dumbbell', 15, Math.round(eaten.proteinG), Math.round(t.proteinG), 'g'),
@@ -72,7 +74,7 @@ const lastDay = new WeakMap<Progress, string>();
 /** Every day from the first meal to today, scored once per diary. A missed day uses a shield if there
  *  is one; today never breaks the streak, since the day isn't over. */
 export function progress(s: QuestData, today = todayKey()): Progress {
-  const keys = [s.meals, s.waterMl, s.health, s.profile] as object[];
+  const keys = [s.meals, s.waterMl, s.health, s.profile, s.devices] as object[];
   const hit = progressCache.get(s.meals);
   if (hit && keys.every((k) => progressCache.get(k) === hit) && lastDay.get(hit) === today) return hit;
   const days = mealsByDay(s.meals);

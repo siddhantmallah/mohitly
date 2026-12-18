@@ -6,7 +6,7 @@ import { BackHandler, Pressable, useWindowDimensions, View } from 'react-native'
 import Animated, { FadeIn, FadeInDown, useAnimatedProps, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { setNavOpen } from '@/lib/navScroll';
+import { pageScroll, setNavOpen } from '@/lib/navScroll';
 import { useStore } from '@/lib/store';
 import { C, isDark } from '@/theme/tokens';
 import { Glass, type GlassTarget } from './Glass';
@@ -18,7 +18,7 @@ type Part = ComponentRef<typeof View> | null;
 type Spot = 'profile' | 'hero' | 'next';
 type Box = { x: number; y: number; w: number; h: number; r: number };
 const spots: Partial<Record<Spot, Part>> = {};
-let toTop: (() => void) | null = null;
+let scroller: ((y: number) => void) | null = null;
 /** Give this as the `ref` of the part, on a View with `collapsable={false}`. */
 const setters = {
   profile: (v: Part) => { spots.profile = v; },
@@ -26,14 +26,14 @@ const setters = {
   next: (v: Part) => { spots.next = v; },
 };
 export const tourSpot = (id: Spot) => setters[id];
-/** Today tells the tour how to scroll itself to the top. */
-export const onTourStart = (fn: (() => void) | null) => { toTop = fn; };
+/** Today tells the tour how to scroll itself, so a part further down can be brought into view. */
+export const onTourStart = (fn: ((y: number) => void) | null) => { scroller = fn; };
 
 const STEPS: { at: Spot | 'snap' | 'bar'; title: string; text: string }[] = [
   { at: 'hero', title: 'What you have left', text: 'The big number is the calories left for today. It moves with every meal, and with your watch once it is connected.' },
   { at: 'next', title: 'Your next meal', text: 'An idea that fits what is left and how you eat. Once Mohitly knows your usuals, one tap logs them.' },
   { at: 'snap', title: 'Snap your plate', text: 'Take a photo and the dishes are named and counted. You can fix a dish or its portion before saving.' },
-  { at: 'bar', title: 'Four places to know', text: 'Today, your food diary, your health readings and your watch. The bar tucks away while you scroll.' },
+  { at: 'bar', title: 'Four places to know', text: 'Today, your food diary, your trends, and You: your level, badges, health records and watch. The bar tucks away while you scroll.' },
   { at: 'profile', title: 'Everything about you', text: 'Your goal, body report, reminders and settings live behind your initial.' },
 ];
 const AnimatedPath = Animated.createAnimatedComponent(Path);
@@ -63,22 +63,34 @@ function Run({ target }: { target?: GlassTarget }) {
       setBox(b);
       for (const [v, to] of [[x, b.x], [y, b.y], [w, b.w], [h, b.h], [r, b.r]] as const) v.set(still ? to : withSpring(to, SPRING));
     };
-    if (step === 0) { toTop?.(); setNavOpen(true); }
-    const id = setTimeout(() => {
-      if (s.at === 'bar') return go(bar);
-      if (s.at === 'snap') return go({ x: width / 2 - 38, y: bar.y - 2, w: 76, h: 76, r: 38 });
-      const v = spots[s.at];
-      const skip = () => setStep((n) => Math.min(STEPS.length - 1, n + 1));
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    const later = (fn: () => void, ms: number) => { timers.push(setTimeout(fn, ms)); };
+    const skip = () => setStep((n) => Math.min(STEPS.length - 1, n + 1));
+    // Measure the part; if it is off screen, scroll it into view first and measure again.
+    const measure = (tries: number) => {
+      const v = s.at === 'snap' || s.at === 'bar' ? null : spots[s.at];
       if (!v) return skip();
       v.measureInWindow((vx, vy, vw, vh) => {
         if (!vw) return skip();
+        const off = vy < insets.top || vy + vh > height - 150;
+        if (off && tries > 0 && scroller) {
+          scroller(Math.max(0, pageScroll.get() + vy - height * 0.28));
+          return later(() => { setNavOpen(true); measure(tries - 1); }, 450);
+        }
         const pad = s.at === 'profile' ? 6 : 8;
         const b = Math.min(vy + vh + pad, height - 110);
         go({ x: vx - pad, y: vy - pad, w: vw + pad * 2, h: b - vy + pad, r: s.at === 'profile' ? (vw + pad * 2) / 2 : 34 });
       });
-    }, step === 0 ? 900 : 20);
-    return () => clearTimeout(id);
-  }, [step, s.at, width, height, insets.bottom, still, x, y, w, h, r]);
+    };
+    const back = s.at === 'snap' || s.at === 'bar' || step === 0;
+    if (back) { scroller?.(0); setNavOpen(true); }
+    later(() => {
+      if (s.at === 'bar') return go(bar);
+      if (s.at === 'snap') return go({ x: width / 2 - 38, y: bar.y - 2, w: 76, h: 76, r: 38 });
+      measure(1);
+    }, step === 0 ? 900 : back ? 450 : 20);
+    return () => timers.forEach(clearTimeout);
+  }, [step, s.at, width, height, insets.bottom, insets.top, still, x, y, w, h, r]);
 
   const end = () => { tap(); dispatch({ type: 'tourDone', done: true }); };
   const next = () => { if (step === STEPS.length - 1) end(); else { tap(); setStep(step + 1); } };
