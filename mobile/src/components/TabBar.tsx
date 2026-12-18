@@ -47,7 +47,10 @@ function Tab({ icon, label, on, tint, ink, onPress }: { icon: LuName; label: str
   return (
     <PressScale haptic={false} scaleTo={0.88} accessibilityRole="tab" accessibilityLabel={label} accessibilityState={{ selected: on }}
       onPress={onPress} style={{ flex: 1, height: H, alignItems: 'center', justifyContent: 'center', gap: 2 }}>
-      <View style={{ width: 52, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: on ? c.bg : 'transparent' }}>
+      <View style={{ width: 52, height: 32, alignItems: 'center', justifyContent: 'center' }}>
+        {/* The wash is always there and only its opacity changes: switching its colour on and off
+            made Android drop the rounded corners and draw a square. */}
+        <View pointerEvents="none" style={{ position: 'absolute', left: 0, top: 0, width: 52, height: 32, borderRadius: 16, overflow: 'hidden', backgroundColor: c.bg, opacity: on ? 1 : 0 }} />
         <Lu name={icon} size={24} color={isDark() ? c.fg : ink} stroke={on ? 2.4 : 2} />
       </View>
       <T w="bold" size={10.5} color={on ? (isDark() ? c.fg : ink) : C.navIdle}>{label}</T>
